@@ -1,0 +1,602 @@
+[
+  {
+    "id": "sec_0001",
+    "type": "USER_SUSPENDED",
+    "userId": "usr_stu_0145",
+    "userName": null,
+    "ip": "10.18.32.140",
+    "severity": "medium",
+    "message": "USER SUSPENDED event recorded.",
+    "timestamp": "2026-06-21T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0002",
+    "type": "PASSWORD_RESET",
+    "userId": "usr_stu_0362",
+    "userName": "Diya Rao",
+    "ip": "10.70.192.35",
+    "severity": "medium",
+    "message": "PASSWORD RESET event recorded.",
+    "timestamp": "2026-06-15T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0003",
+    "type": "PASSWORD_RESET",
+    "userId": "usr_stu_0059",
+    "userName": "Rohan Mishra",
+    "ip": "10.194.90.105",
+    "severity": "medium",
+    "message": "PASSWORD RESET event recorded.",
+    "timestamp": "2026-06-08T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0004",
+    "type": "SUSPICIOUS_ACTIVITY",
+    "userId": null,
+    "userName": "Riya Mehta",
+    "ip": "10.140.31.21",
+    "severity": "high",
+    "message": "SUSPICIOUS ACTIVITY event recorded.",
+    "timestamp": "2026-06-21T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0005",
+    "type": "USER_SUSPENDED",
+    "userId": null,
+    "userName": null,
+    "ip": "10.39.203.8",
+    "severity": "medium",
+    "message": "USER SUSPENDED event recorded.",
+    "timestamp": "2026-05-30T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0006",
+    "type": "LOGIN_FAILED",
+    "userId": null,
+    "userName": null,
+    "ip": "10.167.223.197",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-16T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0007",
+    "type": "LOGIN_FAILED",
+    "userId": "usr_stu_0341",
+    "userName": null,
+    "ip": "10.63.233.198",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-05-27T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0008",
+    "type": "LOGIN_FAILED",
+    "userId": null,
+    "userName": "Rahul Mishra",
+    "ip": "10.4.215.171",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-23T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0009",
+    "type": "LOGIN_FAILED",
+    "userId": "usr_stu_0099",
+    "userName": "Mira Kumar",
+    "ip": "10.90.244.195",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-12T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0010",
+    "type": "LOGIN_FAILED",
+    "userId": "usr_stu_0071",
+    "userName": "Tara Gupta",
+    "ip": "10.52.67.230",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-19T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0011",
+    "type": "LOGIN_FAILED",
+    "userId": null,
+    "userName": "Vihaan Nair",
+    "ip": "10.22.247.160",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-23T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0012",
+    "type": "LOGIN_FAILED",
+    "userId": "usr_stu_0453",
+    "userName": null,
+    "ip": "10.4.83.40",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-05-26T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0013",
+    "type": "PASSWORD_RESET",
+    "userId": null,
+    "userName": "Diya Verma",
+    "ip": "10.50.233.29",
+    "severity": "medium",
+    "message": "PASSWORD RESET event recorded.",
+    "timestamp": "2026-06-18T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0014",
+    "type": "SUSPICIOUS_ACTIVITY",
+    "userId": "usr_stu_0435",
+    "userName": "Yash Joshi",
+    "ip": "10.195.209.217",
+    "severity": "high",
+    "message": "SUSPICIOUS ACTIVITY event recorded.",
+    "timestamp": "2026-06-14T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0015",
+    "type": "LOGIN_FAILED",
+    "userId": "usr_stu_0147",
+    "userName": "Reyansh Sharma",
+    "ip": "10.9.127.227",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-02T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0016",
+    "type": "ROLE_CHANGED",
+    "userId": "usr_stu_0188",
+    "userName": "Vihaan Nair",
+    "ip": "10.135.27.237",
+    "severity": "high",
+    "message": "ROLE CHANGED event recorded.",
+    "timestamp": "2026-06-03T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0017",
+    "type": "LOGIN_FAILED",
+    "userId": "usr_stu_0219",
+    "userName": null,
+    "ip": "10.65.104.180",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-05-29T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0018",
+    "type": "USER_SUSPENDED",
+    "userId": "usr_stu_0300",
+    "userName": "Kavya Gupta",
+    "ip": "10.196.102.130",
+    "severity": "medium",
+    "message": "USER SUSPENDED event recorded.",
+    "timestamp": "2026-05-31T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0019",
+    "type": "USER_SUSPENDED",
+    "userId": "usr_stu_0134",
+    "userName": "Kabir Mehta",
+    "ip": "10.88.43.95",
+    "severity": "medium",
+    "message": "USER SUSPENDED event recorded.",
+    "timestamp": "2026-06-21T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0020",
+    "type": "LOGIN_FAILED",
+    "userId": "usr_stu_0172",
+    "userName": "Rahul Agarwal",
+    "ip": "10.82.168.56",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-18T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0021",
+    "type": "LOGIN_FAILED",
+    "userId": "usr_stu_0252",
+    "userName": "Kabir Patel",
+    "ip": "10.158.6.67",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-07T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0022",
+    "type": "PASSWORD_RESET",
+    "userId": "usr_stu_0078",
+    "userName": "Myra Singh",
+    "ip": "10.233.48.124",
+    "severity": "medium",
+    "message": "PASSWORD RESET event recorded.",
+    "timestamp": "2026-05-26T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0023",
+    "type": "LOGIN_FAILED",
+    "userId": null,
+    "userName": "Aarav Chopra",
+    "ip": "10.8.75.86",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-05-30T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0024",
+    "type": "ROLE_CHANGED",
+    "userId": null,
+    "userName": null,
+    "ip": "10.254.206.199",
+    "severity": "high",
+    "message": "ROLE CHANGED event recorded.",
+    "timestamp": "2026-05-26T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0025",
+    "type": "SUSPICIOUS_ACTIVITY",
+    "userId": "usr_stu_0099",
+    "userName": "Mira Kumar",
+    "ip": "10.121.122.117",
+    "severity": "high",
+    "message": "SUSPICIOUS ACTIVITY event recorded.",
+    "timestamp": "2026-06-04T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0026",
+    "type": "ACCOUNT_LOCKED",
+    "userId": "usr_stu_0270",
+    "userName": null,
+    "ip": "10.104.16.201",
+    "severity": "medium",
+    "message": "ACCOUNT LOCKED event recorded.",
+    "timestamp": "2026-06-06T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0027",
+    "type": "ROLE_CHANGED",
+    "userId": "usr_stu_0464",
+    "userName": null,
+    "ip": "10.76.90.10",
+    "severity": "high",
+    "message": "ROLE CHANGED event recorded.",
+    "timestamp": "2026-05-31T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0028",
+    "type": "USER_SUSPENDED",
+    "userId": null,
+    "userName": "Ananya Banerjee",
+    "ip": "10.62.191.70",
+    "severity": "medium",
+    "message": "USER SUSPENDED event recorded.",
+    "timestamp": "2026-05-25T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0029",
+    "type": "LOGIN_FAILED",
+    "userId": "usr_stu_0236",
+    "userName": "Ishita Reddy",
+    "ip": "10.64.251.186",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-16T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0030",
+    "type": "LOGIN_FAILED",
+    "userId": "usr_stu_0388",
+    "userName": "Reyansh Iyer",
+    "ip": "10.50.223.104",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-12T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0031",
+    "type": "RATE_LIMIT_HIT",
+    "userId": "usr_stu_0408",
+    "userName": "Riya Joshi",
+    "ip": "10.178.18.212",
+    "severity": "low",
+    "message": "RATE LIMIT HIT event recorded.",
+    "timestamp": "2026-06-11T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0032",
+    "type": "SUSPICIOUS_ACTIVITY",
+    "userId": "usr_stu_0234",
+    "userName": "Ved Mehta",
+    "ip": "10.10.241.216",
+    "severity": "high",
+    "message": "SUSPICIOUS ACTIVITY event recorded.",
+    "timestamp": "2026-06-10T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0033",
+    "type": "PASSWORD_RESET",
+    "userId": null,
+    "userName": "Sara Iyer",
+    "ip": "10.129.118.162",
+    "severity": "medium",
+    "message": "PASSWORD RESET event recorded.",
+    "timestamp": "2026-06-10T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0034",
+    "type": "USER_SUSPENDED",
+    "userId": "usr_stu_0487",
+    "userName": "Mira Bose",
+    "ip": "10.144.118.33",
+    "severity": "medium",
+    "message": "USER SUSPENDED event recorded.",
+    "timestamp": "2026-06-10T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0035",
+    "type": "SUSPICIOUS_ACTIVITY",
+    "userId": null,
+    "userName": null,
+    "ip": "10.76.6.248",
+    "severity": "high",
+    "message": "SUSPICIOUS ACTIVITY event recorded.",
+    "timestamp": "2026-06-19T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0036",
+    "type": "PASSWORD_RESET",
+    "userId": "usr_stu_0337",
+    "userName": "Vivaan Banerjee",
+    "ip": "10.230.19.109",
+    "severity": "medium",
+    "message": "PASSWORD RESET event recorded.",
+    "timestamp": "2026-05-26T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0037",
+    "type": "PASSWORD_RESET",
+    "userId": "usr_stu_0192",
+    "userName": null,
+    "ip": "10.78.83.10",
+    "severity": "medium",
+    "message": "PASSWORD RESET event recorded.",
+    "timestamp": "2026-06-23T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0038",
+    "type": "LOGIN_FAILED",
+    "userId": null,
+    "userName": "Mira Sharma",
+    "ip": "10.195.27.101",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-12T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0039",
+    "type": "SUSPICIOUS_ACTIVITY",
+    "userId": "usr_stu_0145",
+    "userName": "Kavya Singh",
+    "ip": "10.245.187.75",
+    "severity": "high",
+    "message": "SUSPICIOUS ACTIVITY event recorded.",
+    "timestamp": "2026-06-11T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0040",
+    "type": "PASSWORD_RESET",
+    "userId": "usr_stu_0246",
+    "userName": "Vihaan Gupta",
+    "ip": "10.114.151.90",
+    "severity": "medium",
+    "message": "PASSWORD RESET event recorded.",
+    "timestamp": "2026-05-31T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0041",
+    "type": "USER_SUSPENDED",
+    "userId": null,
+    "userName": "Vivaan Patel",
+    "ip": "10.9.122.109",
+    "severity": "medium",
+    "message": "USER SUSPENDED event recorded.",
+    "timestamp": "2026-06-07T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0042",
+    "type": "ROLE_CHANGED",
+    "userId": null,
+    "userName": "Aarav Das",
+    "ip": "10.168.172.22",
+    "severity": "high",
+    "message": "ROLE CHANGED event recorded.",
+    "timestamp": "2026-06-07T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0043",
+    "type": "ROLE_CHANGED",
+    "userId": "usr_stu_0356",
+    "userName": "Arjun Nair",
+    "ip": "10.16.69.217",
+    "severity": "high",
+    "message": "ROLE CHANGED event recorded.",
+    "timestamp": "2026-06-17T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0044",
+    "type": "SUSPICIOUS_ACTIVITY",
+    "userId": null,
+    "userName": "Ved Mehta",
+    "ip": "10.164.183.208",
+    "severity": "high",
+    "message": "SUSPICIOUS ACTIVITY event recorded.",
+    "timestamp": "2026-05-31T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0045",
+    "type": "PASSWORD_RESET",
+    "userId": null,
+    "userName": "Pooja Malhotra",
+    "ip": "10.184.40.246",
+    "severity": "medium",
+    "message": "PASSWORD RESET event recorded.",
+    "timestamp": "2026-05-29T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0046",
+    "type": "LOGIN_FAILED",
+    "userId": null,
+    "userName": "Saanvi Das",
+    "ip": "10.21.116.37",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-05-30T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0047",
+    "type": "USER_SUSPENDED",
+    "userId": null,
+    "userName": "Vihaan Bose",
+    "ip": "10.185.142.84",
+    "severity": "medium",
+    "message": "USER SUSPENDED event recorded.",
+    "timestamp": "2026-06-09T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0048",
+    "type": "LOGIN_FAILED",
+    "userId": null,
+    "userName": "Vivaan Banerjee",
+    "ip": "10.142.152.141",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-12T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0049",
+    "type": "RATE_LIMIT_HIT",
+    "userId": "usr_stu_0206",
+    "userName": "Vihaan Malhotra",
+    "ip": "10.164.52.121",
+    "severity": "low",
+    "message": "RATE LIMIT HIT event recorded.",
+    "timestamp": "2026-06-24T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0050",
+    "type": "LOGIN_FAILED",
+    "userId": "usr_stu_0049",
+    "userName": "Ayaan Rao",
+    "ip": "10.24.5.45",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-14T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0051",
+    "type": "USER_SUSPENDED",
+    "userId": "usr_stu_0408",
+    "userName": "Riya Joshi",
+    "ip": "10.158.40.216",
+    "severity": "medium",
+    "message": "USER SUSPENDED event recorded.",
+    "timestamp": "2026-06-11T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0052",
+    "type": "USER_SUSPENDED",
+    "userId": "usr_stu_0165",
+    "userName": "Tara Chopra",
+    "ip": "10.67.207.82",
+    "severity": "medium",
+    "message": "USER SUSPENDED event recorded.",
+    "timestamp": "2026-06-11T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0053",
+    "type": "RATE_LIMIT_HIT",
+    "userId": "usr_stu_0301",
+    "userName": null,
+    "ip": "10.89.72.176",
+    "severity": "low",
+    "message": "RATE LIMIT HIT event recorded.",
+    "timestamp": "2026-05-25T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0054",
+    "type": "RATE_LIMIT_HIT",
+    "userId": null,
+    "userName": null,
+    "ip": "10.46.78.219",
+    "severity": "low",
+    "message": "RATE LIMIT HIT event recorded.",
+    "timestamp": "2026-06-17T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0055",
+    "type": "LOGIN_FAILED",
+    "userId": null,
+    "userName": null,
+    "ip": "10.80.113.239",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-06-02T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0056",
+    "type": "LOGIN_FAILED",
+    "userId": "usr_stu_0445",
+    "userName": "Rahul Malhotra",
+    "ip": "10.155.247.129",
+    "severity": "low",
+    "message": "LOGIN FAILED event recorded.",
+    "timestamp": "2026-05-25T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0057",
+    "type": "RATE_LIMIT_HIT",
+    "userId": null,
+    "userName": null,
+    "ip": "10.21.16.180",
+    "severity": "low",
+    "message": "RATE LIMIT HIT event recorded.",
+    "timestamp": "2026-06-05T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0058",
+    "type": "ROLE_CHANGED",
+    "userId": null,
+    "userName": "Rahul Banerjee",
+    "ip": "10.68.4.88",
+    "severity": "high",
+    "message": "ROLE CHANGED event recorded.",
+    "timestamp": "2026-06-11T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0059",
+    "type": "PASSWORD_RESET",
+    "userId": null,
+    "userName": "Dhruv Sharma",
+    "ip": "10.59.201.232",
+    "severity": "medium",
+    "message": "PASSWORD RESET event recorded.",
+    "timestamp": "2026-05-27T09:00:00.000Z"
+  },
+  {
+    "id": "sec_0060",
+    "type": "ACCOUNT_LOCKED",
+    "userId": "usr_stu_0483",
+    "userName": null,
+    "ip": "10.97.83.235",
+    "severity": "medium",
+    "message": "ACCOUNT LOCKED event recorded.",
+    "timestamp": "2026-06-02T09:00:00.000Z"
+  }
+]

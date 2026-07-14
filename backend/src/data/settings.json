@@ -1,0 +1,27 @@
+{
+  "general": {
+    "portalName": "Internship Management Admin",
+    "supportEmail": "support@icmp.local",
+    "organizationName": "University Institute of Technology"
+  },
+  "auth": {
+    "accessTokenMinutes": 15,
+    "refreshTokenDays": 7,
+    "passwordMinLength": 8,
+    "passwordRequireUppercase": true,
+    "passwordRequireNumber": true
+  },
+  "email": {
+    "smtpHost": "",
+    "smtpPort": 587,
+    "smtpUsername": "",
+    "smtpPassword": "",
+    "fromAddress": "Admin Portal <no-reply@icmp.local>"
+  },
+  "security": {
+    "rateLimitThreshold": 100,
+    "accountLockThreshold": 5,
+    "sessionTimeoutMinutes": 30
+  },
+  "updatedAt": "2026-05-25T09:00:00.000Z"
+}

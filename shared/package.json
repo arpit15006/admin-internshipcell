@@ -1,0 +1,19 @@
+{
+  "name": "@admin/shared",
+  "version": "1.0.0",
+  "description": "Shared Zod schemas, types, and constants for the Super Admin Portal",
+  "type": "module",
+  "main": "index.ts",
+  "types": "index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./schemas": "./schemas/index.ts",
+    "./types": "./types/index.ts",
+    "./constants": "./constants.ts"
+  },
+  "peerDependencies": {
+    "zod": "^3.24.0"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

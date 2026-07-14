@@ -1,0 +1,78 @@
+[
+  {
+    "id": "cell_001",
+    "name": "Sciences Internship Cell",
+    "officerId": "usr_off_1",
+    "officerName": "Vivaan Patel",
+    "departments": [
+      "Computer Science",
+      "Information Technology",
+      "Electronics & Communication"
+    ],
+    "status": "active",
+    "description": "Manages internship advertisements and selections.",
+    "isDeleted": false,
+    "deletedAt": null,
+    "createdAt": "2026-02-17T09:00:00.000Z",
+    "updatedAt": "2026-06-18T09:00:00.000Z",
+    "loginId": "vivaan.patel.800@icmp.local",
+    "loginPassword": "ChangeMe@123"
+  },
+  {
+    "id": "cell_002",
+    "name": "Engineering Internship Cell",
+    "officerId": "usr_off_2",
+    "officerName": "Sara Mishra",
+    "departments": [
+      "Electronics & Communication",
+      "Electrical Engineering",
+      "Mechanical Engineering"
+    ],
+    "status": "active",
+    "description": "Manages internship advertisements and selections.",
+    "isDeleted": false,
+    "deletedAt": null,
+    "createdAt": "2026-03-27T09:00:00.000Z",
+    "updatedAt": "2026-06-04T09:00:00.000Z",
+    "loginId": "sara.mishra.801@icmp.local",
+    "loginPassword": "ChangeMe@123"
+  },
+  {
+    "id": "cell_003",
+    "name": "Sciences Internship Cell",
+    "officerId": "usr_off_3",
+    "officerName": "Priya Das",
+    "departments": [
+      "Mechanical Engineering",
+      "Civil Engineering",
+      "Chemical Engineering"
+    ],
+    "status": "active",
+    "description": "Manages internship advertisements and selections.",
+    "isDeleted": false,
+    "deletedAt": null,
+    "createdAt": "2026-01-30T09:00:00.000Z",
+    "updatedAt": "2026-06-24T09:00:00.000Z",
+    "loginId": "priya.das.802@icmp.local",
+    "loginPassword": "ChangeMe@123"
+  },
+  {
+    "id": "cell_004",
+    "name": "Sciences Internship Cell",
+    "officerId": "usr_off_4",
+    "officerName": "Myra Kumar",
+    "departments": [
+      "Chemical Engineering",
+      "Biotechnology",
+      "Mathematics & Computing"
+    ],
+    "status": "active",
+    "description": "Manages internship advertisements and selections.",
+    "isDeleted": false,
+    "deletedAt": null,
+    "createdAt": "2026-03-20T09:00:00.000Z",
+    "updatedAt": "2026-06-20T09:00:00.000Z",
+    "loginId": "myra.kumar.803@icmp.local",
+    "loginPassword": "ChangeMe@123"
+  }
+]

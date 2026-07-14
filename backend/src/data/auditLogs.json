@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "aud_0001",
+    "action": "SETTINGS_UPDATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_43",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.138",
+    "timestamp": "2026-06-17T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0002",
+    "action": "USER_SUSPENDED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_343",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.8",
+    "timestamp": "2026-05-31T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0003",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_88",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.199",
+    "timestamp": "2026-06-11T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0004",
+    "action": "USER_SUSPENDED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_475",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.248",
+    "timestamp": "2026-05-21T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0005",
+    "action": "USER_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_237",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.113",
+    "timestamp": "2026-06-16T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0006",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_93",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.203",
+    "timestamp": "2026-06-10T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0007",
+    "action": "USER_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_102",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.117",
+    "timestamp": "2026-06-23T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0008",
+    "action": "SETTINGS_UPDATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_482",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.206",
+    "timestamp": "2026-06-14T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0009",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_338",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.106",
+    "timestamp": "2026-06-16T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0010",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_74",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.3",
+    "timestamp": "2026-06-14T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0011",
+    "action": "SETTINGS_UPDATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_460",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.14",
+    "timestamp": "2026-06-01T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0012",
+    "action": "USER_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_370",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.134",
+    "timestamp": "2026-06-22T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0013",
+    "action": "USER_SUSPENDED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_132",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.160",
+    "timestamp": "2026-06-22T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0014",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_425",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.42",
+    "timestamp": "2026-05-22T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0015",
+    "action": "EMAIL_RESENT",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_341",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.214",
+    "timestamp": "2026-05-25T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0016",
+    "action": "EMAIL_RESENT",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_449",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.188",
+    "timestamp": "2026-06-18T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0017",
+    "action": "EMAIL_RESENT",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_134",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.71",
+    "timestamp": "2026-05-23T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0018",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_309",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.5",
+    "timestamp": "2026-05-20T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0019",
+    "action": "CELL_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_327",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.31",
+    "timestamp": "2026-06-21T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0020",
+    "action": "USER_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_300",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.197",
+    "timestamp": "2026-05-30T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0021",
+    "action": "USER_ROLE_CHANGED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_373",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.155",
+    "timestamp": "2026-06-18T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0022",
+    "action": "CELL_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_83",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.168",
+    "timestamp": "2026-05-25T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0023",
+    "action": "CELL_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_306",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.250",
+    "timestamp": "2026-06-23T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0024",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_289",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.132",
+    "timestamp": "2026-05-19T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0025",
+    "action": "USER_SUSPENDED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_54",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.78",
+    "timestamp": "2026-05-30T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0026",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_140",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.151",
+    "timestamp": "2026-05-18T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0027",
+    "action": "EMAIL_RESENT",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_497",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.124",
+    "timestamp": "2026-06-20T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0028",
+    "action": "USER_ROLE_CHANGED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_180",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.1",
+    "timestamp": "2026-06-06T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0029",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_381",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.240",
+    "timestamp": "2026-06-11T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0030",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_320",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.183",
+    "timestamp": "2026-06-23T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0031",
+    "action": "SETTINGS_UPDATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_339",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.227",
+    "timestamp": "2026-06-21T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0032",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_103",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.51",
+    "timestamp": "2026-06-02T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0033",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_459",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.28",
+    "timestamp": "2026-06-04T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0034",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_428",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.135",
+    "timestamp": "2026-05-25T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0035",
+    "action": "USER_ROLE_CHANGED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_373",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.224",
+    "timestamp": "2026-05-16T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0036",
+    "action": "SETTINGS_UPDATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_427",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.161",
+    "timestamp": "2026-05-17T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0037",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_468",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.137",
+    "timestamp": "2026-05-22T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0038",
+    "action": "USER_ROLE_CHANGED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_258",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.170",
+    "timestamp": "2026-06-11T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0039",
+    "action": "USER_SUSPENDED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_55",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.2",
+    "timestamp": "2026-06-03T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0040",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_35",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.53",
+    "timestamp": "2026-06-18T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0041",
+    "action": "EMAIL_RESENT",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_60",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.108",
+    "timestamp": "2026-05-24T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0042",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_298",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.206",
+    "timestamp": "2026-06-10T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0043",
+    "action": "SETTINGS_UPDATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_278",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.228",
+    "timestamp": "2026-06-05T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0044",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_109",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.24",
+    "timestamp": "2026-06-14T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0045",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_96",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.233",
+    "timestamp": "2026-05-23T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0046",
+    "action": "USER_SUSPENDED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_415",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.229",
+    "timestamp": "2026-06-11T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0047",
+    "action": "USER_SUSPENDED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_302",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.175",
+    "timestamp": "2026-06-18T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0048",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_350",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.154",
+    "timestamp": "2026-06-09T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0049",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_442",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.125",
+    "timestamp": "2026-06-11T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0050",
+    "action": "USER_SUSPENDED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_162",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.103",
+    "timestamp": "2026-06-01T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0051",
+    "action": "CELL_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_351",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.49",
+    "timestamp": "2026-05-29T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0052",
+    "action": "USER_SUSPENDED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_381",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.32",
+    "timestamp": "2026-05-26T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0053",
+    "action": "USER_ROLE_CHANGED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_26",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.20",
+    "timestamp": "2026-05-23T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0054",
+    "action": "USER_SUSPENDED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_288",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.182",
+    "timestamp": "2026-06-21T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0055",
+    "action": "USER_SUSPENDED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_129",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.87",
+    "timestamp": "2026-05-31T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0056",
+    "action": "USER_ROLE_CHANGED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_338",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.160",
+    "timestamp": "2026-06-05T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0057",
+    "action": "EMAIL_RESENT",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_415",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.76",
+    "timestamp": "2026-05-15T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0058",
+    "action": "SETTINGS_UPDATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_368",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.241",
+    "timestamp": "2026-05-16T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0059",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_335",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.1",
+    "timestamp": "2026-05-17T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0060",
+    "action": "CELL_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_148",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.72",
+    "timestamp": "2026-06-19T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0061",
+    "action": "EMAIL_RESENT",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_347",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.201",
+    "timestamp": "2026-06-12T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0062",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_375",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.166",
+    "timestamp": "2026-06-21T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0063",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_155",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.52",
+    "timestamp": "2026-05-20T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0064",
+    "action": "CELL_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_10",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.154",
+    "timestamp": "2026-05-21T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0065",
+    "action": "EMAIL_RESENT",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_319",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.221",
+    "timestamp": "2026-05-29T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0066",
+    "action": "CELL_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_350",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.242",
+    "timestamp": "2026-05-22T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0067",
+    "action": "CELL_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_90",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.142",
+    "timestamp": "2026-06-24T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0068",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_490",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.166",
+    "timestamp": "2026-06-18T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0069",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_3",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.194",
+    "timestamp": "2026-05-22T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0070",
+    "action": "USER_ROLE_CHANGED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_17",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.129",
+    "timestamp": "2026-05-16T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0071",
+    "action": "USER_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_84",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.191",
+    "timestamp": "2026-05-27T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0072",
+    "action": "USER_ROLE_CHANGED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "email",
+    "entityId": "ent_471",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.39",
+    "timestamp": "2026-05-16T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0073",
+    "action": "USER_EDITED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_48",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.2",
+    "timestamp": "2026-05-30T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0074",
+    "action": "USER_ROLE_CHANGED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_198",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.121",
+    "timestamp": "2026-05-19T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0075",
+    "action": "USER_SUSPENDED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_141",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.125",
+    "timestamp": "2026-06-10T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0076",
+    "action": "SETTINGS_UPDATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "user",
+    "entityId": "ent_407",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.62",
+    "timestamp": "2026-05-15T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0077",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_403",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.124",
+    "timestamp": "2026-05-30T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0078",
+    "action": "DEPARTMENT_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "settings",
+    "entityId": "ent_385",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.127",
+    "timestamp": "2026-06-11T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0079",
+    "action": "CELL_CREATED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "department",
+    "entityId": "ent_170",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.110",
+    "timestamp": "2026-05-18T09:00:00.000Z"
+  },
+  {
+    "id": "aud_0080",
+    "action": "USER_ROLE_CHANGED",
+    "userId": "usr_admin_001",
+    "userName": "System Administrator",
+    "role": "admin",
+    "entity": "cell",
+    "entityId": "ent_182",
+    "previousValue": null,
+    "newValue": {
+      "sample": true
+    },
+    "ip": "10.0.0.190",
+    "timestamp": "2026-06-17T09:00:00.000Z"
+  }
+]

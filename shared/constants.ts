@@ -1,0 +1,198 @@
+/**
+ * Central enums & constants — single source of truth shared by backend & frontend.
+ * Keep free of runtime dependencies so it imports anywhere.
+ */
+
+// ---------------------------------------------------------------------------
+// Roles (the admin portal governs ALL roles in the ecosystem)
+// ---------------------------------------------------------------------------
+export const ROLES = [
+  'admin',
+  'internship_cell',
+  'coordinator',
+  'student',
+] as const;
+export type Role = (typeof ROLES)[number];
+
+export const ROLE_LABELS: Record<Role, string> = {
+  admin: 'Administrator',
+  internship_cell: 'Internship Officer',
+  coordinator: 'Cell Coordinator',
+  student: 'Student',
+};
+
+// ---------------------------------------------------------------------------
+// Generic active/suspended status for users, departments, cells
+// ---------------------------------------------------------------------------
+export const ENTITY_STATUSES = ['active', 'suspended', 'archived'] as const;
+export type EntityStatus = (typeof ENTITY_STATUSES)[number];
+
+export const USER_STATUSES = ['active', 'suspended'] as const;
+export type UserStatus = (typeof USER_STATUSES)[number];
+
+// ---------------------------------------------------------------------------
+// Application status (mirrors the Cell Portal — for system-wide analytics)
+// ---------------------------------------------------------------------------
+export const APPLICATION_STATUSES = [
+  'Pending',
+  'Under Review',
+  'Shortlisted',
+  'Rejected',
+  'Round1Completed',
+] as const;
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+// ---------------------------------------------------------------------------
+// Advertisement status
+// ---------------------------------------------------------------------------
+export const ADVERTISEMENT_STATUSES = [
+  'Draft',
+  'Published',
+  'Closed',
+  'Archived',
+] as const;
+export type AdvertisementStatus = (typeof ADVERTISEMENT_STATUSES)[number];
+
+// ---------------------------------------------------------------------------
+// Email templates + delivery status
+// ---------------------------------------------------------------------------
+export const EMAIL_TEMPLATES = [
+  'shortlist',
+  'interview_call',
+  'rejection',
+  'round_completion',
+  'account_created',
+  'password_reset',
+] as const;
+export type EmailTemplate = (typeof EMAIL_TEMPLATES)[number];
+
+export const EMAIL_TEMPLATE_LABELS: Record<EmailTemplate, string> = {
+  shortlist: 'Shortlist Email',
+  interview_call: 'Interview Call Email',
+  rejection: 'Rejection Email',
+  round_completion: 'Round Completion Email',
+  account_created: 'Account Created Email',
+  password_reset: 'Password Reset Email',
+};
+
+export const EMAIL_DELIVERY_STATUSES = ['sent', 'failed', 'pending'] as const;
+export type EmailDeliveryStatus = (typeof EMAIL_DELIVERY_STATUSES)[number];
+
+// ---------------------------------------------------------------------------
+// Audit actions
+// ---------------------------------------------------------------------------
+export const AUDIT_ACTIONS = [
+  'USER_CREATED',
+  'USER_EDITED',
+  'USER_SUSPENDED',
+  'USER_ACTIVATED',
+  'USER_DELETED',
+  'USER_PASSWORD_RESET',
+  'USER_ROLE_CHANGED',
+  'DEPARTMENT_CREATED',
+  'DEPARTMENT_EDITED',
+  'DEPARTMENT_ARCHIVED',
+  'DEPARTMENT_DELETED',
+  'CELL_CREATED',
+  'CELL_EDITED',
+  'CELL_ARCHIVED',
+  'CELL_DELETED',
+  'SETTINGS_UPDATED',
+  'EMAIL_RESENT',
+  'REPORT_EXPORTED',
+  'SESSION_REVOKED',
+  'IMPERSONATION_STARTED',
+  'AUTH_LOGIN',
+  'AUTH_LOGOUT',
+] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
+// ---------------------------------------------------------------------------
+// Security events + severity
+// ---------------------------------------------------------------------------
+export const SECURITY_EVENT_TYPES = [
+  'LOGIN_FAILED',
+  'ACCOUNT_LOCKED',
+  'RATE_LIMIT_HIT',
+  'PASSWORD_RESET',
+  'ROLE_CHANGED',
+  'USER_SUSPENDED',
+  'SUSPICIOUS_ACTIVITY',
+  'MASS_DELETION_ATTEMPT',
+] as const;
+export type SecurityEventType = (typeof SECURITY_EVENT_TYPES)[number];
+
+export const SECURITY_SEVERITIES = ['low', 'medium', 'high', 'critical'] as const;
+export type SecuritySeverity = (typeof SECURITY_SEVERITIES)[number];
+
+// ---------------------------------------------------------------------------
+// Notification types
+// ---------------------------------------------------------------------------
+export const NOTIFICATION_TYPES = [
+  'user',
+  'department',
+  'cell',
+  'advertisement',
+  'application',
+  'email',
+  'security',
+  'system',
+] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+// ---------------------------------------------------------------------------
+// Departments (10) — used by seed + filters
+// ---------------------------------------------------------------------------
+export const DEPARTMENTS = [
+  'Computer Science',
+  'Information Technology',
+  'Electronics & Communication',
+  'Electrical Engineering',
+  'Mechanical Engineering',
+  'Civil Engineering',
+  'Chemical Engineering',
+  'Biotechnology',
+  'Mathematics & Computing',
+  'Data Science',
+] as const;
+export type Department = (typeof DEPARTMENTS)[number];
+
+// ---------------------------------------------------------------------------
+// Report types & export formats
+// ---------------------------------------------------------------------------
+export const REPORT_TYPES = [
+  'users',
+  'departments',
+  'internships',
+  'selections',
+  'emails',
+  'security',
+  'audit',
+] as const;
+export type ReportType = (typeof REPORT_TYPES)[number];
+
+export const EXPORT_FORMATS = ['excel', 'csv', 'pdf'] as const;
+export type ExportFormat = (typeof EXPORT_FORMATS)[number];
+
+// ---------------------------------------------------------------------------
+// Analytics trend granularity
+// ---------------------------------------------------------------------------
+export const TREND_GRANULARITIES = ['daily', 'weekly', 'monthly'] as const;
+export type TrendGranularity = (typeof TREND_GRANULARITIES)[number];
+
+// ---------------------------------------------------------------------------
+// Misc limits
+// ---------------------------------------------------------------------------
+export const PAGINATION = {
+  DEFAULT_PAGE: 1,
+  DEFAULT_LIMIT: 20,
+  MAX_LIMIT: 100,
+};
+
+export const GENERIC_ERROR_MESSAGE = 'Something went wrong';
+
+// Security alert thresholds (PRD: 20 failed logins, 10 rate-limit hits, etc.)
+export const SECURITY_THRESHOLDS = {
+  FAILED_LOGINS: 20,
+  RATE_LIMIT_HITS: 10,
+};

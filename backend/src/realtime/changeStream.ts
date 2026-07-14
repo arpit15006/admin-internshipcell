@@ -1,0 +1,114 @@
+import mongoose from 'mongoose';
+import { logger } from '../config/logger';
+import { emitChange } from './io';
+
+/**
+ * Watch every shared collection the Admin dashboard/lists derive from and
+ * broadcast a `data:changed` event on any write (from any of the four portals).
+ */
+const WATCHED = new Set([
+  'users', 'admins', 'coordinators', 'cellUsers',
+  'departments', 'department',
+  'cells', 'internshipCells', 'tecCells',
+  'students', 'studentProfiles',
+  'internships', 'advertisements', 'postedInternships',
+  'applications', 'studentApplications', 'internshipApplications',
+  'emailLogs', 'mailLogs',
+  'securityEvents', 'securityLogs',
+  'sessions',
+  'notifications', 'alerts', 'messages',
+  'auditLogs', 'activityLogs',
+]);
+
+const RESOURCE: Record<string, string> = {
+  users: 'users',
+  admins: 'users',
+  coordinators: 'users',
+  cellUsers: 'users',
+  
+  departments: 'departments',
+  department: 'departments',
+  
+  cells: 'cells',
+  internshipCells: 'cells',
+  tecCells: 'cells',
+  
+  students: 'students',
+  studentProfiles: 'students',
+  
+  internships: 'internships',
+  advertisements: 'advertisements',
+  postedInternships: 'internships',
+  
+  applications: 'applications',
+  studentApplications: 'applications',
+  internshipApplications: 'applications',
+  
+  emailLogs: 'emails',
+  mailLogs: 'emails',
+  
+  securityEvents: 'security',
+  securityLogs: 'security',
+  sessions: 'security',
+  
+  notifications: 'notifications',
+  alerts: 'notifications',
+  messages: 'notifications',
+  
+  auditLogs: 'audit',
+  activityLogs: 'audit',
+};
+
+// Collections whose changes should also refresh the dashboard metrics.
+const DASHBOARD_COLLS = new Set([
+  'users', 'admins', 'coordinators', 'cellUsers',
+  'departments', 'department',
+  'cells', 'internshipCells', 'tecCells',
+  'students', 'studentProfiles',
+  'applications', 'studentApplications', 'internshipApplications',
+  'advertisements', 'internships', 'postedInternships',
+  'emailLogs', 'mailLogs',
+  'securityEvents', 'securityLogs',
+]);
+
+let started = false;
+
+export function startChangeStream(): void {
+  if (started) return;
+  const db = mongoose.connection.db;
+  if (!db) {
+    logger.warn('startChangeStream: no DB connection yet');
+    return;
+  }
+  started = true;
+
+  const stream = db.watch([], { fullDocument: 'updateLookup' });
+
+  stream.on('change', (change: unknown) => {
+    const c = change as {
+      operationType?: string;
+      ns?: { coll?: string };
+      documentKey?: { _id?: unknown };
+      fullDocument?: { id?: string };
+    };
+    const coll = c.ns?.coll;
+    if (!coll || !WATCHED.has(coll)) return;
+
+    emitChange({
+      resource: RESOURCE[coll] ?? coll,
+      action: c.operationType ?? 'update',
+      id: c.fullDocument?.id ?? (c.documentKey?._id ? String(c.documentKey._id) : undefined),
+    });
+    if (DASHBOARD_COLLS.has(coll)) {
+      emitChange({ resource: 'dashboard', action: c.operationType ?? 'update' });
+    }
+  });
+
+  stream.on('error', (err: unknown) => {
+    logger.error('change stream error', { err });
+    started = false;
+    setTimeout(() => startChangeStream(), 3000);
+  });
+
+  logger.info('MongoDB change stream started (real-time sync active)');
+}

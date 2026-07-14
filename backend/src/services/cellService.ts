@@ -1,0 +1,109 @@
+import type { Cell, CellQuery, CreateCellInput, UpdateCellInput, User } from '@admin/shared';
+import { repos } from '../repositories';
+import { makeId, nowIso } from '../utils/ids';
+import { sanitizeText } from '../utils/sanitize';
+import { NotFoundError } from '../utils/errors';
+import { recordAudit } from './auditService';
+import { notify } from './notificationService';
+import type { ActorContext } from './context';
+import { generatePassword, hashPassword } from '../utils/auth';
+
+async function officerName(id?: string | null): Promise<string | null> {
+  if (!id) return null;
+  const u = await repos.users.findById(id);
+  return u ? u.name : null;
+}
+
+export async function listCells(query: CellQuery) {
+  return repos.cells.list(query);
+}
+
+export async function getCell(id: string): Promise<Cell> {
+  const cell = await repos.cells.findById(id);
+  if (!cell || cell.isDeleted) throw new NotFoundError('Cell');
+  return cell;
+}
+
+export async function createCell(actor: ActorContext, input: CreateCellInput): Promise<Cell> {
+  const ts = nowIso();
+  const slug = input.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  const loginId = `cell_${slug || 'login'}_${rand}@icmp.local`;
+  const loginPassword = generatePassword();
+
+  const userDoc: User = {
+    id: makeId('usr'),
+    name: `${sanitizeText(input.name)} Officer`,
+    email: loginId,
+    role: 'internship_cell',
+    department: input.departments?.[0] || null,
+    status: 'active',
+    passwordHash: await hashPassword(loginPassword),
+    lastLoginAt: null,
+    isDeleted: false,
+    deletedAt: null,
+    createdAt: ts,
+    updatedAt: ts,
+  };
+  const savedUser = await repos.users.create(userDoc);
+
+  let finalOfficerId = input.officerId || null;
+  let finalOfficerName = await officerName(input.officerId || null);
+
+  if (!finalOfficerId) {
+    finalOfficerId = savedUser.id;
+    finalOfficerName = savedUser.name;
+  }
+
+  const doc: Cell = {
+    id: makeId('cell'),
+    name: sanitizeText(input.name),
+    officerId: finalOfficerId,
+    officerName: finalOfficerName,
+    departments: input.departments ?? [],
+    status: input.status ?? 'active',
+    description: sanitizeText(input.description ?? ''),
+    isDeleted: false,
+    deletedAt: null,
+    createdAt: ts,
+    updatedAt: ts,
+    loginId,
+    loginPassword,
+  };
+  const saved = await repos.cells.create(doc);
+  await recordAudit({ actor, action: 'CELL_CREATED', entity: 'cell', entityId: saved.id, newValue: saved });
+  await notify({ title: 'Cell created', message: `${saved.name} was created.`, type: 'cell', entityId: saved.id, link: `/cells/${saved.id}` });
+  return saved;
+}
+
+export async function updateCell(actor: ActorContext, id: string, input: UpdateCellInput): Promise<Cell> {
+  const existing = await getCell(id);
+  const patch: Partial<Cell> = {};
+  if (input.name !== undefined) patch.name = sanitizeText(input.name);
+  if (input.status !== undefined) patch.status = input.status;
+  if (input.departments !== undefined) patch.departments = input.departments;
+  if (input.description !== undefined) patch.description = sanitizeText(input.description);
+  if (input.officerId !== undefined) {
+    patch.officerId = input.officerId || null;
+    patch.officerName = await officerName(input.officerId || null);
+  }
+  const updated = await repos.cells.update(id, patch);
+  if (!updated) throw new NotFoundError('Cell');
+  await recordAudit({ actor, action: 'CELL_EDITED', entity: 'cell', entityId: id, previousValue: existing, newValue: updated });
+  return updated;
+}
+
+export async function archiveCell(actor: ActorContext, id: string): Promise<Cell> {
+  await getCell(id);
+  const updated = await repos.cells.update(id, { status: 'archived' });
+  if (!updated) throw new NotFoundError('Cell');
+  await recordAudit({ actor, action: 'CELL_ARCHIVED', entity: 'cell', entityId: id, newValue: { status: 'archived' } });
+  return updated;
+}
+
+export async function deleteCell(actor: ActorContext, id: string): Promise<void> {
+  const existing = await getCell(id);
+  await repos.cells.update(id, { isDeleted: true, deletedAt: nowIso() });
+  await recordAudit({ actor, action: 'CELL_DELETED', entity: 'cell', entityId: id, previousValue: { isDeleted: false }, newValue: { isDeleted: true } });
+  await notify({ title: 'Cell deleted', message: `${existing.name} was soft-deleted.`, type: 'cell', entityId: id });
+}

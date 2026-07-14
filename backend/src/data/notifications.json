@@ -1,0 +1,12 @@
+[
+  {
+    "id": "notif_welcome",
+    "title": "Welcome to the Admin Portal",
+    "message": "System command center ready. Review users, security, and analytics.",
+    "type": "system",
+    "entityId": null,
+    "link": "/dashboard",
+    "read": false,
+    "createdAt": "2026-06-24T09:00:00.000Z"
+  }
+]

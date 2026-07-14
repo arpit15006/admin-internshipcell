@@ -1,0 +1,167 @@
+[
+  {
+    "id": "sess_0001",
+    "userId": "usr_stu_0241",
+    "userName": "Tara Mishra",
+    "role": "student",
+    "ip": "10.39.104.9",
+    "userAgent": "Edge/126 Windows",
+    "createdAt": "2026-06-21T09:00:00.000Z",
+    "lastActiveAt": "2026-06-24T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0002",
+    "userId": "usr_stu_0417",
+    "userName": "Saanvi Gupta",
+    "role": "student",
+    "ip": "10.143.221.116",
+    "userAgent": "Firefox/127 Windows",
+    "createdAt": "2026-06-22T09:00:00.000Z",
+    "lastActiveAt": "2026-06-24T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0003",
+    "userId": "usr_stu_0014",
+    "userName": "Krish Mishra",
+    "role": "student",
+    "ip": "10.2.70.158",
+    "userAgent": "Safari/17 iOS",
+    "createdAt": "2026-06-22T09:00:00.000Z",
+    "lastActiveAt": "2026-06-24T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0004",
+    "userId": "usr_stu_0107",
+    "userName": "Sara Mehta",
+    "role": "student",
+    "ip": "10.14.240.98",
+    "userAgent": "Chrome/126 macOS",
+    "createdAt": "2026-06-23T09:00:00.000Z",
+    "lastActiveAt": "2026-06-24T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0005",
+    "userId": "usr_stu_0177",
+    "userName": "Arjun Agarwal",
+    "role": "student",
+    "ip": "10.180.32.13",
+    "userAgent": "Firefox/127 Windows",
+    "createdAt": "2026-06-24T09:00:00.000Z",
+    "lastActiveAt": "2026-06-24T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0006",
+    "userId": "usr_stu_0195",
+    "userName": "Myra Banerjee",
+    "role": "student",
+    "ip": "10.84.245.82",
+    "userAgent": "Firefox/127 Windows",
+    "createdAt": "2026-06-22T09:00:00.000Z",
+    "lastActiveAt": "2026-06-23T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0007",
+    "userId": "usr_stu_0123",
+    "userName": "Rohan Kapoor",
+    "role": "student",
+    "ip": "10.64.190.172",
+    "userAgent": "Safari/17 iOS",
+    "createdAt": "2026-06-23T09:00:00.000Z",
+    "lastActiveAt": "2026-06-24T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0008",
+    "userId": "usr_stu_0185",
+    "userName": "Rohan Banerjee",
+    "role": "student",
+    "ip": "10.35.115.84",
+    "userAgent": "Firefox/127 Windows",
+    "createdAt": "2026-06-24T09:00:00.000Z",
+    "lastActiveAt": "2026-06-24T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0009",
+    "userId": "usr_stu_0072",
+    "userName": "Aarav Banerjee",
+    "role": "student",
+    "ip": "10.108.38.14",
+    "userAgent": "Chrome/126 macOS",
+    "createdAt": "2026-06-23T09:00:00.000Z",
+    "lastActiveAt": "2026-06-24T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0010",
+    "userId": "usr_stu_0326",
+    "userName": "Karan Patel",
+    "role": "student",
+    "ip": "10.14.170.184",
+    "userAgent": "Firefox/127 Windows",
+    "createdAt": "2026-06-22T09:00:00.000Z",
+    "lastActiveAt": "2026-06-24T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0011",
+    "userId": "usr_stu_0231",
+    "userName": "Aarav Das",
+    "role": "student",
+    "ip": "10.169.245.249",
+    "userAgent": "Edge/126 Windows",
+    "createdAt": "2026-06-21T09:00:00.000Z",
+    "lastActiveAt": "2026-06-23T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0012",
+    "userId": "usr_coord_3",
+    "userName": "Rohan Mishra",
+    "role": "coordinator",
+    "ip": "10.90.142.190",
+    "userAgent": "Chrome/126 macOS",
+    "createdAt": "2026-06-22T09:00:00.000Z",
+    "lastActiveAt": "2026-06-24T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0013",
+    "userId": "usr_stu_0193",
+    "userName": "Aditya Patel",
+    "role": "student",
+    "ip": "10.229.97.208",
+    "userAgent": "Safari/17 iOS",
+    "createdAt": "2026-06-23T09:00:00.000Z",
+    "lastActiveAt": "2026-06-23T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0014",
+    "userId": "usr_stu_0407",
+    "userName": "Ishita Joshi",
+    "role": "student",
+    "ip": "10.27.167.172",
+    "userAgent": "Safari/17 iOS",
+    "createdAt": "2026-06-24T09:00:00.000Z",
+    "lastActiveAt": "2026-06-24T09:00:00.000Z",
+    "revoked": false
+  },
+  {
+    "id": "sess_0015",
+    "userId": "usr_stu_0431",
+    "userName": "Ayaan Mehta",
+    "role": "student",
+    "ip": "10.51.140.187",
+    "userAgent": "Safari/17 iOS",
+    "createdAt": "2026-06-24T09:00:00.000Z",
+    "lastActiveAt": "2026-06-24T09:00:00.000Z",
+    "revoked": false
+  }
+]
