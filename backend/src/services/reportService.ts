@@ -50,11 +50,46 @@ async function buildTable(type: ReportType, q: ReportQuery): Promise<ReportTable
     case 'selections': {
       let apps = await repos.applications.all();
       if (q.department) apps = apps.filter((a) => a.department === q.department);
-      const sel = apps.filter((a) => a.status === 'Shortlisted' || a.status === 'Round1Completed');
+      const sel = apps.filter((a) => a.status === 'Selected For Training');
       return {
         title: 'Selection Report',
         columns: ['Student', 'Enrollment', 'Department', 'CGPA', 'Status', 'Advertisement'],
         rows: sel.map((a) => [a.studentName, a.enrollmentNumber, a.department, a.cgpa, a.status, a.advertisementTitle]),
+      };
+    }
+    case 'training': {
+      let apps = await repos.applications.all();
+      if (q.department) apps = apps.filter((a) => a.department === q.department);
+      const train = apps.filter(
+        (a) => a.status === 'Training In Progress' || a.status === 'Training Completed',
+      );
+      return {
+        title: 'Training Report',
+        columns: ['Student', 'Enrollment', 'Department', 'Status', 'Training ID', 'Assigned Cell'],
+        rows: train.map((a) => [
+          a.studentName,
+          a.enrollmentNumber,
+          a.department,
+          a.status,
+          a.trainingId ?? '—',
+          a.assignedCellId ?? '—',
+        ]),
+      };
+    }
+    case 'placements': {
+      let apps = await repos.applications.all();
+      if (q.department) apps = apps.filter((a) => a.department === q.department);
+      const place = apps.filter((a) => a.status === 'Ready To Join' || a.status === 'Joined');
+      return {
+        title: 'Placements Report',
+        columns: ['Student', 'Enrollment', 'Department', 'Status', 'Cell Assigned'],
+        rows: place.map((a) => [
+          a.studentName,
+          a.enrollmentNumber,
+          a.department,
+          a.status,
+          a.assignedCellId ?? '—',
+        ]),
       };
     }
     case 'emails': {

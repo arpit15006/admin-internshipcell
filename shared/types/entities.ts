@@ -32,8 +32,12 @@ export interface User extends BaseEntity {
   lastLoginAt: string | null;
   isDeleted: boolean;
   deletedAt: string | null;
+  failedLoginAttempts?: number;
+  lockoutUntil?: string | null;
 }
-export type SafeUser = Omit<User, 'passwordHash'>;
+export type SafeUser = Omit<User, 'passwordHash' | 'failedLoginAttempts' | 'lockoutUntil'> & {
+  impersonatorId?: string;
+};
 
 // ---------------------------------------------------------------------------
 // Department
@@ -41,13 +45,15 @@ export type SafeUser = Omit<User, 'passwordHash'>;
 export interface Department_ extends BaseEntity {
   name: string;
   code: string;
+  /** ID reference to the coordinator User document. */
   coordinatorId: string | null;
+  /** Display snapshot — soft reference for list views without a join. */
   coordinatorName: string | null;
   status: EntityStatus;
   description: string;
   isDeleted: boolean;
   deletedAt: string | null;
-  // denormalized counters
+  // Denormalized counters kept in sync by the service layer.
   userCount: number;
 }
 
@@ -56,7 +62,9 @@ export interface Department_ extends BaseEntity {
 // ---------------------------------------------------------------------------
 export interface Cell extends BaseEntity {
   name: string;
+  /** ID reference to the assigned Cell Officer User document. */
   officerId: string | null;
+  /** Display snapshot — soft reference for list views without a join. */
   officerName: string | null;
   departments: Department[];
   status: EntityStatus;
@@ -80,17 +88,142 @@ export interface Advertisement extends BaseEntity {
 }
 
 // ---------------------------------------------------------------------------
-// Application (system-wide, read-only in admin — for analytics)
+// Application workflow sub-documents
+// Read-only views of lifecycle data — these fields belong to the application,
+// not to the student profile.
+// ---------------------------------------------------------------------------
+
+/** Canonical timeline entry for every state transition in the pipeline. */
+export interface TimelineEntry {
+  id: string;
+  at: string;       // ISO timestamp
+  type: string;     // e.g. 'applied' | 'interview_scheduled' | 'training_started'
+  title: string;
+  description: string;
+  by: string;       // userId or 'system'
+  role?: string;
+  remarks?: string;
+  previousStatus?: string;
+  currentStatus?: string;
+}
+
+/** Rejection details — application-specific, not a student attribute. */
+export interface RejectionInfo {
+  reason: string;
+  detail: string;
+  rejectedAt: string;
+  rejectedBy: string;
+}
+
+/** Interview scheduling details set by the Cell Officer. */
+export interface InterviewDetails {
+  date: string;
+  time: string;
+  venue: string;
+  remarks: string;
+}
+
+/** Result recorded after the interview is completed. */
+export interface InterviewResult {
+  result: string;
+  remarks: string;
+  recommendation: string;
+  decision: string;
+  completedAt: string;
+  completedBy: string;
+}
+
+/** Joining / offer letter details — set when student is Ready To Join. */
+export interface JoiningDetails {
+  startDate: string;
+  joiningTime: string;
+  reportingVenue: string;
+  reportingInstructions: string;
+  offerLetterNotes: string;
+  offerLetterSentAt?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Application (system-wide, read-only in admin — for analytics & inspection)
+//
+// Design rules:
+// • Permanent student profile data (education, references, resume) is NOT
+//   duplicated here — source it from the Student document via studentId.
+// • Workflow sub-documents (interview, training, joining) DO belong here
+//   because they are application-specific, not student-profile data.
+// • roundOne is REMOVED — it is a legacy field mapped to Interview Scheduled.
+// • IDs are the canonical join keys; name snapshots exist for list views only.
 // ---------------------------------------------------------------------------
 export interface Application extends BaseEntity {
+  // --- Canonical ID references (join keys) ---
+  studentId: string;
   advertisementId: string;
-  advertisementTitle: string;
+  assignedCellId: string | null;
+  trainingId: string | null;
+  officerId: string | null;
+  coordinatorId: string | null;
+
+  // --- Minimal display snapshots (for list/analytics views without a join) ---
   studentName: string;
   enrollmentNumber: string;
+  advertisementTitle: string;
   department: Department;
+
+  // --- Application-specific data (not duplicated from student profile) ---
+  /** CGPA at the time of application — may differ from current student CGPA. */
   cgpa: number;
   status: ApplicationStatus;
   appliedDate: string;
+
+  // --- Workflow lifecycle fields (application-specific) ---
+  timeline: TimelineEntry[];
+  rejection: RejectionInfo | null;
+  interviewDetails: InterviewDetails | null;
+  interviewResult: InterviewResult | null;
+  joiningDetails: JoiningDetails | null;
+}
+
+// ---------------------------------------------------------------------------
+// Student (shared collection — read-only in admin, owned by Student Portal)
+// ---------------------------------------------------------------------------
+export interface Student {
+  id: string;
+  studentId: string;
+  studentName: string;
+  enrollmentNumber: string;
+  department: string;
+  semester: number;
+  email: string;
+  contactNumber: string;
+  cgpa: number;
+  skills: string[];
+  address: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ---------------------------------------------------------------------------
+// Training (shared collection — read-only in admin)
+// ---------------------------------------------------------------------------
+export interface Training {
+  id: string;
+  trainingId: string;
+  applicationId: string;
+  studentId: string;
+  internshipId: string;
+  mentorName: string;
+  mentorContact: string;
+  startDate: string;
+  endDate: string;
+  duration: number;
+  reportingTime: string;
+  reportingLocation: string;
+  objectives: string;
+  status: string;
+  trainingStatus: string;
+  createdAt: string;
+  updatedAt: string;
+  completedAt?: string;
 }
 
 // ---------------------------------------------------------------------------

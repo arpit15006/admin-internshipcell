@@ -9,6 +9,7 @@ import {
 } from '../utils/auth';
 import { makeId, nowIso } from '../utils/ids';
 import { AppError, ForbiddenError, NotFoundError, UnauthorizedError } from '../utils/errors';
+import { validatePasswordPolicy } from '../utils/passwordPolicy';
 import { recordAudit } from './auditService';
 import { recordSecurityEvent } from './securityService';
 import type { ActorContext } from './context';
@@ -55,23 +56,60 @@ export async function login(
       severity: 'medium',
       message: `Suspended account ${user.email} attempted login.`,
     });
-    throw new ForbiddenError('Account is suspended');
+    throw new ForbiddenError('Account is suspended. Contact an administrator to restore access.');
   }
 
   const valid = await verifyPassword(input.password, user.passwordHash);
   if (!valid) {
+    // Fetch the lockout threshold from settings (default: 10)
+    const settings = await repos.settings.get();
+    const threshold = settings.security?.accountLockThreshold ?? 10;
+    const attempts = (user.failedLoginAttempts ?? 0) + 1;
+
+    if (attempts >= threshold) {
+      // Threshold reached — suspend the user and revoke all sessions
+      await repos.users.update(user.id, {
+        failedLoginAttempts: attempts,
+        status: 'suspended',
+        updatedAt: nowIso(),
+      });
+      await repos.sessions.revokeForUser(user.id);
+      await recordSecurityEvent({
+        type: 'ACCOUNT_LOCKED',
+        userId: user.id,
+        userName: user.name,
+        ip,
+        severity: 'high',
+        message: `Account ${user.email} locked after ${attempts} failed login attempts.`,
+      });
+      throw new ForbiddenError(
+        `Account locked after ${attempts} failed attempts. Contact an administrator to restore access.`,
+      );
+    }
+
+    // Threshold not yet reached — increment counter and reject
+    await repos.users.update(user.id, {
+      failedLoginAttempts: attempts,
+      updatedAt: nowIso(),
+    });
     await recordSecurityEvent({
       type: 'LOGIN_FAILED',
       userId: user.id,
       userName: user.name,
       ip,
       severity: 'low',
-      message: `Incorrect password for ${user.email}.`,
+      message: `Incorrect password for ${user.email} (attempt ${attempts}/${threshold}).`,
     });
     throw new UnauthorizedError('Invalid email or password');
   }
 
-  await repos.users.update(user.id, { lastLoginAt: nowIso() });
+  // Successful login — reset failure counter
+  await repos.users.update(user.id, {
+    lastLoginAt: nowIso(),
+    failedLoginAttempts: 0,
+    lockoutUntil: null,
+    updatedAt: nowIso(),
+  });
 
   const session: Session = {
     id: makeId('sess'),
@@ -123,5 +161,16 @@ export async function changePassword(actor: ActorContext, input: ChangePasswordI
   if (!user) throw new NotFoundError('User');
   const valid = await verifyPassword(input.currentPassword, user.passwordHash);
   if (!valid) throw new AppError('Current password is incorrect', 400);
-  await repos.users.update(user.id, { passwordHash: await hashPassword(input.newPassword) });
+
+  // Enforce password policy before hashing
+  const settings = await repos.settings.get();
+  validatePasswordPolicy(input.newPassword, settings);
+
+  await repos.users.update(user.id, {
+    passwordHash: await hashPassword(input.newPassword),
+    // Successful password change clears any lingering lockout state
+    failedLoginAttempts: 0,
+    lockoutUntil: null,
+    updatedAt: nowIso(),
+  });
 }

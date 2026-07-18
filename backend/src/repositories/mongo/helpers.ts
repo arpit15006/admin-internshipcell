@@ -1,7 +1,7 @@
 /** Strip Mongo internals so results match the shared entity types exactly. */
 export function clean<T>(doc: unknown): T {
   if (!doc) return doc as T;
-  const { _id, __v, ...rest } = doc as Record<string, unknown>;
+  const { _id, __v, _dedupKey, ...rest } = doc as Record<string, unknown>;
   // Documents written by other portals (or externally) may lack our string `id`
   // field. Fall back to the Mongo `_id` so every entity has a stable identifier.
   if (rest.id == null && _id != null) {

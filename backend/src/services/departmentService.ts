@@ -7,7 +7,7 @@ import type {
 import { repos } from '../repositories';
 import { makeId, nowIso } from '../utils/ids';
 import { sanitizeText } from '../utils/sanitize';
-import { ConflictError, NotFoundError } from '../utils/errors';
+import { ConflictError, NotFoundError, AppError } from '../utils/errors';
 import { recordAudit } from './auditService';
 import { notify } from './notificationService';
 import type { ActorContext } from './context';
@@ -38,6 +38,14 @@ export async function createDepartment(actor: ActorContext, input: CreateDepartm
   if (all.some((d) => !d.isDeleted && d.code.toUpperCase() === input.code.toUpperCase())) {
     throw new ConflictError('A department with this code already exists');
   }
+
+  if (input.coordinatorId) {
+    const user = await repos.users.findById(input.coordinatorId);
+    if (!user || user.isDeleted || user.role !== 'coordinator') {
+      throw new AppError('Coordinator user not found or does not hold coordinator role', 400);
+    }
+  }
+
   const ts = nowIso();
   const doc: Department_ = {
     id: makeId('dep'),
@@ -67,6 +75,12 @@ export async function updateDepartment(actor: ActorContext, id: string, input: U
   if (input.status !== undefined) patch.status = input.status;
   if (input.description !== undefined) patch.description = sanitizeText(input.description);
   if (input.coordinatorId !== undefined) {
+    if (input.coordinatorId) {
+      const user = await repos.users.findById(input.coordinatorId);
+      if (!user || user.isDeleted || user.role !== 'coordinator') {
+        throw new AppError('Coordinator user not found or does not hold coordinator role', 400);
+      }
+    }
     patch.coordinatorId = input.coordinatorId || null;
     patch.coordinatorName = await coordinatorName(input.coordinatorId || null);
   }

@@ -22,14 +22,18 @@ import {
   type SecurityEvent,
   type Session,
   type Settings,
+  type Student,
+  type Training,
   type User,
 } from '@admin/shared';
 
 /**
- * Mongoose models for the shared `parul_internship_system` database — the SAME
- * database used by the Internship Cell Portal. Documents keep their string `id`
- * field; the ObjectId `_id`/`__v` are hidden via toJSON/toObject transforms so
- * returned plain objects match the shared entity types exactly.
+ * Mongoose models for the shared `parul_internship_system` database —
+ * the SAME database used by the Internship Cell Portal.
+ *
+ * Documents keep their string `id` field; the ObjectId `_id` / `__v` are
+ * hidden via toJSON / toObject transforms so returned plain objects match
+ * the shared entity types exactly.
  */
 
 const baseOptions = {
@@ -58,14 +62,14 @@ function makeModel<T>(name: string, schema: Schema, collection: string): Model<T
 const S = { type: String };
 const idField = { type: String, required: true, unique: true, index: true };
 
-// --- User -------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// User
+// ---------------------------------------------------------------------------
 const userSchema = new Schema(
   {
     id: idField,
     name: { type: String, required: true },
     email: { type: String, required: true, index: true },
-    // Not enum-restricted: real seed data uses roles like 'super_admin'/'coordinator'
-    // that extend the app's ROLES set; store exactly as provided.
     role: { type: String, required: true },
     department: { type: String, default: null },
     status: { type: String, enum: USER_STATUSES, default: 'active' },
@@ -73,20 +77,26 @@ const userSchema = new Schema(
     lastLoginAt: { type: String, default: null },
     isDeleted: { type: Boolean, default: false, index: true },
     deletedAt: { type: String, default: null },
+    failedLoginAttempts: { type: Number, default: 0 },
+    lockoutUntil: { type: String, default: null },
     createdAt: { type: String, required: true },
     updatedAt: { type: String, required: true },
   },
   baseOptions,
 );
+userSchema.index({ role: 1, status: 1 });
+userSchema.index({ isDeleted: 1, status: 1 });
 export const UserModel = makeModel<User>('User', userSchema, 'users');
 
-// --- Department -------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Department
+// ---------------------------------------------------------------------------
 const departmentSchema = new Schema(
   {
     id: idField,
     name: { type: String, required: true },
     code: { type: String, default: '' },
-    coordinatorId: { type: String, default: null },
+    coordinatorId: { type: String, default: null, index: true },
     coordinatorName: { type: String, default: null },
     status: { type: String, enum: ENTITY_STATUSES, default: 'active' },
     description: { type: String, default: '' },
@@ -100,15 +110,14 @@ const departmentSchema = new Schema(
 );
 export const DepartmentModel = makeModel<Department_>('Department', departmentSchema, 'departments');
 
-// --- Cell -------------------------------------------------------------------
-// SHARED collection: friend's apps also write cells with a different shape
-// (cellId, cellName, department, coordinatorName, coordinatorEmail, loginId).
-// strict:false preserves those fields; the repo maps them to the Cell entity.
+// ---------------------------------------------------------------------------
+// Cell — strict:false preserves legacy shape from sibling apps.
+// ---------------------------------------------------------------------------
 const cellSchema = new Schema(
   {
     id: { type: String, index: true },
     name: { type: String },
-    officerId: { type: String, default: null },
+    officerId: { type: String, default: null, index: true },
     officerName: { type: String, default: null },
     departments: { type: [String], default: [] },
     status: { type: String, default: 'active' },
@@ -124,7 +133,9 @@ const cellSchema = new Schema(
 );
 export const CellModel = makeModel<Cell>('Cell', cellSchema, 'cells');
 
-// --- Advertisement (read-only in admin, analytics) --------------------------
+// ---------------------------------------------------------------------------
+// Advertisement (read-only in admin, analytics only)
+// ---------------------------------------------------------------------------
 const advertisementSchema = new Schema(
   {
     id: idField,
@@ -137,34 +148,138 @@ const advertisementSchema = new Schema(
     createdAt: { type: String, required: true },
     updatedAt: { type: String, required: true },
   },
-  { ...baseOptions, strict: false }, // tolerate extra fields written by the Cell Portal
+  { ...baseOptions, strict: false },
 );
+advertisementSchema.index({ department: 1, status: 1 });
 export const AdvertisementModel = makeModel<Advertisement>(
   'Advertisement',
   advertisementSchema,
   'advertisements',
 );
 
-// --- Application (read-only in admin, analytics) ----------------------------
+// ---------------------------------------------------------------------------
+// Application — canonical workflow-stage schema.
+//
+// Design decisions:
+// • education[], references[], resume are NOT stored here — source them from
+//   the Student document via studentId.
+// • roundOne is REMOVED — the mapper translates Round1Completed →
+//   Interview Scheduled at the data boundary.
+// • All lifecycle sub-documents (interview, training, joining) belong here
+//   because they are application-specific.
+// • strict:false tolerates extra fields written by sibling portals.
+// ---------------------------------------------------------------------------
+
+const timelineSchema = new Schema(
+  {
+    id: S,
+    at: S,
+    type: S,
+    title: S,
+    description: S,
+    by: S,
+    role: { type: String, default: null },
+    remarks: { type: String, default: null },
+    previousStatus: { type: String, default: null },
+    currentStatus: { type: String, default: null },
+  },
+  { _id: false },
+);
+
+const rejectionSchema = new Schema(
+  {
+    reason: S,
+    detail: { type: String, default: '' },
+    rejectedAt: S,
+    rejectedBy: S,
+  },
+  { _id: false },
+);
+
+const interviewDetailsSchema = new Schema(
+  {
+    date: S,
+    time: S,
+    venue: S,
+    remarks: { type: String, default: '' },
+  },
+  { _id: false },
+);
+
+const interviewResultSchema = new Schema(
+  {
+    result: S,
+    remarks: { type: String, default: '' },
+    recommendation: { type: String, default: '' },
+    decision: { type: String, default: '' },
+    completedAt: S,
+    completedBy: S,
+  },
+  { _id: false },
+);
+
+const joiningDetailsSchema = new Schema(
+  {
+    startDate: S,
+    joiningTime: S,
+    reportingVenue: S,
+    reportingInstructions: { type: String, default: '' },
+    offerLetterNotes: { type: String, default: '' },
+    offerLetterSentAt: { type: String, default: null },
+  },
+  { _id: false },
+);
+
 const applicationSchema = new Schema(
   {
-    id: idField,
-    advertisementId: { type: String, default: '' },
-    advertisementTitle: { type: String, default: '' },
+    id: { type: String, index: true },
+    applicationId: { type: String, index: true }, // sibling-portal alias
+
+    // Canonical ID references (join keys)
+    studentId: { type: String, index: true },
+    advertisementId: { type: String, index: true },
+    assignedCellId: { type: String, default: null, index: true },
+    trainingId: { type: String, default: null, index: true },
+    officerId: { type: String, default: null },
+    coordinatorId: { type: String, default: null },
+
+    // Display snapshots (for list/analytics views without a join)
     studentName: { type: String, default: '' },
-    enrollmentNumber: { type: String, default: '' },
+    enrollmentNumber: { type: String, index: true },
+    advertisementTitle: { type: String, default: '' },
     department: { type: String, enum: DEPARTMENTS },
+
+    // Application-specific (not duplicated from student profile)
     cgpa: { type: Number, default: 0 },
-    status: { type: String, enum: APPLICATION_STATUSES },
-    appliedDate: { type: String, default: '' },
-    createdAt: { type: String, required: true },
-    updatedAt: { type: String, required: true },
+    status: { type: String, enum: APPLICATION_STATUSES, index: true },
+    appliedDate: { type: String, index: true },
+
+    // Workflow lifecycle fields
+    timeline: { type: [timelineSchema], default: [] },
+    rejection: { type: rejectionSchema, default: null },
+    interviewDetails: { type: interviewDetailsSchema, default: null },
+    interviewResult: { type: interviewResultSchema, default: null },
+    joiningDetails: { type: joiningDetailsSchema, default: null },
+
+    createdAt: { type: String },
+    updatedAt: { type: String },
   },
   { ...baseOptions, strict: false },
 );
+
+// Compound indexes for common dashboard and workflow queries
+applicationSchema.index({ status: 1, department: 1 });
+applicationSchema.index({ studentId: 1, status: 1 });
+applicationSchema.index({ advertisementId: 1, status: 1 });
+applicationSchema.index({ appliedDate: -1, status: 1 });
+applicationSchema.index({ createdAt: -1 });
+applicationSchema.index({ updatedAt: -1 });
+
 export const ApplicationModel = makeModel<Application>('Application', applicationSchema, 'applications');
 
-// --- Audit log --------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Audit log (append-only)
+// ---------------------------------------------------------------------------
 const auditSchema = new Schema(
   {
     id: idField,
@@ -181,9 +296,14 @@ const auditSchema = new Schema(
   },
   baseOptions,
 );
+auditSchema.index({ timestamp: -1 });
+auditSchema.index({ userId: 1, timestamp: -1 });
+auditSchema.index({ action: 1, timestamp: -1 });
 export const AuditLogModel = makeModel<AuditLog>('AuditLog', auditSchema, 'auditLogs');
 
-// --- Email log --------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Email log
+// ---------------------------------------------------------------------------
 const emailSchema = new Schema(
   {
     id: idField,
@@ -199,11 +319,15 @@ const emailSchema = new Schema(
     previewUrl: { type: String, default: null },
     error: { type: String, default: null },
   },
-  { ...baseOptions, strict: false }, // Cell Portal writes an applicationId field too
+  { ...baseOptions, strict: false },
 );
+emailSchema.index({ sentAt: -1 });
+emailSchema.index({ deliveryStatus: 1 });
 export const EmailLogModel = makeModel<EmailLog>('EmailLog', emailSchema, 'emailLogs');
 
-// --- Security event ---------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Security event
+// ---------------------------------------------------------------------------
 const securitySchema = new Schema(
   {
     id: idField,
@@ -217,9 +341,14 @@ const securitySchema = new Schema(
   },
   baseOptions,
 );
+securitySchema.index({ timestamp: -1 });
+securitySchema.index({ type: 1, severity: 1 });
+securitySchema.index({ userId: 1, timestamp: -1 });
 export const SecurityEventModel = makeModel<SecurityEvent>('SecurityEvent', securitySchema, 'securityEvents');
 
-// --- Session ----------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Session
+// ---------------------------------------------------------------------------
 const sessionSchema = new Schema(
   {
     id: idField,
@@ -234,9 +363,12 @@ const sessionSchema = new Schema(
   },
   baseOptions,
 );
+sessionSchema.index({ userId: 1, revoked: 1 });
 export const SessionModel = makeModel<Session>('Session', sessionSchema, 'sessions');
 
-// --- Notification -----------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Notification
+// ---------------------------------------------------------------------------
 const notificationSchema = new Schema(
   {
     id: idField,
@@ -250,9 +382,12 @@ const notificationSchema = new Schema(
   },
   baseOptions,
 );
+notificationSchema.index({ createdAt: -1, read: 1 });
 export const NotificationModel = makeModel<Notification>('Notification', notificationSchema, 'notifications');
 
-// --- Settings (single document) ---------------------------------------------
+// ---------------------------------------------------------------------------
+// Settings (singleton document)
+// ---------------------------------------------------------------------------
 const settingsSchema = new Schema(
   {
     _key: { type: String, default: 'singleton', unique: true },
@@ -281,26 +416,16 @@ const settingsSchema = new Schema(
     },
   },
 );
-export const SettingsModel = makeModel<Settings & { _key: string }>('Settings', settingsSchema, 'settings');
+export const SettingsModel = makeModel<Settings & { _key: string }>(
+  'Settings',
+  settingsSchema,
+  'settings',
+);
 
-// --- Student (SHARED — friend's schema is the standard) ---------------------
-// Fields: studentId, studentName, enrollmentNumber, department, semester,
-// email, contactNumber, cgpa, skills[], address.
-export interface StudentDoc {
-  id: string;
-  studentId: string;
-  studentName: string;
-  enrollmentNumber: string;
-  department: string;
-  semester: number;
-  email: string;
-  contactNumber: string;
-  cgpa: number;
-  skills: string[];
-  address: string;
-  createdAt: string;
-  updatedAt: string;
-}
+// ---------------------------------------------------------------------------
+// Student (SHARED — read-only, owned by Student Portal)
+// Fields from the live database snapshot.
+// ---------------------------------------------------------------------------
 const studentSchema = new Schema(
   {
     id: { type: String, index: true },
@@ -319,10 +444,40 @@ const studentSchema = new Schema(
   },
   { ...baseOptions, strict: false },
 );
-export const StudentModel = makeModel<StudentDoc>('Student', studentSchema, 'students');
+export const StudentModel = makeModel<Student>('Student', studentSchema, 'students');
 
-// --- Internship (SHARED — friend's schema is the standard) ------------------
-// Fields: internshipId, internshipTitle, companyDepartment, duration, mentorName.
+// ---------------------------------------------------------------------------
+// Training (SHARED — read-only, owned by Internship Cell Portal)
+// ---------------------------------------------------------------------------
+const trainingSchema = new Schema(
+  {
+    id: { type: String, index: true },
+    trainingId: { type: String, index: true },
+    applicationId: { type: String, index: true },
+    studentId: { type: String, index: true },
+    internshipId: { type: String },
+    mentorName: { type: String, default: '' },
+    mentorContact: { type: String, default: '' },
+    startDate: { type: String },
+    endDate: { type: String },
+    duration: { type: Number, default: 0 },
+    reportingTime: { type: String, default: '' },
+    reportingLocation: { type: String, default: '' },
+    objectives: { type: String, default: '' },
+    status: { type: String, default: 'PENDING' },
+    trainingStatus: { type: String, default: 'PENDING' },
+    completedAt: { type: String, default: null },
+    createdAt: { type: String },
+    updatedAt: { type: String },
+  },
+  { ...baseOptions, strict: false },
+);
+trainingSchema.index({ status: 1 });
+export const TrainingModel = makeModel<Training>('Training', trainingSchema, 'trainings');
+
+// ---------------------------------------------------------------------------
+// Internship (SHARED — read-only sibling schema)
+// ---------------------------------------------------------------------------
 export interface InternshipDoc {
   id: string;
   internshipId: string;

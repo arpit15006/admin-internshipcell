@@ -23,10 +23,11 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  useUsers, useUserStatus, useResetPassword, useDeleteUser, useImpersonate,
+  useUsers, useUserStatus, useResetPassword, useDeleteUser, useImpersonate, useBulkStatus,
 } from "@/lib/queries/users";
 import { fmtDate, fmtRelative } from "@/lib/format";
 import type { SafeUser } from "@admin/shared";
+import { BulkImportDialog } from "@/components/users/bulk-import-dialog";
 
 const ALL = "__all__";
 const ROLE_ITEMS: Record<string, string> = { [ALL]: "All roles", ...Object.fromEntries(ROLES.map((r) => [r, ROLE_LABELS[r]])) };
@@ -40,8 +41,10 @@ function UsersContent() {
   const [role, setRole] = useState<string>(ALL);
   const [status, setStatus] = useState<string>(ALL);
   const [formOpen, setFormOpen] = useState(sp.get("create") === "1");
+  const [importOpen, setImportOpen] = useState(false);
   const [editUser, setEditUser] = useState<SafeUser | undefined>();
   const [confirmDelete, setConfirmDelete] = useState<SafeUser | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const { data, isLoading } = useUsers({
     page, limit: 12, search: search || undefined,
@@ -52,8 +55,20 @@ function UsersContent() {
   const resetM = useResetPassword();
   const deleteM = useDeleteUser();
   const impersonateM = useImpersonate();
+  const bulkStatusM = useBulkStatus();
 
   const items = data?.items ?? [];
+
+  const handleBulkStatus = (s: "active" | "suspended") => {
+    if (selectedIds.length === 0) return;
+    bulkStatusM.mutate({ ids: selectedIds, status: s }, {
+      onSuccess: (res) => {
+        toast.success(`Successfully updated status for ${res.modifiedCount} users.`);
+        setSelectedIds([]);
+      },
+      onError: (e) => toast.error(e instanceof Error ? e.message : "Failed to update users"),
+    });
+  };
 
   const doReset = (u: SafeUser) =>
     resetM.mutate(u.id, {
@@ -62,7 +77,10 @@ function UsersContent() {
     });
   const doImpersonate = (u: SafeUser) =>
     impersonateM.mutate(u.id, {
-      onSuccess: () => toast.success(`Impersonation token issued for ${u.name}`, { description: "Audit-logged. (Token returned to the client.)" }),
+      onSuccess: () => {
+        toast.success(`Impersonation started for ${u.name}`);
+        router.push("/dashboard");
+      },
       onError: (e) => toast.error(e instanceof Error ? e.message : "Cannot impersonate"),
     });
 
@@ -72,9 +90,14 @@ function UsersContent() {
         title="User Management"
         description="Manage administrators, officers, coordinators, and students."
         actions={
-          <Button className="cursor-pointer" onClick={() => { setEditUser(undefined); setFormOpen(true); }}>
-            <Plus className="h-4 w-4" /> New User
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" className="cursor-pointer" onClick={() => setImportOpen(true)}>
+              Bulk Import
+            </Button>
+            <Button className="cursor-pointer" onClick={() => { setEditUser(undefined); setFormOpen(true); }}>
+              <Plus className="h-4 w-4" /> New User
+            </Button>
+          </div>
         }
       />
 
@@ -107,6 +130,25 @@ function UsersContent() {
           <Table>
             <TableHeader className="sticky top-0 z-10 bg-card">
               <TableRow>
+                <TableHead className="w-12 text-center">
+                  <input
+                    type="checkbox"
+                    checked={items.length > 0 && selectedIds.length === items.length}
+                    ref={(el) => {
+                      if (el) {
+                        el.indeterminate = selectedIds.length > 0 && selectedIds.length < items.length;
+                      }
+                    }}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedIds(items.map((u) => u.id));
+                      } else {
+                        setSelectedIds([]);
+                      }
+                    }}
+                    className="cursor-pointer rounded border-muted-foreground/30 h-4 w-4 accent-indigo-600"
+                  />
+                </TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Role</TableHead>
@@ -120,13 +162,27 @@ function UsersContent() {
             <TableBody>
               {isLoading ? (
                 Array.from({ length: 8 }).map((_, i) => (
-                  <TableRow key={i}><TableCell colSpan={8}><Skeleton className="h-6 w-full" /></TableCell></TableRow>
+                  <TableRow key={i}><TableCell colSpan={9}><Skeleton className="h-6 w-full" /></TableCell></TableRow>
                 ))
               ) : items.length === 0 ? (
-                <TableRow><TableCell colSpan={8} className="p-0"><EmptyState icon={UsersIcon} title="No users found" description="Adjust filters or create a user." /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={9} className="p-0"><EmptyState icon={UsersIcon} title="No users found" description="Adjust filters or create a user." /></TableCell></TableRow>
               ) : (
                 items.map((u) => (
                   <TableRow key={u.id} className="cursor-pointer" onClick={() => router.push(`/users/${u.id}`)}>
+                    <TableCell onClick={(e) => e.stopPropagation()} className="text-center w-12">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(u.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedIds([...selectedIds, u.id]);
+                          } else {
+                            setSelectedIds(selectedIds.filter((id) => id !== u.id));
+                          }
+                        }}
+                        className="cursor-pointer rounded border-muted-foreground/30 h-4 w-4 accent-indigo-600"
+                      />
+                    </TableCell>
                     <TableCell className="font-medium text-foreground">{u.name}</TableCell>
                     <TableCell className="text-muted-foreground">{u.email}</TableCell>
                     <TableCell><RoleBadge role={u.role} /></TableCell>
@@ -181,7 +237,37 @@ function UsersContent() {
 
       {data && data.totalPages > 1 ? <PaginationBar page={data.page} totalPages={data.totalPages} total={data.total} onPageChange={setPage} /> : null}
 
+      {selectedIds.length > 0 && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-background/95 border border-border/80 shadow-2xl rounded-full px-6 py-3 flex items-center gap-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <span className="text-sm font-semibold text-muted-foreground whitespace-nowrap">
+            {selectedIds.length} users selected
+          </span>
+          <div className="h-4 w-px bg-border" />
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-emerald-600 border-emerald-600/30 hover:bg-emerald-500/10 cursor-pointer text-xs"
+              onClick={() => handleBulkStatus("active")}
+              disabled={bulkStatusM.isPending}
+            >
+              Bulk Activate
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-destructive border-destructive/30 hover:bg-destructive/10 cursor-pointer text-xs"
+              onClick={() => handleBulkStatus("suspended")}
+              disabled={bulkStatusM.isPending}
+            >
+              Bulk Suspend
+            </Button>
+          </div>
+        </div>
+      )}
+
       <UserFormDialog open={formOpen} onOpenChange={setFormOpen} initial={editUser} />
+      <BulkImportDialog open={importOpen} onOpenChange={setImportOpen} />
       <ConfirmDialog
         open={!!confirmDelete}
         onOpenChange={(o) => !o && setConfirmDelete(null)}

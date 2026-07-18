@@ -6,6 +6,8 @@ import {
   updateUserSchema,
   userQuerySchema,
   userStatusActionSchema,
+  bulkImportSchema,
+  bulkStatusSchema,
 } from '@admin/shared';
 import * as ctrl from '../controllers/userController';
 import { validate } from '../middleware/validate';
@@ -13,6 +15,9 @@ import { asyncHandler } from '../utils/asyncHandler';
 
 const router = Router();
 router.get('/', validate(userQuerySchema, 'query'), asyncHandler(ctrl.list));
+router.get('/roster-search', asyncHandler(ctrl.rosterSearch));
+router.post('/bulk-import', validate(bulkImportSchema), asyncHandler(ctrl.bulkImport));
+router.post('/bulk-status', validate(bulkStatusSchema), asyncHandler(ctrl.bulkStatus));
 router.post('/', validate(createUserSchema), asyncHandler(ctrl.create));
 router.get('/:id', validate(paramsWithId, 'params'), asyncHandler(ctrl.getOne));
 router.patch('/:id', validate(paramsWithId, 'params'), validate(updateUserSchema), asyncHandler(ctrl.update));

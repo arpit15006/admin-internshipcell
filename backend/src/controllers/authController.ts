@@ -41,7 +41,11 @@ export async function refresh(req: Request, res: Response) {
 }
 
 export async function me(req: Request, res: Response) {
-  return ok(res, await authService.me(req.user!.sub));
+  const user = await authService.me(req.user!.sub);
+  if (req.user?.impersonatorId) {
+    user.impersonatorId = req.user.impersonatorId;
+  }
+  return ok(res, user);
 }
 
 export async function logout(req: Request, res: Response) {

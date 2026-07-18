@@ -31,16 +31,30 @@ export const USER_STATUSES = ['active', 'suspended'] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];
 
 // ---------------------------------------------------------------------------
-// Application status (mirrors the Cell Portal — for system-wide analytics)
+// Application workflow state — canonical pipeline (compile-time safe).
+// This is the ONLY status vocabulary exposed through the API, UI, and types.
+// Legacy strings (Pending, Under Review, Shortlisted, Round1Completed, etc.)
+// are NEVER exposed here — they are translated to canonical values inside the
+// compatibility mapper at the data boundary.
 // ---------------------------------------------------------------------------
-export const APPLICATION_STATUSES = [
-  'Pending',
-  'Under Review',
-  'Shortlisted',
-  'Rejected',
-  'Round1Completed',
-] as const;
-export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+export const APPLICATION_WORKFLOW_STATE = {
+  APPLIED: 'Applied',
+  INTERVIEW_SCHEDULED: 'Interview Scheduled',
+  SELECTED_FOR_TRAINING: 'Selected For Training',
+  TRAINING_IN_PROGRESS: 'Training In Progress',
+  TRAINING_COMPLETED: 'Training Completed',
+  REJECTED: 'Rejected',
+  READY_TO_JOIN: 'Ready To Join',
+  JOINED: 'Joined',
+} as const;
+
+export type ApplicationStatus =
+  (typeof APPLICATION_WORKFLOW_STATE)[keyof typeof APPLICATION_WORKFLOW_STATE];
+
+/** Ordered array of canonical workflow states. Used for type-safe enum checks. */
+export const APPLICATION_STATUSES = Object.values(
+  APPLICATION_WORKFLOW_STATE,
+) as ApplicationStatus[];
 
 // ---------------------------------------------------------------------------
 // Advertisement status
@@ -102,8 +116,11 @@ export const AUDIT_ACTIONS = [
   'REPORT_EXPORTED',
   'SESSION_REVOKED',
   'IMPERSONATION_STARTED',
+  'IMPERSONATION_STOPPED',
   'AUTH_LOGIN',
   'AUTH_LOGOUT',
+  'USERS_BULK_IMPORTED',
+  'USERS_BULK_STATUS_CHANGED',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
@@ -165,6 +182,8 @@ export const REPORT_TYPES = [
   'departments',
   'internships',
   'selections',
+  'training',
+  'placements',
   'emails',
   'security',
   'audit',

@@ -4,6 +4,7 @@ import type {
   DashboardResponse,
   TrendPoint,
 } from '@admin/shared';
+import { APPLICATION_WORKFLOW_STATE } from '@admin/shared';
 import { repos } from '../repositories';
 
 function bucketKey(iso: string, granularity: 'daily' | 'weekly' | 'monthly'): string {
@@ -20,32 +21,43 @@ function bucketKey(iso: string, granularity: 'daily' | 'weekly' | 'monthly'): st
 }
 
 export async function getDashboard(): Promise<DashboardResponse> {
-  const [users, departments, ads, apps, emails, security, studentCount] = await Promise.all([
+  const [users, departments, cells, ads, apps, emails, security, studentCount, activeSessions] = await Promise.all([
     repos.users.all(),
     repos.departments.all(),
+    repos.cells.all(),
     repos.advertisements.all(),
     repos.applications.all(),
     repos.emails.all(),
     repos.security.all(),
     repos.students.count(),
+    repos.sessions.active(),
   ]);
 
   const liveUsers = users.filter((u) => !u.isDeleted);
 
   const metrics = {
-    // Count the shared `students` collection (the source of truth for students),
-    // falling back to student-role users if that collection is empty.
+    // Count the shared `students` collection, fallback to student-role users.
     totalStudents:
       studentCount || liveUsers.filter((u) => u.role === 'student').length,
     totalDepartments: departments.filter((d) => !d.isDeleted).length,
+    totalCells: cells.filter((c) => !c.isDeleted).length,
     totalCoordinators: liveUsers.filter((u) => u.role === 'coordinator').length,
     totalOfficers: liveUsers.filter((u) => u.role === 'internship_cell').length,
     advertisementsCreated: ads.length,
     applicationsSubmitted: apps.length,
-    shortlistedStudents: apps.filter((a) => a.status === 'Shortlisted').length,
-    rejectedStudents: apps.filter((a) => a.status === 'Rejected').length,
+
+    // Canonical pipeline stages
+    interviewScheduled: apps.filter((a) => a.status === APPLICATION_WORKFLOW_STATE.INTERVIEW_SCHEDULED).length,
+    selectedForTraining: apps.filter((a) => a.status === APPLICATION_WORKFLOW_STATE.SELECTED_FOR_TRAINING).length,
+    trainingInProgress: apps.filter((a) => a.status === APPLICATION_WORKFLOW_STATE.TRAINING_IN_PROGRESS).length,
+    trainingCompleted: apps.filter((a) => a.status === APPLICATION_WORKFLOW_STATE.TRAINING_COMPLETED).length,
+    readyToJoin: apps.filter((a) => a.status === APPLICATION_WORKFLOW_STATE.READY_TO_JOIN).length,
+    joined: apps.filter((a) => a.status === APPLICATION_WORKFLOW_STATE.JOINED).length,
+    rejectedStudents: apps.filter((a) => a.status === APPLICATION_WORKFLOW_STATE.REJECTED).length,
+
     emailsSent: emails.filter((e) => e.deliveryStatus === 'sent').length,
     securityAlerts: security.filter((e) => e.severity === 'high' || e.severity === 'critical').length,
+    activeSessions: activeSessions.length,
   };
 
   // Applications trend (daily, last 14 buckets)

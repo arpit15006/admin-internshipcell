@@ -2,7 +2,7 @@ import type { Cell, CellQuery, CreateCellInput, UpdateCellInput, User } from '@a
 import { repos } from '../repositories';
 import { makeId, nowIso } from '../utils/ids';
 import { sanitizeText } from '../utils/sanitize';
-import { NotFoundError } from '../utils/errors';
+import { NotFoundError, AppError } from '../utils/errors';
 import { recordAudit } from './auditService';
 import { notify } from './notificationService';
 import type { ActorContext } from './context';
@@ -25,6 +25,13 @@ export async function getCell(id: string): Promise<Cell> {
 }
 
 export async function createCell(actor: ActorContext, input: CreateCellInput): Promise<Cell> {
+  if (input.officerId) {
+    const user = await repos.users.findById(input.officerId);
+    if (!user || user.isDeleted || user.role !== 'internship_cell') {
+      throw new AppError('Officer user not found or does not hold internship_cell role', 400);
+    }
+  }
+
   const ts = nowIso();
   const slug = input.name.toLowerCase().replace(/[^a-z0-9]/g, '');
   const rand = Math.floor(1000 + Math.random() * 9000);
@@ -84,6 +91,12 @@ export async function updateCell(actor: ActorContext, id: string, input: UpdateC
   if (input.departments !== undefined) patch.departments = input.departments;
   if (input.description !== undefined) patch.description = sanitizeText(input.description);
   if (input.officerId !== undefined) {
+    if (input.officerId) {
+      const user = await repos.users.findById(input.officerId);
+      if (!user || user.isDeleted || user.role !== 'internship_cell') {
+        throw new AppError('Officer user not found or does not hold internship_cell role', 400);
+      }
+    }
     patch.officerId = input.officerId || null;
     patch.officerName = await officerName(input.officerId || null);
   }

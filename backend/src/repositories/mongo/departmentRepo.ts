@@ -4,61 +4,51 @@ import { DepartmentModel } from '../../db/models';
 import { nowIso } from '../../utils/ids';
 import { paginate } from '../../utils/http';
 import { clean } from './helpers';
-import { aggregateCollection } from '../../utils/compatibility';
-
-/** Generic helper to sort, search, and paginate the merged dataset */
-function queryMergedDataset(items: any[], query: any, searchFields: string[], defaultSortField = 'createdAt'): any {
-  let out = [...items];
-  
-  // 1. Search
-  if (query.search) {
-    const s = query.search.toLowerCase();
-    out = out.filter(item => 
-      searchFields.some(field => {
-        const val = item[field];
-        return val && String(val).toLowerCase().includes(s);
-      })
-    );
-  }
-
-  // 2. Sort
-  const sortKey = query.sortBy ?? defaultSortField;
-  const dir = query.sortDir === 'asc' ? 1 : -1;
-  out.sort((a, b) => {
-    const valA = a[sortKey];
-    const valB = b[sortKey];
-    if (valA == null && valB != null) return 1;
-    if (valA != null && valB == null) return -1;
-    if (valA < valB) return -1 * dir;
-    if (valA > valB) return 1 * dir;
-    return 0;
-  });
-
-  // 3. Paginate
-  const total = out.length;
-  const skip = (query.page - 1) * query.limit;
-  const pageItems = out.slice(skip, skip + query.limit);
-
-  return { items: pageItems, total };
-}
+import { resolveActiveAliases, runUnionQuery, runCountQuery } from '../../utils/compatibility';
+import { toDepartment } from './mappers';
 
 export const mongoDepartmentRepo: DepartmentRepository = {
   async list(query: DepartmentQuery) {
-    const all = await aggregateCollection('departments');
-    let filtered = all;
-    if (!query.includeDeleted) filtered = filtered.filter(x => !x.isDeleted);
-    if (query.status) filtered = filtered.filter(x => x.status === query.status);
-    
-    const { items, total } = queryMergedDataset(filtered, query, ['name', 'code'], 'createdAt');
-    return paginate(items, total, query.page, query.limit);
+    const aliases = await resolveActiveAliases('departments');
+
+    const match: Record<string, unknown> = {};
+    if (!query.includeDeleted) match.isDeleted = { $ne: true };
+    if (query.status) match.status = query.status;
+    if (query.search) {
+      const rx = { $regex: query.search, $options: 'i' };
+      match.$or = [{ name: rx }, { code: rx }];
+    }
+
+    const sortField = (query.sortBy ?? 'name') as string;
+    const sortDir = query.sortDir === 'asc' ? 1 : -1;
+
+    const total = await runCountQuery(DepartmentModel, aliases, match);
+    const skip = (query.page - 1) * query.limit;
+
+    const items = await runUnionQuery<Department_>(DepartmentModel, aliases, {
+      match,
+      sort: { [sortField]: sortDir as 1 | -1 },
+      skip,
+      limit: query.limit,
+    });
+
+    return paginate(items.map(toDepartment), total, query.page, query.limit);
   },
+
   async findById(id) {
-    return (await aggregateCollection('departments')).find(x => x.id === id) || null;
+    const aliases = await resolveActiveAliases('departments');
+    const results = await runUnionQuery<Record<string, unknown>>(DepartmentModel, aliases, {
+      match: { id },
+      limit: 1,
+    });
+    return results[0] ? toDepartment(results[0]) : null;
   },
+
   async create(doc) {
     await DepartmentModel.create(doc);
     return doc;
   },
+
   async update(id, patch) {
     const doc = await DepartmentModel.findOneAndUpdate(
       { id },
@@ -67,7 +57,12 @@ export const mongoDepartmentRepo: DepartmentRepository = {
     ).lean();
     return doc ? clean<Department_>(doc) : null;
   },
+
   async all() {
-    return aggregateCollection('departments');
+    const aliases = await resolveActiveAliases('departments');
+    const raws = await runUnionQuery<Record<string, unknown>>(DepartmentModel, aliases, {
+      match: { isDeleted: { $ne: true } },
+    });
+    return raws.map(toDepartment);
   },
 };

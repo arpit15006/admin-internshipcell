@@ -5,12 +5,16 @@ import type {
   UpdateUserInput,
   User,
   UserQuery,
+  BulkImportItem,
+  BulkStatusInput,
 } from '@admin/shared';
 import { repos } from '../repositories';
 import { generatePassword, hashPassword, toSafeUser } from '../utils/auth';
 import { makeId, nowIso } from '../utils/ids';
 import { sanitizeText } from '../utils/sanitize';
 import { ConflictError, NotFoundError } from '../utils/errors';
+import { validatePasswordPolicy } from '../utils/passwordPolicy';
+import { canonicalDept } from '../db/departmentAliases';
 import { recordAudit } from './auditService';
 import { recordSecurityEvent } from './securityService';
 import { notify } from './notificationService';
@@ -35,6 +39,14 @@ export async function createUser(
   if (existing && !existing.isDeleted) throw new ConflictError('A user with this email already exists');
 
   const tempPassword = input.password ?? generatePassword();
+
+  // Enforce password policy only when the caller provided an explicit password.
+  // Generated passwords already meet the minimum bar (see generatePassword()).
+  if (input.password) {
+    const settings = await repos.settings.get();
+    validatePasswordPolicy(input.password, settings);
+  }
+
   const ts = nowIso();
   const doc: User = {
     id: makeId('usr'),
@@ -114,6 +126,8 @@ export async function setUserStatus(actor: ActorContext, id: string, status: 'ac
     });
     await notify({ title: 'User suspended', message: `${updated.name} was suspended.`, type: 'user', entityId: id, link: `/users/${id}` });
   } else {
+    // Reactivating a user — clear any lingering lockout state
+    await repos.users.update(id, { failedLoginAttempts: 0, lockoutUntil: null, updatedAt: nowIso() });
     await recordAudit({ actor, action: 'USER_ACTIVATED', entity: 'user', entityId: id, newValue: { status } });
     await notify({ title: 'User activated', message: `${updated.name} was activated.`, type: 'user', entityId: id, link: `/users/${id}` });
   }
@@ -128,7 +142,20 @@ export async function resetUserPassword(
   const existing = await repos.users.findById(id);
   if (!existing || existing.isDeleted) throw new NotFoundError('User');
   const tempPassword = input.newPassword ?? generatePassword();
-  await repos.users.update(id, { passwordHash: await hashPassword(tempPassword) });
+
+  // Enforce policy only when an explicit password is supplied
+  if (input.newPassword) {
+    const settings = await repos.settings.get();
+    validatePasswordPolicy(input.newPassword, settings);
+  }
+
+  await repos.users.update(id, {
+    passwordHash: await hashPassword(tempPassword),
+    // Reset lockout state so the user can sign in after receiving the new password
+    failedLoginAttempts: 0,
+    lockoutUntil: null,
+    updatedAt: nowIso(),
+  });
   await repos.sessions.revokeForUser(id); // invalidate sessions
 
   await recordAudit({ actor, action: 'USER_PASSWORD_RESET', entity: 'user', entityId: id, newValue: { reset: true } });
@@ -150,4 +177,151 @@ export async function deleteUser(actor: ActorContext, id: string): Promise<void>
   await repos.sessions.revokeForUser(id);
   await recordAudit({ actor, action: 'USER_DELETED', entity: 'user', entityId: id, previousValue: { isDeleted: false }, newValue: { isDeleted: true } });
   await notify({ title: 'User deleted', message: `${existing.name} was soft-deleted.`, type: 'user', entityId: id });
+}
+
+export async function searchRosterUsers(role: 'coordinator' | 'internship_cell', search?: string): Promise<SafeUser[]> {
+  const result = await repos.users.list({
+    role,
+    search,
+    page: 1,
+    limit: 20,
+    status: 'active',
+  });
+  return result.items.map(toSafeUser);
+}
+
+export async function bulkCreateUsers(
+  actor: ActorContext,
+  items: BulkImportItem[],
+): Promise<{ imported: { name: string; email: string; role: string; tempPassword?: string }[]; errors: string[] }> {
+  const errors: string[] = [];
+  const validDocs: { doc: User; plainTextPass: string }[] = [];
+  const emailsSeen = new Set<string>();
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const rowNum = i + 1;
+    const email = item.email.toLowerCase().trim();
+
+    if (emailsSeen.has(email)) {
+      errors.push(`Row ${rowNum}: Duplicate email "${email}" in import list.`);
+      continue;
+    }
+    emailsSeen.add(email);
+
+    const existing = await repos.users.findByEmail(email);
+    if (existing && !existing.isDeleted) {
+      errors.push(`Row ${rowNum}: User with email "${email}" already exists.`);
+      continue;
+    }
+
+    let canonicalDepartmentName: string | null = null;
+    if (item.department) {
+      canonicalDepartmentName = canonicalDept(item.department) || null;
+    }
+
+    const tempPassword = generatePassword();
+    const ts = nowIso();
+    const doc: User = {
+      id: makeId('usr'),
+      name: sanitizeText(item.name),
+      email,
+      role: item.role,
+      department: canonicalDepartmentName,
+      status: 'active',
+      passwordHash: await hashPassword(tempPassword),
+      lastLoginAt: null,
+      isDeleted: false,
+      deletedAt: null,
+      createdAt: ts,
+      updatedAt: ts,
+    };
+    validDocs.push({ doc, plainTextPass: tempPassword });
+  }
+
+  const imported: { name: string; email: string; role: string; tempPassword?: string }[] = [];
+  for (const item of validDocs) {
+    const saved = await repos.users.create(item.doc);
+    imported.push({
+      name: saved.name,
+      email: saved.email,
+      role: saved.role,
+      tempPassword: item.plainTextPass,
+    });
+  }
+
+  if (imported.length > 0) {
+    await recordAudit({
+      actor,
+      action: 'USERS_BULK_IMPORTED',
+      entity: 'user',
+      entityId: 'multiple',
+      newValue: {
+        count: imported.length,
+        roles: [...new Set(imported.map((u) => u.role))],
+      },
+    });
+
+    await notify({
+      title: 'Bulk import complete',
+      message: `Successfully imported ${imported.length} user roster entries.`,
+      type: 'user',
+    });
+  }
+
+  return { imported, errors };
+}
+
+export async function bulkUpdateUserStatus(
+  actor: ActorContext,
+  input: BulkStatusInput,
+): Promise<{ modifiedCount: number }> {
+  let userIds: string[] = [];
+
+  if (input.ids && input.ids.length > 0) {
+    userIds = input.ids;
+  } else if (input.department) {
+    const canonicalName = canonicalDept(input.department);
+    const users = await repos.users.all();
+    userIds = users
+      .filter((u) => !u.isDeleted && u.department === canonicalName)
+      .map((u) => u.id);
+  }
+
+  if (userIds.length === 0) {
+    return { modifiedCount: 0 };
+  }
+
+  let modifiedCount = 0;
+  for (const id of userIds) {
+    const updated = await repos.users.update(id, { status: input.status, updatedAt: nowIso() });
+    if (updated) {
+      modifiedCount++;
+      if (input.status === 'suspended') {
+        await repos.sessions.revokeForUser(id);
+      }
+    }
+  }
+
+  if (modifiedCount > 0) {
+    await recordAudit({
+      actor,
+      action: 'USERS_BULK_STATUS_CHANGED',
+      entity: 'user',
+      entityId: 'multiple',
+      newValue: {
+        count: modifiedCount,
+        status: input.status,
+        affectedIds: userIds,
+      },
+    });
+
+    await notify({
+      title: 'Bulk status update',
+      message: `Updated status to ${input.status} for ${modifiedCount} users.`,
+      type: 'user',
+    });
+  }
+
+  return { modifiedCount };
 }

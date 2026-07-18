@@ -28,7 +28,7 @@ export default function DashboardPage() {
         <MetricCard label="Internship Officers" value={m?.totalOfficers ?? 0} icon={Briefcase} tone="default" loading={isLoading} />
         <MetricCard label="Advertisements" value={m?.advertisementsCreated ?? 0} icon={Megaphone} tone="indigo" loading={isLoading} />
         <MetricCard label="Applications" value={m?.applicationsSubmitted ?? 0} icon={FileText} tone="sky" loading={isLoading} />
-        <MetricCard label="Shortlisted" value={m?.shortlistedStudents ?? 0} icon={Star} tone="indigo" loading={isLoading} />
+        <MetricCard label="Interview Scheduled" value={m?.interviewScheduled ?? 0} icon={Star} tone="indigo" loading={isLoading} />
         <MetricCard label="Rejected" value={m?.rejectedStudents ?? 0} icon={XCircle} tone="red" loading={isLoading} />
         <MetricCard label="Emails Sent" value={m?.emailsSent ?? 0} icon={Mail} tone="emerald" loading={isLoading} />
         <MetricCard label="Security Alerts" value={m?.securityAlerts ?? 0} icon={ShieldAlert} tone="amber" loading={isLoading} />

@@ -29,3 +29,16 @@ export async function startImpersonation(
   });
   return { accessToken, user: toSafeUser(target) };
 }
+
+export async function stopImpersonation(
+  actor: ActorContext,
+  targetUserId: string,
+): Promise<void> {
+  await recordAudit({
+    actor,
+    action: 'IMPERSONATION_STOPPED',
+    entity: 'user',
+    entityId: targetUserId,
+    newValue: { impersonationEnded: true },
+  });
+}

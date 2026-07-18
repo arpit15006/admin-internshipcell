@@ -26,6 +26,8 @@ const REPORT_LABELS: Record<ReportType, string> = {
   departments: "Department Report",
   internships: "Internship Report",
   selections: "Selection Report",
+  training: "Training Report",
+  placements: "Placements Report",
   emails: "Email Report",
   security: "Security Report",
   audit: "Audit Report",

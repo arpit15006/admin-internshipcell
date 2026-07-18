@@ -27,18 +27,32 @@ export interface TrendPoint {
   value: number;
 }
 
-// Dashboard
+// Dashboard — full placement pipeline metrics
 export interface DashboardMetrics {
+  // People
   totalStudents: number;
   totalDepartments: number;
+  totalCells: number;
   totalCoordinators: number;
   totalOfficers: number;
+
+  // Internship pipeline
   advertisementsCreated: number;
   applicationsSubmitted: number;
-  shortlistedStudents: number;
+
+  // Canonical workflow stage counters
+  interviewScheduled: number;
+  selectedForTraining: number;
+  trainingInProgress: number;
+  trainingCompleted: number;
+  readyToJoin: number;
+  joined: number;
   rejectedStudents: number;
+
+  // Communication & security
   emailsSent: number;
   securityAlerts: number;
+  activeSessions: number;
 }
 
 export interface DashboardCharts {

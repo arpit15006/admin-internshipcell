@@ -69,14 +69,47 @@ export function useDeleteUser() {
   });
 }
 export function useImpersonate() {
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => api.post<{ accessToken: string; user: SafeUser }>(`/users/${id}/impersonate`, {}),
+    mutationFn: (id: string) => api.post<SafeUser>(`/users/${id}/impersonate`, {}),
+    onSuccess: (user) => {
+      qc.clear();
+      qc.setQueryData(["me"], user);
+    },
+  });
+}
+export function useStopImpersonating() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<SafeUser>("/auth/stop-impersonating", {}),
+    onSuccess: (user) => {
+      qc.clear();
+      qc.setQueryData(["me"], user);
+    },
   });
 }
 export function useForceLogout() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (id: string) => api.post<{ revoked: number }>(`/users/${id}/force-logout`, {}),
+    onSuccess: invalidate,
+  });
+}
+
+export function useBulkImport() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (input: { users: any[] }) =>
+      api.post<{ imported: { name: string; email: string; role: string; tempPassword?: string }[]; errors: string[] }>("/users/bulk-import", input),
+    onSuccess: invalidate,
+  });
+}
+
+export function useBulkStatus() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (input: { ids?: string[]; department?: string; status: "active" | "suspended" }) =>
+      api.post<{ modifiedCount: number }>("/users/bulk-status", input),
     onSuccess: invalidate,
   });
 }

@@ -36,39 +36,49 @@ import { paginate } from '../../utils/http';
 import { clean, cleanMany, searchRegex } from './helpers';
 import { toApplications } from './mappers';
 import { DEFAULT_SETTINGS } from '../json/systemRepos';
-import { aggregateCollection } from '../../utils/compatibility';
+import { resolveActiveAliases, runUnionQuery, runCountQuery } from '../../utils/compatibility';
 
 export { DEFAULT_SETTINGS } from '../json/systemRepos';
 
-// --- Advertisements / Applications (read-only, analytics) --------------------
+// --- Advertisements (read-only, analytics) ----------------------------------
 export const mongoAdvertisementRepo: AdvertisementRepository = {
   async all() {
-    return cleanMany<Advertisement>(await aggregateCollection('advertisements'));
-  },
-};
-export const mongoApplicationRepo: ApplicationRepository = {
-  async all() {
-    return toApplications(await aggregateCollection('applications'));
+    const aliases = await resolveActiveAliases('advertisements');
+    return runUnionQuery<Advertisement>(AdvertisementModel, aliases, {
+      match: { isDeleted: { $ne: true } },
+    });
   },
 };
 
-// Shared students / internships (owned by sibling apps) — read-only.
-export const mongoStudentRepo: StudentRepository = {
+// --- Applications (read-only, analytics) ------------------------------------
+export const mongoApplicationRepo: ApplicationRepository = {
   async all() {
-    return cleanMany<Record<string, unknown>>(await aggregateCollection('students'));
-  },
-  async count() {
-    const list = await aggregateCollection('students');
-    return list.length;
+    const aliases = await resolveActiveAliases('applications');
+    const raws = await runUnionQuery<Record<string, unknown>>(ApplicationModel, aliases);
+    return toApplications(raws);
   },
 };
-export const mongoInternshipRepo: InternshipRepository = {
+
+// --- Shared students / internships (read-only) -------------------------------
+export const mongoStudentRepo: StudentRepository = {
   async all() {
-    return cleanMany<Record<string, unknown>>(await aggregateCollection('internships'));
+    const aliases = await resolveActiveAliases('students');
+    return runUnionQuery<Record<string, unknown>>(StudentModel, aliases);
   },
   async count() {
-    const list = await aggregateCollection('internships');
-    return list.length;
+    const aliases = await resolveActiveAliases('students');
+    return runCountQuery(StudentModel, aliases);
+  },
+};
+
+export const mongoInternshipRepo: InternshipRepository = {
+  async all() {
+    const aliases = await resolveActiveAliases('internships');
+    return runUnionQuery<Record<string, unknown>>(InternshipModel, aliases);
+  },
+  async count() {
+    const aliases = await resolveActiveAliases('internships');
+    return runCountQuery(InternshipModel, aliases);
   },
 };
 
@@ -78,34 +88,40 @@ export const mongoAuditRepo: AuditLogRepository = {
     await AuditLogModel.create(entry);
   },
   async list(query) {
-    let items = (await aggregateCollection('auditLogs')) as AuditLog[];
+    const aliases = await resolveActiveAliases('auditLogs');
 
-    if (query.action) items = items.filter((a) => a.action === query.action);
-    if ((query as any).role) items = items.filter((a) => (a as any).role === (query as any).role);
-    if (query.userId) items = items.filter((a) => a.userId === query.userId);
-    if (query.entity) items = items.filter((a) => a.entity === query.entity);
+    const match: Record<string, unknown> = {};
+    if (query.action) match.action = query.action;
+    if ((query as any).role) match.role = (query as any).role;
+    if (query.userId) match.userId = query.userId;
+    if (query.entity) match.entity = query.entity;
     if (query.dateFrom || query.dateTo) {
-      if (query.dateFrom) items = items.filter((a) => a.timestamp >= query.dateFrom!);
-      if (query.dateTo) items = items.filter((a) => a.timestamp <= query.dateTo!);
+      const tsFilter: Record<string, unknown> = {};
+      if (query.dateFrom) tsFilter.$gte = query.dateFrom;
+      if (query.dateTo) tsFilter.$lte = query.dateTo;
+      match.timestamp = tsFilter;
     }
     if (query.search) {
-      const rx = searchRegex(query.search);
-      items = items.filter((a) => rx.test(a.userName) || rx.test(a.entityId));
+      const rx = { $regex: query.search, $options: 'i' };
+      match.$or = [{ userName: rx }, { entityId: rx }];
     }
 
-    const dir = query.sortDir === 'asc' ? 1 : -1;
-    items.sort((a, b) => {
-      const av = a.timestamp;
-      const bv = b.timestamp;
-      return av < bv ? -1 * dir : av > bv ? 1 * dir : 0;
+    const sortDir = query.sortDir === 'asc' ? 1 : -1;
+    const total = await runCountQuery(AuditLogModel, aliases, match);
+    const skip = (query.page - 1) * query.limit;
+
+    const items = await runUnionQuery<AuditLog>(AuditLogModel, aliases, {
+      match,
+      sort: { timestamp: sortDir as 1 | -1 },
+      skip,
+      limit: query.limit,
     });
 
-    const skip = (query.page - 1) * query.limit;
-    const paginated = items.slice(skip, skip + query.limit);
-    return paginate(cleanMany<AuditLog>(paginated), items.length, query.page, query.limit);
+    return paginate(items, total, query.page, query.limit);
   },
   async all() {
-    return cleanMany<AuditLog>(await aggregateCollection('auditLogs'));
+    const aliases = await resolveActiveAliases('auditLogs');
+    return runUnionQuery<AuditLog>(AuditLogModel, aliases);
   },
 };
 
@@ -115,33 +131,40 @@ export const mongoEmailRepo: EmailLogRepository = {
     await EmailLogModel.create(entry);
   },
   async list(query) {
-    let items = (await aggregateCollection('emailLogs')) as EmailLog[];
+    const aliases = await resolveActiveAliases('emailLogs');
 
-    if (query.template) items = items.filter((e) => e.template === query.template);
-    if (query.status) items = items.filter((e) => e.deliveryStatus === query.status);
+    const match: Record<string, unknown> = {};
+    if (query.template) match.template = query.template;
+    if (query.status) match.deliveryStatus = query.status;
     if (query.search) {
-      const rx = searchRegex(query.search);
-      items = items.filter((e) => rx.test(e.recipient) || rx.test(e.recipientName) || rx.test(e.subject));
+      const rx = { $regex: query.search, $options: 'i' };
+      match.$or = [{ recipient: rx }, { recipientName: rx }, { subject: rx }];
     }
 
-    const dir = query.sortDir === 'asc' ? 1 : -1;
-    items.sort((a, b) => {
-      const av = a.sentAt;
-      const bv = b.sentAt;
-      return av < bv ? -1 * dir : av > bv ? 1 * dir : 0;
+    const sortDir = query.sortDir === 'asc' ? 1 : -1;
+    const total = await runCountQuery(EmailLogModel, aliases, match);
+    const skip = (query.page - 1) * query.limit;
+
+    const items = await runUnionQuery<EmailLog>(EmailLogModel, aliases, {
+      match,
+      sort: { sentAt: sortDir as 1 | -1 },
+      skip,
+      limit: query.limit,
     });
 
-    const skip = (query.page - 1) * query.limit;
-    const paginated = items.slice(skip, skip + query.limit);
-    return paginate(cleanMany<EmailLog>(paginated), items.length, query.page, query.limit);
+    return paginate(items, total, query.page, query.limit);
   },
   async findById(id) {
-    const list = await aggregateCollection('emailLogs');
-    const doc = list.find((e) => e.id === id);
-    return doc ? clean<EmailLog>(doc) : null;
+    const aliases = await resolveActiveAliases('emailLogs');
+    const results = await runUnionQuery<EmailLog>(EmailLogModel, aliases, {
+      match: { id },
+      limit: 1,
+    });
+    return results[0] ?? null;
   },
   async all() {
-    return cleanMany<EmailLog>(await aggregateCollection('emailLogs'));
+    const aliases = await resolveActiveAliases('emailLogs');
+    return runUnionQuery<EmailLog>(EmailLogModel, aliases);
   },
 };
 
@@ -151,28 +174,32 @@ export const mongoSecurityRepo: SecurityEventRepository = {
     await SecurityEventModel.create(entry);
   },
   async list(query) {
-    let items = (await aggregateCollection('securityEvents')) as SecurityEvent[];
+    const aliases = await resolveActiveAliases('securityEvents');
 
-    if (query.type) items = items.filter((s) => s.type === query.type);
-    if (query.severity) items = items.filter((s) => s.severity === query.severity);
+    const match: Record<string, unknown> = {};
+    if (query.type) match.type = query.type;
+    if (query.severity) match.severity = query.severity;
     if (query.search) {
-      const rx = searchRegex(query.search);
-      items = items.filter((s) => rx.test(s.userName || '') || rx.test(s.ip));
+      const rx = { $regex: query.search, $options: 'i' };
+      match.$or = [{ userName: rx }, { ip: rx }];
     }
 
-    const dir = query.sortDir === 'asc' ? 1 : -1;
-    items.sort((a, b) => {
-      const av = a.timestamp;
-      const bv = b.timestamp;
-      return av < bv ? -1 * dir : av > bv ? 1 * dir : 0;
+    const sortDir = query.sortDir === 'asc' ? 1 : -1;
+    const total = await runCountQuery(SecurityEventModel, aliases, match);
+    const skip = (query.page - 1) * query.limit;
+
+    const items = await runUnionQuery<SecurityEvent>(SecurityEventModel, aliases, {
+      match,
+      sort: { timestamp: sortDir as 1 | -1 },
+      skip,
+      limit: query.limit,
     });
 
-    const skip = (query.page - 1) * query.limit;
-    const paginated = items.slice(skip, skip + query.limit);
-    return paginate(cleanMany<SecurityEvent>(paginated), items.length, query.page, query.limit);
+    return paginate(items, total, query.page, query.limit);
   },
   async all() {
-    return cleanMany<SecurityEvent>(await aggregateCollection('securityEvents'));
+    const aliases = await resolveActiveAliases('securityEvents');
+    return runUnionQuery<SecurityEvent>(SecurityEventModel, aliases);
   },
 };
 
@@ -210,19 +237,26 @@ export const mongoNotificationRepo: NotificationRepository = {
     await NotificationModel.create(entry);
   },
   async list(query) {
-    let items = (await aggregateCollection('notifications')) as Notification[];
+    const aliases = await resolveActiveAliases('notifications');
 
-    if (query.unreadOnly) items = items.filter((n) => n.read === false);
+    const match: Record<string, unknown> = {};
+    if (query.unreadOnly) match.read = false;
 
-    items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-
+    const total = await runCountQuery(NotificationModel, aliases, match);
     const skip = (query.page - 1) * query.limit;
-    const paginated = items.slice(skip, skip + query.limit);
-    return paginate(cleanMany<Notification>(paginated), items.length, query.page, query.limit);
+
+    const items = await runUnionQuery<Notification>(NotificationModel, aliases, {
+      match,
+      sort: { createdAt: -1 },
+      skip,
+      limit: query.limit,
+    });
+
+    return paginate(items, total, query.page, query.limit);
   },
   async unreadCount() {
-    const list = await aggregateCollection('notifications');
-    return list.filter((n) => n.read === false).length;
+    const aliases = await resolveActiveAliases('notifications');
+    return runCountQuery(NotificationModel, aliases, { read: false });
   },
   async markRead(id) {
     const doc = await NotificationModel.findOneAndUpdate(
