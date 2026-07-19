@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCreateCell, useUpdateCell, useDepartments } from "@/lib/queries/org";
 import { useUsers } from "@/lib/queries/users";
@@ -66,11 +65,11 @@ export function CellFormDialog({
     }
   }, [open, initial, reset]);
 
+  // One cell = one department. Stored as a single-element array to keep the
+  // existing `departments: string[]` shape unchanged on the backend.
   const departments = watch("departments") ?? [];
-  const toggleDept = (d: string, checked: boolean) => {
-    const next = checked ? [...departments, d] : departments.filter((x) => x !== d);
-    setValue("departments", next, { shouldDirty: true });
-  };
+  const selectedDept = departments[0] ?? "__none__";
+  const deptItems: Record<string, string> = { __none__: "None", ...Object.fromEntries(deptOptions.map((d) => [d, d])) };
 
   const handleCopy = async (field: string, text: string) => {
     try {
@@ -217,21 +216,22 @@ export function CellFormDialog({
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label>Departments</Label>
-            <div className="grid grid-cols-1 gap-2 rounded-lg border border-border p-3 sm:grid-cols-2">
-              {deptOptions.length === 0 ? (
-                <p className="col-span-full text-sm text-muted-foreground">
-                  No departments yet — create one first.
-                </p>
-              ) : (
-                deptOptions.map((d) => (
-                  <label key={d} className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
-                    <Checkbox checked={departments.includes(d)} onCheckedChange={(checked) => toggleDept(d, checked === true)} />
-                    <span className="truncate" title={d}>{d}</span>
-                  </label>
-                ))
-              )}
-            </div>
+            <Label>Department</Label>
+            <Select
+              items={deptItems}
+              value={selectedDept}
+              onValueChange={(v) => setValue("departments", v === "__none__" || !v ? [] : [v], { shouldDirty: true })}
+            >
+              <SelectTrigger><SelectValue placeholder="Select a department" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none__">None</SelectItem>
+                {deptOptions.length === 0 ? (
+                  <div className="px-2 py-1.5 text-sm text-muted-foreground">No departments — create one first.</div>
+                ) : (
+                  deptOptions.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)
+                )}
+              </SelectContent>
+            </Select>
             {errors.departments ? <p className="text-xs text-destructive">{errors.departments.message}</p> : null}
           </div>
           <div className="space-y-1.5">

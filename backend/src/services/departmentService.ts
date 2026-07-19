@@ -18,13 +18,38 @@ async function coordinatorName(id?: string | null): Promise<string | null> {
   return u ? u.name : null;
 }
 
+const normDept = (s: unknown): string => String(s ?? '').trim().toLowerCase();
+
+/**
+ * Count people in a department. Members live in TWO collections: staff
+ * (admins / internship-cell officers / coordinators) in `users`, and students
+ * in `students`. Counting only `users` — and only at creation time — is why the
+ * list showed 0 everywhere; we recompute live across both.
+ */
 async function userCountFor(name: string): Promise<number> {
-  const users = await repos.users.all();
-  return users.filter((u) => !u.isDeleted && u.department === name).length;
+  const [users, students] = await Promise.all([repos.users.all(), repos.students.all()]);
+  return countPeople(name, users, students);
+}
+
+function countPeople(
+  name: string,
+  users: Array<{ isDeleted?: boolean; department?: string | null }>,
+  students: Array<Record<string, unknown>>,
+): number {
+  const key = normDept(name);
+  if (!key) return 0;
+  const u = users.filter((x) => !x.isDeleted && normDept(x.department) === key).length;
+  const s = students.filter((x) => !x.isDeleted && normDept(x.department) === key).length;
+  return u + s;
 }
 
 export async function listDepartments(query: DepartmentQuery) {
-  return repos.departments.list(query);
+  const result = await repos.departments.list(query);
+  // The stored userCount is a stale snapshot from creation time — recompute it
+  // live so the list reflects the current members of each department.
+  const [users, students] = await Promise.all([repos.users.all(), repos.students.all()]);
+  result.items = result.items.map((d) => ({ ...d, userCount: countPeople(d.name, users, students) }));
+  return result;
 }
 
 export async function getDepartment(id: string): Promise<Department_> {
