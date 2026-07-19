@@ -72,6 +72,8 @@ const DASHBOARD_COLLS = new Set([
 ]);
 
 let started = false;
+let reconnectAttempts = 0;
+let streamStartedAt = 0;
 
 export function startChangeStream(): void {
   if (started) return;
@@ -81,6 +83,7 @@ export function startChangeStream(): void {
     return;
   }
   started = true;
+  streamStartedAt = Date.now();
 
   const stream = db.watch([], { fullDocument: 'updateLookup' });
 
@@ -107,7 +110,15 @@ export function startChangeStream(): void {
   stream.on('error', (err: unknown) => {
     logger.error('change stream error', { err });
     started = false;
-    setTimeout(() => startChangeStream(), 3000);
+    // If the stream had been healthy for a while, treat this as a fresh failure
+    // so a long-lived stream doesn't inherit a huge backoff from old blips.
+    if (Date.now() - streamStartedAt > 60_000) reconnectAttempts = 0;
+    reconnectAttempts += 1;
+    // Exponential backoff + jitter — avoids a reconnect storm hammering Atlas
+    // (all portals retrying at a fixed 3s amplifies M0 TLS handshake failures).
+    const delay = Math.min(3000 * 2 ** (reconnectAttempts - 1), 60_000) + Math.floor(Math.random() * 1000);
+    logger.warn(`change stream reconnect in ${delay}ms (attempt ${reconnectAttempts})`);
+    setTimeout(() => startChangeStream(), delay);
   });
 
   logger.info('MongoDB change stream started (real-time sync active)');

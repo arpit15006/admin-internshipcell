@@ -139,8 +139,10 @@ export default function EmailsPage() {
                     <TableCell className="text-muted-foreground">{fmtDateTime(log.sentAt)}</TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 cursor-pointer" aria-label="Row actions"><MoreHorizontal className="h-4 w-4" /></Button>
+                        <DropdownMenuTrigger
+                          render={<Button variant="ghost" size="icon" className="h-8 w-8 cursor-pointer" aria-label="Row actions" />}
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem className="cursor-pointer" onClick={() => setSelected(log)}>

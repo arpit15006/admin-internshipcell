@@ -38,8 +38,8 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <Button asChild variant="ghost" size="sm" className="cursor-pointer -ml-2 w-fit">
-        <Link href="/users"><ArrowLeft className="h-4 w-4" /> Back</Link>
+      <Button render={<Link href="/users" />} nativeButton={false} variant="ghost" size="sm" className="cursor-pointer -ml-2 w-fit">
+        <ArrowLeft className="h-4 w-4" /> Back
       </Button>
 
       <PageHeader

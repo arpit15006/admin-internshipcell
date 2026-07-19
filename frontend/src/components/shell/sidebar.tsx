@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav-config";
 
@@ -11,9 +11,14 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center gap-2.5 border-b border-border px-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-        </div>
+        <Image
+          src="/parul-university.svg"
+          alt="Parul University"
+          width={56}
+          height={56}
+          className="h-10 w-auto shrink-0 object-contain"
+          priority
+        />
         <div className="leading-tight">
           <p className="text-sm font-semibold text-foreground">Admin Portal</p>
           <p className="text-xs text-muted-foreground">Command Center</p>

@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 import {
-  DEPARTMENTS, ENTITY_STATUSES, type CreateCellInput, type Cell, type Department,
+  ENTITY_STATUSES, type CreateCellInput, type Cell,
 } from "@admin/shared";
 import { createCellSchema } from "@/lib/validation";
 import {
@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useCreateCell, useUpdateCell } from "@/lib/queries/org";
+import { useCreateCell, useUpdateCell, useDepartments } from "@/lib/queries/org";
 import { useUsers } from "@/lib/queries/users";
 import { ApiError } from "@/lib/api";
 
@@ -37,6 +37,10 @@ export function CellFormDialog({
   const { data: officersData } = useUsers({ role: "internship_cell", limit: 100 });
   const officers = officersData?.items ?? [];
   const OFFICER_ITEMS: Record<string, string> = { __none__: "None", ...Object.fromEntries(officers.map((o) => [o.id, o.name])) };
+
+  // Only the departments that actually exist (Admin-managed), not a static list.
+  const { data: deptData } = useDepartments({ limit: 100 });
+  const deptOptions = (deptData?.items ?? []).map((d) => d.name).filter(Boolean);
 
   const [createdCredentials, setCreatedCredentials] = useState<{
     name: string;
@@ -63,7 +67,7 @@ export function CellFormDialog({
   }, [open, initial, reset]);
 
   const departments = watch("departments") ?? [];
-  const toggleDept = (d: Department, checked: boolean) => {
+  const toggleDept = (d: string, checked: boolean) => {
     const next = checked ? [...departments, d] : departments.filter((x) => x !== d);
     setValue("departments", next, { shouldDirty: true });
   };
@@ -215,12 +219,18 @@ export function CellFormDialog({
           <div className="space-y-1.5">
             <Label>Departments</Label>
             <div className="grid grid-cols-1 gap-2 rounded-lg border border-border p-3 sm:grid-cols-2">
-              {DEPARTMENTS.map((d) => (
-                <label key={d} className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
-                  <Checkbox checked={departments.includes(d)} onCheckedChange={(checked) => toggleDept(d, checked === true)} />
-                  <span className="truncate" title={d}>{d}</span>
-                </label>
-              ))}
+              {deptOptions.length === 0 ? (
+                <p className="col-span-full text-sm text-muted-foreground">
+                  No departments yet — create one first.
+                </p>
+              ) : (
+                deptOptions.map((d) => (
+                  <label key={d} className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+                    <Checkbox checked={departments.includes(d)} onCheckedChange={(checked) => toggleDept(d, checked === true)} />
+                    <span className="truncate" title={d}>{d}</span>
+                  </label>
+                ))
+              )}
             </div>
             {errors.departments ? <p className="text-xs text-destructive">{errors.departments.message}</p> : null}
           </div>

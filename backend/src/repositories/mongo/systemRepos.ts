@@ -82,10 +82,30 @@ export const mongoInternshipRepo: InternshipRepository = {
   },
 };
 
-// --- Audit logs (append-only) ------------------------------------------------
+// --- Audit logs (append-only, rolling cap) -----------------------------------
+// Keep only the newest MAX_AUDIT records in the shared auditLogs collection.
+// After each write, evict the oldest entries beyond the cap.
+const MAX_AUDIT = 500;
+async function enforceAuditCap(): Promise<void> {
+  try {
+    const total = await AuditLogModel.countDocuments();
+    if (total <= MAX_AUDIT) return;
+    const oldest = await AuditLogModel.find({}, { _id: 1 })
+      .sort({ timestamp: 1 })
+      .limit(total - MAX_AUDIT)
+      .lean();
+    if (oldest.length) {
+      await AuditLogModel.deleteMany({ _id: { $in: oldest.map((o) => o._id) } });
+    }
+  } catch {
+    /* best-effort — never break the primary action */
+  }
+}
+
 export const mongoAuditRepo: AuditLogRepository = {
   async append(entry) {
     await AuditLogModel.create(entry);
+    await enforceAuditCap();
   },
   async list(query) {
     const aliases = await resolveActiveAliases('auditLogs');

@@ -16,8 +16,10 @@ export const env = {
   frontendOrigin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:3100',
 
   jwt: {
-    accessSecret: required('JWT_ACCESS_SECRET', 'dev_admin_access_secret_change_me'),
-    refreshSecret: required('JWT_REFRESH_SECRET', 'dev_admin_refresh_secret_change_me'),
+    // REQUIRED — the server must never run with default authentication secrets
+    // (parity with the Student, Coordinator & TEC portals). Fails fast if missing.
+    accessSecret: required('JWT_ACCESS_SECRET'),
+    refreshSecret: required('JWT_REFRESH_SECRET'),
     accessTtl: process.env.ACCESS_TOKEN_TTL ?? '15m',
     refreshTtl: process.env.REFRESH_TOKEN_TTL ?? '7d',
   },
@@ -36,9 +38,18 @@ export const env = {
   email: {
     host: process.env.SMTP_HOST ?? '',
     port: process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 0,
+    // SMTP_SECURE overrides the port-based heuristic (true => 465/implicit TLS).
+    secure: process.env.SMTP_SECURE
+      ? process.env.SMTP_SECURE === 'true'
+      : parseInt(process.env.SMTP_PORT ?? '0', 10) === 465,
     user: process.env.SMTP_USER ?? '',
     pass: process.env.SMTP_PASS ?? '',
-    from: process.env.EMAIL_FROM ?? 'Admin Portal <no-reply@icmp.local>',
+    from:
+      process.env.MAIL_FROM ??
+      process.env.EMAIL_FROM ??
+      'Admin Portal <no-reply@icmp.local>',
+    // Human-readable provider label recorded on every email log entry.
+    provider: process.env.SMTP_HOST ? 'gmail-smtp' : 'ethereal',
   },
 };
 

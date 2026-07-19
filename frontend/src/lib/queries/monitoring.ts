@@ -109,3 +109,35 @@ export function useMarkAllNotificationsRead() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
   });
 }
+
+// --- Trainings overview (read-only, all cells) -------------------------------
+export interface TrainingOverviewRow {
+  id: string;
+  studentName: string;
+  enrollmentNumber: string;
+  department: string;
+  cellId: string;
+  cellName: string;
+  mentorName: string;
+  trainingModule: string;
+  status: string;
+  applicationStatus: string;
+  attendance: number | null;
+  startDate: string;
+  endDate: string | null;
+  completedAt: string | null;
+}
+export interface TrainingsOverview {
+  items: TrainingOverviewRow[];
+  total: number;
+  active: number;
+  completed: number;
+  byCell: { cellId: string; cellName: string; total: number; active: number; completed: number }[];
+}
+export function useTrainingsOverview() {
+  return useQuery({
+    queryKey: ["trainings-overview"],
+    queryFn: () => api.get<TrainingsOverview>("/trainings"),
+    refetchInterval: 30_000,
+  });
+}

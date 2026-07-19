@@ -18,6 +18,8 @@ import { canonicalDept } from '../db/departmentAliases';
 import { recordAudit } from './auditService';
 import { recordSecurityEvent } from './securityService';
 import { notify } from './notificationService';
+import { sendTemplateEmail } from '../email/mailer';
+import { env } from '../config/env';
 import type { ActorContext } from './context';
 
 export async function listUsers(query: UserQuery) {
@@ -71,6 +73,21 @@ export async function createUser(
     type: 'user',
     entityId: saved.id,
     link: `/users/${saved.id}`,
+  });
+
+  // Best-effort welcome email with sign-in credentials. Fire-and-forget: a
+  // delivery failure is logged inside the mailer, never blocks user creation.
+  void sendTemplateEmail({
+    to: saved.email,
+    toName: saved.name,
+    template: 'account_created',
+    data: {
+      name: saved.name,
+      email: saved.email,
+      tempPassword,
+      loginUrl: env.frontendOrigin,
+    },
+    actor: { userId: actor.userId, userName: actor.userName },
   });
 
   // Surface the generated password once so the admin can share it.
@@ -167,6 +184,22 @@ export async function resetUserPassword(
     severity: 'medium',
     message: `${actor.userName} reset the password for ${existing.name}.`,
   });
+
+  // Best-effort password-reset email with the new temporary credentials.
+  // Fire-and-forget: never blocks or throws (mailer swallows delivery errors).
+  void sendTemplateEmail({
+    to: existing.email,
+    toName: existing.name,
+    template: 'password_reset',
+    data: {
+      name: existing.name,
+      email: existing.email,
+      tempPassword,
+      loginUrl: env.frontendOrigin,
+    },
+    actor: { userId: actor.userId, userName: actor.userName },
+  });
+
   return { tempPassword: input.newPassword ? undefined : tempPassword };
 }
 

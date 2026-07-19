@@ -63,3 +63,7 @@ notificationRouter.patch('/:id/read', validate(paramsWithId, 'params'), asyncHan
 // --- Dashboard ---------------------------------------------------------------
 export const dashboardRouter = Router();
 dashboardRouter.get('/', asyncHandler(ctrl.dashboard));
+
+// --- Trainings overview (read-only, all cells) -------------------------------
+export const trainingRouter = Router();
+trainingRouter.get('/', asyncHandler(ctrl.trainingsOverview));

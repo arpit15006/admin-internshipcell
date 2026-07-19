@@ -40,9 +40,11 @@ export async function createCell(actor: ActorContext, input: CreateCellInput): P
 
   const userDoc: User = {
     id: makeId('usr'),
-    name: `${sanitizeText(input.name)} Officer`,
+    name: `${sanitizeText(input.name)} Coordinator`,
     email: loginId,
-    role: 'internship_cell',
+    // The cell's own login belongs to a COORDINATOR who signs into the
+    // Coordinator (Respective Cell) Portal — not the internship_cell/TEC portal.
+    role: 'coordinator',
     department: input.departments?.[0] || null,
     status: 'active',
     passwordHash: await hashPassword(loginPassword),
@@ -67,6 +69,9 @@ export async function createCell(actor: ActorContext, input: CreateCellInput): P
     name: sanitizeText(input.name),
     officerId: finalOfficerId,
     officerName: finalOfficerName,
+    // The Coordinator Portal resolves a cell by coordinatorId → this is the
+    // account that owns the generated login credentials above.
+    coordinatorId: savedUser.id,
     departments: input.departments ?? [],
     status: input.status ?? 'active',
     description: sanitizeText(input.description ?? ''),

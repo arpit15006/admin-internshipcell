@@ -2,19 +2,31 @@ import nodemailer, { type Transporter } from 'nodemailer';
 import { env } from '../config/env';
 import { logger } from '../config/logger';
 
+export interface EmailAttachment {
+  filename: string;
+  content?: Buffer | string;
+  path?: string;
+  contentType?: string;
+}
+
 export interface SendArgs {
   to: string;
   subject: string;
   html: string;
   text: string;
+  cc?: string;
+  attachments?: EmailAttachment[];
 }
 export interface SendResult {
   status: 'sent' | 'failed';
   previewUrl: string | null;
   error: string | null;
+  messageId: string | null;
 }
 export interface EmailProvider {
   send(args: SendArgs): Promise<SendResult>;
+  /** Verify SMTP connectivity/auth. Resolves true if the transport is usable. */
+  verify(): Promise<boolean>;
 }
 
 class NodemailerProvider implements EmailProvider {
@@ -29,7 +41,7 @@ class NodemailerProvider implements EmailProvider {
         this.transporter = nodemailer.createTransport({
           host: env.email.host,
           port: env.email.port || 587,
-          secure: env.email.port === 465,
+          secure: env.email.secure,
           auth: { user: env.email.user, pass: env.email.pass },
         });
         logger.info('Email transport: configured SMTP', { host: env.email.host });
@@ -54,19 +66,43 @@ class NodemailerProvider implements EmailProvider {
       const info = await transporter.sendMail({
         from: env.email.from,
         to: args.to,
+        cc: args.cc,
         subject: args.subject,
         text: args.text,
         html: args.html,
+        attachments: args.attachments,
       });
       const previewUrl = nodemailer.getTestMessageUrl(info) || null;
-      return { status: 'sent', previewUrl: previewUrl ? String(previewUrl) : null, error: null };
+      return {
+        status: 'sent',
+        previewUrl: previewUrl ? String(previewUrl) : null,
+        error: null,
+        messageId: info.messageId ?? null,
+      };
     } catch (err) {
       logger.error('Email send failed', { err, to: args.to });
       return {
         status: 'failed',
         previewUrl: null,
         error: err instanceof Error ? err.message : 'Unknown email error',
+        messageId: null,
       };
+    }
+  }
+
+  /**
+   * Verify SMTP connectivity + auth. Used at startup so a misconfigured mailbox
+   * surfaces immediately in the logs — but never throws, so the server keeps
+   * serving with email gracefully disabled.
+   */
+  async verify(): Promise<boolean> {
+    try {
+      const transporter = await this.getTransporter();
+      await transporter.verify();
+      return true;
+    } catch (err) {
+      logger.error('Email transport verify failed', { err });
+      return false;
     }
   }
 }

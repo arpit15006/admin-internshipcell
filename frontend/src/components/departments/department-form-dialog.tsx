@@ -16,7 +16,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCreateDepartment, useUpdateDepartment } from "@/lib/queries/org";
-import { useUsers } from "@/lib/queries/users";
 import { ApiError } from "@/lib/api";
 
 const STATUS_ITEMS: Record<string, string> = { active: "Active", suspended: "Suspended", archived: "Archived" };
@@ -31,23 +30,20 @@ export function DepartmentFormDialog({
   const isEdit = !!initial;
   const create = useCreateDepartment();
   const update = useUpdateDepartment(initial?.id ?? "");
-  const { data: coordsData } = useUsers({ role: "coordinator", limit: 100 });
-  const coordinators = coordsData?.items ?? [];
-  const COORD_ITEMS: Record<string, string> = { __none__: "None", ...Object.fromEntries(coordinators.map((c) => [c.id, c.name])) };
 
   const {
     register, handleSubmit, reset, setValue, watch, setError,
     formState: { errors, isSubmitting },
   } = useForm<CreateDepartmentInput>({
     resolver: zodResolver(createDepartmentSchema) as never,
-    defaultValues: { name: "", code: "", status: "active", description: "", coordinatorId: undefined },
+    defaultValues: { name: "", code: "", status: "active", description: "" },
   });
 
   useEffect(() => {
     if (open) {
       reset(initial
-        ? { name: initial.name, code: initial.code, status: initial.status, description: initial.description, coordinatorId: initial.coordinatorId ?? undefined }
-        : { name: "", code: "", status: "active", description: "", coordinatorId: undefined });
+        ? { name: initial.name, code: initial.code, status: initial.status, description: initial.description }
+        : { name: "", code: "", status: "active", description: "" });
     }
   }, [open, initial, reset]);
 
@@ -84,26 +80,14 @@ export function DepartmentFormDialog({
               {errors.code ? <p className="text-xs text-destructive">{errors.code.message}</p> : null}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label>Coordinator</Label>
-              <Select items={COORD_ITEMS} value={watch("coordinatorId") ?? "__none__"} onValueChange={(v) => setValue("coordinatorId", v === "__none__" || !v ? undefined : v)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">None</SelectItem>
-                  {coordinators.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label>Status</Label>
-              <Select items={STATUS_ITEMS} value={watch("status")} onValueChange={(v) => v && setValue("status", v as typeof ENTITY_STATUSES[number])}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {ENTITY_STATUSES.map((s) => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="space-y-1.5">
+            <Label>Status</Label>
+            <Select items={STATUS_ITEMS} value={watch("status")} onValueChange={(v) => v && setValue("status", v as typeof ENTITY_STATUSES[number])}>
+              <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {ENTITY_STATUSES.map((s) => <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="description">Description</Label>

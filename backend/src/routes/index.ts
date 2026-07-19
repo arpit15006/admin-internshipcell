@@ -1,6 +1,8 @@
 import { Router } from 'express';
+import { env } from '../config/env';
 import { requireAuth, requireRole } from '../middleware/auth';
 import authRoutes from './authRoutes';
+import testRoutes from './testRoutes';
 import userRoutes from './userRoutes';
 import { cellRouter, departmentRouter } from './orgRoutes';
 import { studentRouter, internshipRouter } from './rosterRoutes';
@@ -13,16 +15,23 @@ import {
   reportRouter,
   securityRouter,
   settingsRouter,
+  trainingRouter,
 } from './monitoringRoutes';
 
 const router = Router();
 
 router.use('/auth', authRoutes);
 
+// DEV-ONLY: email test harness (POST /api/test/email). Never mounted in prod.
+if (!env.isProd) {
+  router.use('/test', testRoutes);
+}
+
 // Every other route requires an authenticated admin. Role isolation enforced here.
 const protectedRouter = Router();
 protectedRouter.use(requireAuth, requireRole('admin'));
 protectedRouter.use('/dashboard', dashboardRouter);
+protectedRouter.use('/trainings', trainingRouter);
 protectedRouter.use('/users', userRoutes);
 protectedRouter.use('/departments', departmentRouter);
 protectedRouter.use('/cells', cellRouter);

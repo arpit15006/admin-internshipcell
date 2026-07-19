@@ -15,6 +15,7 @@ import * as email from '../services/emailService';
 import * as session from '../services/sessionService';
 import * as settingsSvc from '../services/settingsService';
 import { getSecurityDashboard } from '../services/securityService';
+import { getTrainingsOverview } from '../services/trainingOverviewService';
 import { repos } from '../repositories';
 import { actorFrom } from '../middleware/auth';
 import { validatedQuery } from '../middleware/validate';
@@ -39,6 +40,11 @@ export async function analyticsEmails(_req: Request, res: Response) {
 }
 export async function analyticsSecurity(_req: Request, res: Response) {
   return ok(res, await getSecurityDashboard());
+}
+
+// --- Trainings overview (read-only, all cells) -------------------------------
+export async function trainingsOverview(_req: Request, res: Response) {
+  return ok(res, await getTrainingsOverview());
 }
 
 // --- Reports -----------------------------------------------------------------

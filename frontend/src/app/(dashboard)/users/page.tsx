@@ -192,12 +192,14 @@ function UsersContent() {
                     <TableCell className="text-muted-foreground">{u.lastLoginAt ? fmtRelative(u.lastLoginAt) : "Never"}</TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 cursor-pointer" aria-label="Row actions"><MoreHorizontal className="h-4 w-4" /></Button>
+                        <DropdownMenuTrigger
+                          render={<Button variant="ghost" size="icon" className="h-8 w-8 cursor-pointer" aria-label="Row actions" />}
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem asChild className="cursor-pointer">
-                            <span onClick={() => router.push(`/users/${u.id}`)}><Eye className="h-4 w-4" /> View</span>
+                          <DropdownMenuItem className="cursor-pointer" onClick={() => router.push(`/users/${u.id}`)}>
+                            <Eye className="h-4 w-4" /> View
                           </DropdownMenuItem>
                           <DropdownMenuItem className="cursor-pointer" onClick={() => { setEditUser(u); setFormOpen(true); }}>
                             <Pencil className="h-4 w-4" /> Edit

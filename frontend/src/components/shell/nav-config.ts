@@ -10,6 +10,7 @@ import {
   ShieldAlert,
   Bell,
   Settings,
+  GraduationCap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,6 +25,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "User Management", href: "/users", icon: Users },
   { label: "Departments", href: "/departments", icon: Building2 },
   { label: "Cell Management", href: "/cells", icon: Network },
+  { label: "Training Monitor", href: "/trainings", icon: GraduationCap },
   { label: "Analytics", href: "/analytics", icon: LineChart },
   { label: "Reports", href: "/reports", icon: FileBarChart },
   { label: "Audit Logs", href: "/audit-logs", icon: ScrollText },

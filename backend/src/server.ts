@@ -5,11 +5,16 @@ import { logger } from './config/logger';
 import { connectMongo } from './db/mongoose';
 import { initSocket } from './realtime/io';
 import { startChangeStream } from './realtime/changeStream';
+import { verifyEmailTransport } from './email/mailer';
 
 async function bootstrap() {
   if (env.db === 'mongo') {
     await connectMongo();
   }
+
+  // Verify the email transport at startup. Non-fatal: on failure the server keeps
+  // serving with email gracefully disabled (every send is logged as failed).
+  void verifyEmailTransport();
 
   const app = createApp();
   const server = createServer(app);

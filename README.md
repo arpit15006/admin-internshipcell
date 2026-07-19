@@ -1,12 +1,29 @@
 # Super Admin Portal (SAP)
 
-The **command center** of the Internship Management Ecosystem — governance, security,
-monitoring, analytics, configuration, and system control for all roles. Built to the same
-enterprise standard as the Internship Cell Portal: security-first, fully auditable,
-mock-JSON now with a clean path to MongoDB later (no business-logic changes).
+The **command center** of the four-portal Internship Management System (Student · Coordinator ·
+TEC · Admin), all sharing one MongoDB database (`parul_internship_system`). Governance,
+security, monitoring, analytics, configuration, and system control — security-first and fully
+auditable. Runs on **MongoDB** (`env.db = 'mongo'`).
+
+Admin **owns** users, departments, cells, settings, sessions and security events, and **reads**
+the workflow collections (students/applications/advertisements/trainings) for analytics and
+reports. It never mutates the internship workflow.
 
 > Single role: **Super Admin** (`role = admin`). Every non-auth route is admin-guarded.
-> Runs **alongside** the Internship Cell Portal on its own ports (backend **:4100**, frontend **:3100**).
+> Runs on its own ports (backend **:4100**, frontend **:3100**).
+>
+> **Status: feature-complete and frozen** — bug fixes, dependency updates, and maintenance only.
+
+## Documentation
+
+| Doc | Contents |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Overview, responsibilities, ownership, provisioning, folder structure |
+| [docs/API.md](docs/API.md) | Endpoints: auth, users, departments, cells, roster, analytics, reports, security, settings |
+| [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) | Every environment variable |
+| [docs/DATABASE.md](docs/DATABASE.md) | Collections, indexes, relationships, read-only workflow access |
+| [docs/SECURITY.md](docs/SECURITY.md) | Auth, admin gate, impersonation, rate limiting, validation, audit, residual risks |
+| [docs/MAINTENANCE.md](docs/MAINTENANCE.md) | Applied changes, deferred cleanup, security backlog, invariants |
 
 ---
 

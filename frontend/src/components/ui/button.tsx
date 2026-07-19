@@ -1,4 +1,3 @@
-import * as React from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 
@@ -41,48 +40,19 @@ const buttonVariants = cva(
   }
 )
 
-type ButtonProps = ButtonPrimitive.Props &
-  VariantProps<typeof buttonVariants> & {
-    /**
-     * Render as the single child element (shadcn `asChild` convention),
-     * mapped onto Base UI's `render` prop. Use for `<Button asChild><Link/></Button>`.
-     */
-    asChild?: boolean
-  }
-
 function Button({
   className,
   variant = "default",
   size = "default",
-  asChild = false,
-  render,
-  children,
   ...props
-}: ButtonProps) {
-  const renderProp =
-    render ??
-    (asChild && React.isValidElement(children)
-      ? (children as React.ReactElement)
-      : undefined)
-
-  // If the rendered element is a real <button>, keep native semantics;
-  // otherwise (e.g. a Link → <a>) tell Base UI it's not a native button.
-  const renderedIsNativeButton =
-    renderProp && React.isValidElement(renderProp) && renderProp.type === "button"
-  const nativeButtonProp =
-    renderProp && !renderedIsNativeButton ? { nativeButton: false as const } : {}
-
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
-      render={renderProp}
-      {...nativeButtonProp}
       {...props}
-    >
-      {renderProp ? undefined : children}
-    </ButtonPrimitive>
+    />
   )
 }
 
-export { Button, buttonVariants, type ButtonProps }
+export { Button, buttonVariants }

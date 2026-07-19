@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  DEPARTMENTS, ROLES, ROLE_LABELS, USER_STATUSES,
+  ROLE_LABELS, USER_STATUSES,
   type CreateUserInput, type Role, type SafeUser,
 } from "@admin/shared";
 import { createUserSchema } from "@/lib/validation";
@@ -20,10 +20,9 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { useCreateUser, useUpdateUser } from "@/lib/queries/users";
+import { useDepartments } from "@/lib/queries/org";
 import { ApiError } from "@/lib/api";
 
-const ROLE_ITEMS: Record<string, string> = Object.fromEntries(ROLES.map((r) => [r, ROLE_LABELS[r]]));
-const DEPT_ITEMS: Record<string, string> = { __none__: "None", ...Object.fromEntries(DEPARTMENTS.map((d) => [d, d])) };
 const STATUS_ITEMS: Record<string, string> = { active: "Active", suspended: "Suspended" };
 
 export function UserFormDialog({
@@ -43,7 +42,7 @@ export function UserFormDialog({
   } = useForm<CreateUserInput>({
     resolver: zodResolver(createUserSchema) as never,
     defaultValues: {
-      name: "", email: "", role: "student", department: undefined, status: "active",
+      name: "", email: "", role: "internship_cell", department: undefined, status: "active",
     },
   });
 
@@ -52,13 +51,23 @@ export function UserFormDialog({
       reset(
         initial
           ? { name: initial.name, email: initial.email, role: initial.role, department: initial.department ?? undefined, status: initial.status }
-          : { name: "", email: "", role: "student", department: undefined, status: "active" },
+          : { name: "", email: "", role: "internship_cell", department: undefined, status: "active" },
       );
     }
   }, [open, initial, reset]);
 
   const role = watch("role");
+  // Coordinators are created via Cell Management, students self-register — so
+  // User Management only mints admins and internship-cell officers. On edit we
+  // still surface the user's existing role so it displays correctly.
+  const ALLOWED_ROLES = ["admin", "internship_cell"];
+  const roleOptions = isEdit && initial ? Array.from(new Set([...ALLOWED_ROLES, initial.role])) : ALLOWED_ROLES;
+  const roleItems: Record<string, string> = Object.fromEntries(roleOptions.map((r) => [r, ROLE_LABELS[r as Role]]));
   const dept = watch("department");
+  // Only the departments that actually exist (Admin-managed), not a static list.
+  const { data: deptData } = useDepartments({ limit: 100 });
+  const deptOptions = (deptData?.items ?? []).map((d) => d.name).filter(Boolean);
+  const deptItems: Record<string, string> = { __none__: "None", ...Object.fromEntries(deptOptions.map((d) => [d, d])) };
 
   const onSubmit = async (values: CreateUserInput) => {
     try {
@@ -114,24 +123,24 @@ export function UserFormDialog({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Role *</Label>
-              <Select items={ROLE_ITEMS} value={role} onValueChange={(v) => v && setValue("role", v as Role)}>
+              <Select items={roleItems} value={role} onValueChange={(v) => v && setValue("role", v as Role)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {ROLES.map((r) => <SelectItem key={r} value={r}>{ROLE_LABELS[r]}</SelectItem>)}
+                  {roleOptions.map((r) => <SelectItem key={r} value={r}>{ROLE_LABELS[r as Role]}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label>Department</Label>
               <Select
-                items={DEPT_ITEMS}
+                items={deptItems}
                 value={dept ?? "__none__"}
-                onValueChange={(v) => setValue("department", v === "__none__" || !v ? undefined : (v as typeof DEPARTMENTS[number]))}
+                onValueChange={(v) => setValue("department", v === "__none__" || !v ? undefined : v)}
               >
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">None</SelectItem>
-                  {DEPARTMENTS.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                  {deptOptions.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

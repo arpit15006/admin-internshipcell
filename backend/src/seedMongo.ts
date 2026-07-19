@@ -168,6 +168,10 @@ async function main() {
       departmentName: 'Internship Cell',
       officerId: 'usr_coord_mjrathod',
       officerName: 'M.J. Rathod',
+      // The TEC officer (mjrathod) assigns selected students to this, their own
+      // cell. It MUST have a coordinator-role user so the Coordinator Portal can
+      // pick up the training — otherwise the handoff dead-ends.
+      coordinatorId: 'usr_coord_omkamal',
       loginId: 'mohitkumar.rathod20807@paruluniversity.ac.in',
       loginPassword: 'mj@intern01',
     },
@@ -178,6 +182,7 @@ async function main() {
       departmentName: 'TEC Cell',
       officerId: 'usr_coord_omkamal',
       officerName: 'OMKAMAL VASHI',
+      coordinatorId: null as string | null,
       loginId: 'omkamal.vashi@paruluniversity.ac.in',
       loginPassword: 'om@tec02',
     },
@@ -186,6 +191,7 @@ async function main() {
     name: c.name,
     officerId: c.officerId,
     officerName: c.officerName,
+    coordinatorId: c.coordinatorId,
     departments: [c.departmentName],
     status: 'active' as const,
     description: '',
@@ -263,7 +269,11 @@ async function main() {
   // -------------------------------------------------------------------------
 
   // Owned by us — safe to reset to the authoritative provided records.
-  await UserModel.deleteMany({ role: { $nin: ['internship_cell'] } });
+  // Only clear the roles this seed re-creates (admins + coordinators). Do NOT
+  // wipe `student` accounts: students self-register in the shared users
+  // collection, and a re-seed must never delete real student registrations.
+  // `internship_cell` officers are likewise preserved.
+  await UserModel.deleteMany({ role: { $in: ['admin', 'coordinator'] } });
   await upsert(UserModel, superAdmin);
   await upsert(UserModel, localAdmin);
   for (const c of coordinatorDocs) await upsert(UserModel, c);

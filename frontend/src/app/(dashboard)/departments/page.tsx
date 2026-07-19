@@ -52,28 +52,29 @@ export default function DepartmentsPage() {
           <Table>
             <TableHeader className="sticky top-0 z-10 bg-card">
               <TableRow>
-                <TableHead>Name</TableHead><TableHead>Code</TableHead><TableHead>Coordinator</TableHead>
+                <TableHead>Name</TableHead><TableHead>Code</TableHead>
                 <TableHead className="text-right">Users</TableHead><TableHead>Status</TableHead><TableHead>Created</TableHead><TableHead className="w-12" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                Array.from({ length: 6 }).map((_, i) => <TableRow key={i}><TableCell colSpan={7}><Skeleton className="h-6 w-full" /></TableCell></TableRow>)
+                Array.from({ length: 6 }).map((_, i) => <TableRow key={i}><TableCell colSpan={6}><Skeleton className="h-6 w-full" /></TableCell></TableRow>)
               ) : items.length === 0 ? (
-                <TableRow><TableCell colSpan={7} className="p-0"><EmptyState icon={Building2} title="No departments found" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} className="p-0"><EmptyState icon={Building2} title="No departments found" /></TableCell></TableRow>
               ) : (
                 items.map((d) => (
                   <TableRow key={d.id}>
                     <TableCell className="font-medium text-foreground">{d.name}</TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">{d.code}</TableCell>
-                    <TableCell className="text-muted-foreground">{d.coordinatorName ?? "—"}</TableCell>
                     <TableCell className="text-right tabular-nums">{d.userCount}</TableCell>
                     <TableCell><StatusBadge status={d.status} /></TableCell>
                     <TableCell className="text-muted-foreground">{fmtDate(d.createdAt)}</TableCell>
                     <TableCell>
                       <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 cursor-pointer" aria-label="Row actions"><MoreHorizontal className="h-4 w-4" /></Button>
+                        <DropdownMenuTrigger
+                          render={<Button variant="ghost" size="icon" className="h-8 w-8 cursor-pointer" aria-label="Row actions" />}
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem className="cursor-pointer" onClick={() => { setEditDept(d); setFormOpen(true); }}><Pencil className="h-4 w-4" /> Edit</DropdownMenuItem>

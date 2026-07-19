@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { DEPARTMENTS, ROLES, USER_STATUSES } from '../constants';
+import { ROLES, USER_STATUSES } from '../constants';
 import { noHtmlString, paginationQuery, requiredText } from './common';
 
 export const createUserSchema = z.object({
   name: requiredText('Name', 2, 120),
   email: z.string().trim().toLowerCase().email('Enter a valid email'),
   role: z.enum(ROLES),
-  department: z.enum(DEPARTMENTS).optional(),
+  department: noHtmlString(120).optional(),
   status: z.enum(USER_STATUSES).default('active'),
   // Optional explicit password; when omitted the system generates one.
   password: z.string().min(8).max(128).optional(),
@@ -18,7 +18,7 @@ export const updateUserSchema = z
     name: requiredText('Name', 2, 120).optional(),
     email: z.string().trim().toLowerCase().email('Enter a valid email').optional(),
     role: z.enum(ROLES).optional(),
-    department: z.enum(DEPARTMENTS).optional(),
+    department: noHtmlString(120).optional(),
     status: z.enum(USER_STATUSES).optional(),
   })
   .refine((d: Record<string, unknown>) => Object.keys(d).length > 0, { message: 'No fields to update' });
@@ -30,7 +30,7 @@ export const userStatusActionSchema = z.object({
 
 export const userQuerySchema = paginationQuery.extend({
   role: z.enum(ROLES).optional(),
-  department: z.enum(DEPARTMENTS).optional(),
+  department: noHtmlString(120).optional(),
   status: z.enum(USER_STATUSES).optional(),
   search: z.string().trim().max(120).optional(),
   includeDeleted: z.coerce.boolean().optional().default(false),

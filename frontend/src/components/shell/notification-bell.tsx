@@ -8,7 +8,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { fmtRelative } from "@/lib/format";
 import {
@@ -27,13 +26,16 @@ export function NotificationBell() {
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative cursor-pointer"
-          aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
-        >
+      <PopoverTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative cursor-pointer"
+            aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
+          />
+        }
+      >
           <Bell className="h-5 w-5" aria-hidden="true" />
           {unread > 0 ? (
             <span className="absolute right-1.5 top-1.5 flex h-2 w-2">
@@ -41,7 +43,6 @@ export function NotificationBell() {
               <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
             </span>
           ) : null}
-        </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
@@ -55,7 +56,7 @@ export function NotificationBell() {
             </button>
           ) : null}
         </div>
-        <ScrollArea className="max-h-80">
+        <div className="max-h-[26rem] overflow-y-auto overscroll-contain">
           {items.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-muted-foreground">
               You&apos;re all caught up.
@@ -96,7 +97,7 @@ export function NotificationBell() {
               })}
             </ul>
           )}
-        </ScrollArea>
+        </div>
       </PopoverContent>
     </Popover>
   );

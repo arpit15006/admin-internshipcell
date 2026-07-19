@@ -1,11 +1,18 @@
+import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { ROLE_LABELS, type Role, type SecuritySeverity } from "@admin/shared";
 
-function Pill({ className, children }: { className?: string; children: React.ReactNode }) {
+/**
+ * Semantic, colour-coded badges built on the shadcn `Badge` primitive. The
+ * per-status colour classes override the base variant via tailwind-merge, so
+ * these stay visually distinct while sharing the shadcn Badge structure.
+ */
+function ColorBadge({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset", className)}>
+    <Badge variant="secondary" className={cn("ring-1 ring-inset", className)}>
       {children}
-    </span>
+    </Badge>
   );
 }
 
@@ -15,7 +22,7 @@ const STATUS_STYLES: Record<string, string> = {
   archived: "bg-slate-100 text-slate-500 ring-slate-200",
 };
 export function StatusBadge({ status }: { status: string }) {
-  return <Pill className={STATUS_STYLES[status] ?? "bg-slate-100 text-slate-700 ring-slate-200"}>{status}</Pill>;
+  return <ColorBadge className={STATUS_STYLES[status] ?? "bg-slate-100 text-slate-700 ring-slate-200"}>{status}</ColorBadge>;
 }
 
 const ROLE_STYLES: Record<Role, string> = {
@@ -25,7 +32,7 @@ const ROLE_STYLES: Record<Role, string> = {
   student: "bg-slate-100 text-slate-700 ring-slate-200",
 };
 export function RoleBadge({ role }: { role: Role }) {
-  return <Pill className={ROLE_STYLES[role]}>{ROLE_LABELS[role]}</Pill>;
+  return <ColorBadge className={ROLE_STYLES[role]}>{ROLE_LABELS[role]}</ColorBadge>;
 }
 
 const SEVERITY_STYLES: Record<SecuritySeverity, string> = {
@@ -35,7 +42,7 @@ const SEVERITY_STYLES: Record<SecuritySeverity, string> = {
   critical: "bg-red-50 text-red-700 ring-red-200",
 };
 export function SeverityBadge({ severity }: { severity: SecuritySeverity }) {
-  return <Pill className={cn(SEVERITY_STYLES[severity], "capitalize")}>{severity}</Pill>;
+  return <ColorBadge className={cn(SEVERITY_STYLES[severity], "capitalize")}>{severity}</ColorBadge>;
 }
 
 const DELIVERY_STYLES: Record<string, string> = {
@@ -44,5 +51,5 @@ const DELIVERY_STYLES: Record<string, string> = {
   pending: "bg-amber-50 text-amber-700 ring-amber-200",
 };
 export function DeliveryBadge({ status }: { status: string }) {
-  return <Pill className={cn(DELIVERY_STYLES[status] ?? "bg-slate-100 text-slate-700 ring-slate-200", "capitalize")}>{status}</Pill>;
+  return <ColorBadge className={cn(DELIVERY_STYLES[status] ?? "bg-slate-100 text-slate-700 ring-slate-200", "capitalize")}>{status}</ColorBadge>;
 }

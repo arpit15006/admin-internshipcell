@@ -17,9 +17,11 @@ import {
 import type { ChartDatum, TrendPoint } from "@admin/shared";
 import { Card } from "@/components/ui/card";
 
+// Lead with --primary (the button indigo) so the dominant series matches the
+// portal's accent; the rest of the chart palette provides distinct categories.
 const COLORS = [
-  "var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)",
-  "#8b5cf6", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899",
+  "var(--primary)", "var(--chart-2)", "var(--chart-3)", "var(--chart-5)", "var(--chart-1)",
+  "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6",
 ];
 const tooltipStyle = {
   borderRadius: 8,
@@ -45,15 +47,15 @@ export function ApplicationsTrendChart({ data }: { data: TrendPoint[] }) {
         <AreaChart data={shaped} margin={{ left: -16, right: 8, top: 4 }}>
           <defs>
             <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
+              <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.35} />
+              <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="var(--border)" />
           <XAxis dataKey="short" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={{ stroke: "var(--border)" }} />
           <YAxis tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} allowDecimals={false} />
           <Tooltip contentStyle={tooltipStyle} />
-          <Area type="monotone" dataKey="value" stroke="var(--chart-1)" strokeWidth={2} fill="url(#trendFill)" />
+          <Area type="monotone" dataKey="value" stroke="var(--primary)" strokeWidth={2} fill="url(#trendFill)" />
         </AreaChart>
       </ResponsiveContainer>
     </ChartCard>

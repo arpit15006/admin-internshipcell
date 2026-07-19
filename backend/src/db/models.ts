@@ -318,6 +318,9 @@ const emailSchema = new Schema(
     deliveryStatus: { type: String, enum: EMAIL_DELIVERY_STATUSES },
     previewUrl: { type: String, default: null },
     error: { type: String, default: null },
+    provider: { type: String, default: 'smtp' },
+    messageId: { type: String, default: null },
+    retryCount: { type: Number, default: 0 },
   },
   { ...baseOptions, strict: false },
 );

@@ -27,10 +27,17 @@ export function Navbar() {
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-sm sm:px-6">
       {/* Mobile sidebar trigger */}
       <Sheet>
-        <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="cursor-pointer lg:hidden" aria-label="Open menu">
-            <Menu className="h-5 w-5" />
-          </Button>
+        <SheetTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              className="cursor-pointer lg:hidden"
+              aria-label="Open menu"
+            />
+          }
+        >
+          <Menu className="h-5 w-5" />
         </SheetTrigger>
         <SheetContent side="left" className="w-64 p-0">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
@@ -45,17 +52,15 @@ export function Navbar() {
       <NotificationBell />
 
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            className="flex cursor-pointer items-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label="Account menu"
-          >
-            <Avatar className="h-8 w-8">
-              <AvatarFallback className="bg-primary text-xs text-primary-foreground">
-                {user ? initials(user.name) : "?"}
-              </AvatarFallback>
-            </Avatar>
-          </button>
+        <DropdownMenuTrigger
+          className="flex cursor-pointer items-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Account menu"
+        >
+          <Avatar className="h-8 w-8">
+            <AvatarFallback className="bg-primary text-xs text-primary-foreground">
+              {user ? initials(user.name) : "?"}
+            </AvatarFallback>
+          </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel className="flex flex-col">
@@ -63,10 +68,8 @@ export function Navbar() {
             <span className="text-xs font-normal text-muted-foreground">{user?.email}</span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild className="cursor-pointer">
-            <Link href="/settings">
-              <UserIcon className="h-4 w-4" /> Settings
-            </Link>
+          <DropdownMenuItem className="cursor-pointer" render={<Link href="/settings" />}>
+            <UserIcon className="h-4 w-4" /> Settings
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem

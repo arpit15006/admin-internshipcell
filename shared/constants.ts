@@ -71,12 +71,26 @@ export type AdvertisementStatus = (typeof ADVERTISEMENT_STATUSES)[number];
 // Email templates + delivery status
 // ---------------------------------------------------------------------------
 export const EMAIL_TEMPLATES = [
+  // Legacy officer-driven templates (kept for backward compatibility).
   'shortlist',
   'interview_call',
   'rejection',
   'round_completion',
   'account_created',
   'password_reset',
+  // Lifecycle templates served by the shared Nodemailer email service.
+  'welcome',
+  'application_submitted',
+  'new_application',
+  'interview_scheduled',
+  'interview_reminder',
+  'selected_for_training',
+  'training_started',
+  'training_updated',
+  'training_completed',
+  'ready_to_join',
+  'completion_certificate',
+  'offer_letter',
 ] as const;
 export type EmailTemplate = (typeof EMAIL_TEMPLATES)[number];
 
@@ -87,6 +101,18 @@ export const EMAIL_TEMPLATE_LABELS: Record<EmailTemplate, string> = {
   round_completion: 'Round Completion Email',
   account_created: 'Account Created Email',
   password_reset: 'Password Reset Email',
+  welcome: 'Welcome Email',
+  application_submitted: 'Application Submitted Email',
+  new_application: 'New Application Alert',
+  interview_scheduled: 'Interview Scheduled Email',
+  interview_reminder: 'Interview Reminder Email',
+  selected_for_training: 'Selected For Training Email',
+  training_started: 'Training Started Email',
+  training_updated: 'Training Updated Email',
+  training_completed: 'Training Completed Email',
+  ready_to_join: 'Ready To Join Email',
+  completion_certificate: 'Completion Certificate Email',
+  offer_letter: 'Offer Letter Email',
 };
 
 export const EMAIL_DELIVERY_STATUSES = ['sent', 'failed', 'pending'] as const;
