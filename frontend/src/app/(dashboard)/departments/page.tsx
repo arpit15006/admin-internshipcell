@@ -52,7 +52,7 @@ export default function DepartmentsPage() {
           <Table>
             <TableHeader className="sticky top-0 z-10 bg-card">
               <TableRow>
-                <TableHead>Name</TableHead><TableHead>Code</TableHead>
+                <TableHead>Name</TableHead><TableHead>Coordinator</TableHead>
                 <TableHead className="text-right">Users</TableHead><TableHead>Status</TableHead><TableHead>Created</TableHead><TableHead className="w-12" />
               </TableRow>
             </TableHeader>
@@ -65,7 +65,9 @@ export default function DepartmentsPage() {
                 items.map((d) => (
                   <TableRow key={d.id}>
                     <TableCell className="font-medium text-foreground">{d.name}</TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground">{d.code}</TableCell>
+                    <TableCell className={d.coordinatorName ? "text-foreground" : "text-muted-foreground italic"}>
+                      {d.coordinatorName ?? "Not assigned"}
+                    </TableCell>
                     <TableCell className="text-right tabular-nums">{d.userCount}</TableCell>
                     <TableCell><StatusBadge status={d.status} /></TableCell>
                     <TableCell className="text-muted-foreground">{fmtDate(d.createdAt)}</TableCell>

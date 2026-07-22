@@ -72,6 +72,7 @@ const userSchema = new Schema(
     email: { type: String, required: true, index: true },
     role: { type: String, required: true },
     department: { type: String, default: null },
+    phone: { type: String, default: '' },
     status: { type: String, enum: USER_STATUSES, default: 'active' },
     passwordHash: { type: String, required: true },
     lastLoginAt: { type: String, default: null },
@@ -109,6 +110,36 @@ const departmentSchema = new Schema(
   baseOptions,
 );
 export const DepartmentModel = makeModel<Department_>('Department', departmentSchema, 'departments');
+
+// ---------------------------------------------------------------------------
+// Institute — academic hierarchy (institute → academic departments) used for
+// student signup and advertisement audience targeting/mail. Admin-owned master
+// data seeded from the college sheet; email aliases are placeholders until the
+// college provides the real group addresses.
+// ---------------------------------------------------------------------------
+export interface InstituteDoc {
+  id: string;
+  code: string;
+  emailAlias: string;
+  departments: Array<{ name: string; emailAlias: string }>;
+  createdAt: string;
+  updatedAt: string;
+}
+const instituteSchema = new Schema(
+  {
+    id: idField,
+    code: { type: String, required: true, unique: true, index: true },
+    emailAlias: { type: String, default: '' },
+    departments: {
+      type: [{ _id: false, name: { type: String, required: true }, emailAlias: { type: String, default: '' } }],
+      default: [],
+    },
+    createdAt: { type: String, required: true },
+    updatedAt: { type: String, required: true },
+  },
+  baseOptions,
+);
+export const InstituteModel = makeModel<InstituteDoc>('Institute', instituteSchema, 'institutes');
 
 // ---------------------------------------------------------------------------
 // Cell — strict:false preserves legacy shape from sibling apps.

@@ -1,10 +1,19 @@
 import { z } from 'zod';
-import { ROLES, USER_STATUSES } from '../constants';
+import { USER_STATUSES } from '../constants';
+
+/** Roles Admin may mint in bulk — students self-register on the Student Portal. */
+export const BULK_IMPORT_ROLES = ['admin', 'internship_cell', 'coordinator'] as const;
 
 export const bulkImportItemSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(120),
   email: z.string().trim().toLowerCase().email('Must be a valid email'),
-  role: z.enum(ROLES, { errorMap: () => ({ message: 'Role must be student, coordinator, internship_cell, or admin' }) }),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[6-9]\d{9}$/, 'Phone must be a valid 10-digit mobile number'),
+  role: z.enum(BULK_IMPORT_ROLES, {
+    errorMap: () => ({ message: 'Role must be admin, internship_cell, or coordinator' }),
+  }),
   department: z.string().trim().optional().nullable(),
 });
 export type BulkImportItem = z.infer<typeof bulkImportItemSchema>;

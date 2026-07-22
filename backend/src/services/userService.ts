@@ -40,6 +40,17 @@ export async function createUser(
   const existing = await repos.users.findByEmail(input.email);
   if (existing && !existing.isDeleted) throw new ConflictError('A user with this email already exists');
 
+  // Department Coordinator: must be tied to exactly one administrative
+  // department that does not already have a coordinator (1 dept = 1 coordinator).
+  let coordDept: Awaited<ReturnType<typeof repos.departments.findById>> = null;
+  if (input.role === 'coordinator') {
+    if (!input.department) throw new ConflictError('Select the department this coordinator will manage');
+    const all = await repos.departments.all();
+    coordDept = all.find((d) => d.name === input.department && !d.isDeleted) ?? null;
+    if (!coordDept) throw new NotFoundError('Department');
+    if (coordDept.coordinatorId) throw new ConflictError(`${coordDept.name} already has a coordinator`);
+  }
+
   const tempPassword = input.password ?? generatePassword();
 
   // Enforce password policy only when the caller provided an explicit password.
@@ -56,6 +67,7 @@ export async function createUser(
     email: input.email.toLowerCase(),
     role: input.role,
     department: input.department ?? null,
+    phone: input.phone ?? '',
     status: input.status ?? 'active',
     passwordHash: await hashPassword(tempPassword),
     lastLoginAt: null,
@@ -65,6 +77,11 @@ export async function createUser(
     updatedAt: ts,
   };
   const saved = await repos.users.create(doc);
+
+  // Claim the department for this coordinator (1:1 link).
+  if (coordDept) {
+    await repos.departments.update(coordDept.id, { coordinatorId: saved.id, coordinatorName: saved.name });
+  }
 
   await recordAudit({ actor, action: 'USER_CREATED', entity: 'user', entityId: saved.id, newValue: toSafeUser(saved) });
   await notify({
@@ -101,6 +118,33 @@ export async function updateUser(actor: ActorContext, id: string, input: UpdateU
   if (input.email && input.email.toLowerCase() !== existing.email) {
     const clash = await repos.users.findByEmail(input.email);
     if (clash && clash.id !== id && !clash.isDeleted) throw new ConflictError('A user with this email already exists');
+  }
+
+  // Coordinator ↔ department 1:1 link maintenance.
+  const wasCoordinator = existing.role === 'coordinator';
+  const willBeCoordinator = (input.role ?? existing.role) === 'coordinator';
+  const newDeptName = input.department !== undefined ? input.department : existing.department;
+  if (willBeCoordinator && newDeptName !== existing.department) {
+    const all = await repos.departments.all();
+    const target = all.find((d) => d.name === newDeptName && !d.isDeleted) ?? null;
+    if (!target) throw new NotFoundError('Department');
+    if (target.coordinatorId && target.coordinatorId !== id) {
+      throw new ConflictError(`${target.name} already has a coordinator`);
+    }
+    // release the old department, claim the new one
+    const old = all.find((d) => d.coordinatorId === id);
+    if (old) await repos.departments.update(old.id, { coordinatorId: null, coordinatorName: null });
+    await repos.departments.update(target.id, { coordinatorId: id, coordinatorName: sanitizeText(input.name ?? existing.name) });
+  } else if (wasCoordinator && !willBeCoordinator) {
+    // no longer a coordinator — release their department
+    const all = await repos.departments.all();
+    const old = all.find((d) => d.coordinatorId === id);
+    if (old) await repos.departments.update(old.id, { coordinatorId: null, coordinatorName: null });
+  } else if (willBeCoordinator && input.name) {
+    // keep the display snapshot in sync on rename
+    const all = await repos.departments.all();
+    const own = all.find((d) => d.coordinatorId === id);
+    if (own) await repos.departments.update(own.id, { coordinatorName: sanitizeText(input.name) });
   }
 
   const patch: Partial<User> = { ...input };
@@ -208,6 +252,12 @@ export async function deleteUser(actor: ActorContext, id: string): Promise<void>
   if (!existing || existing.isDeleted) throw new NotFoundError('User');
   await repos.users.update(id, { isDeleted: true, deletedAt: nowIso(), status: 'suspended' });
   await repos.sessions.revokeForUser(id);
+  // Deleting a coordinator frees their department for a new assignment.
+  if (existing.role === 'coordinator') {
+    const all = await repos.departments.all();
+    const own = all.find((d) => d.coordinatorId === id);
+    if (own) await repos.departments.update(own.id, { coordinatorId: null, coordinatorName: null });
+  }
   await recordAudit({ actor, action: 'USER_DELETED', entity: 'user', entityId: id, previousValue: { isDeleted: false }, newValue: { isDeleted: true } });
   await notify({ title: 'User deleted', message: `${existing.name} was soft-deleted.`, type: 'user', entityId: id });
 }
@@ -226,15 +276,20 @@ export async function searchRosterUsers(role: 'coordinator' | 'internship_cell',
 export async function bulkCreateUsers(
   actor: ActorContext,
   items: BulkImportItem[],
-): Promise<{ imported: { name: string; email: string; role: string; tempPassword?: string }[]; errors: string[] }> {
+): Promise<{ imported: { name: string; email: string; phone?: string; role: string; department?: string | null; tempPassword?: string }[]; errors: string[] }> {
   const errors: string[] = [];
-  const validDocs: { doc: User; plainTextPass: string }[] = [];
+  const validDocs: { doc: User; plainTextPass: string; claimDeptId?: string }[] = [];
   const emailsSeen = new Set<string>();
+  const phonesSeen = new Set<string>();
+  // Departments claimed by earlier rows of THIS file (1 dept = 1 coordinator).
+  const deptsClaimedInFile = new Set<string>();
+  const allDepartments = await repos.departments.all();
 
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     const rowNum = i + 1;
     const email = item.email.toLowerCase().trim();
+    const phone = String(item.phone ?? '').trim();
 
     if (emailsSeen.has(email)) {
       errors.push(`Row ${rowNum}: Duplicate email "${email}" in import list.`);
@@ -242,15 +297,53 @@ export async function bulkCreateUsers(
     }
     emailsSeen.add(email);
 
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+      errors.push(`Row ${rowNum}: "${phone || '(blank)'}" is not a valid 10-digit mobile number.`);
+      continue;
+    }
+    if (phonesSeen.has(phone)) {
+      errors.push(`Row ${rowNum}: Duplicate phone "${phone}" in import list.`);
+      continue;
+    }
+    phonesSeen.add(phone);
+
     const existing = await repos.users.findByEmail(email);
     if (existing && !existing.isDeleted) {
       errors.push(`Row ${rowNum}: User with email "${email}" already exists.`);
       continue;
     }
 
-    let canonicalDepartmentName: string | null = null;
-    if (item.department) {
-      canonicalDepartmentName = canonicalDept(item.department) || null;
+    // Department Coordinator: department is MANDATORY, must be one of the 78
+    // administrative departments, and must not already have a coordinator —
+    // neither in the DB nor claimed by an earlier row of this same file.
+    let departmentName: string | null = null;
+    let claimDeptId: string | undefined;
+    if (item.role === 'coordinator') {
+      const wanted = String(item.department ?? '').trim();
+      if (!wanted) {
+        errors.push(`Row ${rowNum}: Coordinators need a "department" — one of the administrative departments.`);
+        continue;
+      }
+      const dept = allDepartments.find(
+        (d) => !d.isDeleted && d.name.toLowerCase() === wanted.toLowerCase(),
+      );
+      if (!dept) {
+        errors.push(`Row ${rowNum}: Department "${wanted}" not found. It must exactly match an administrative department name.`);
+        continue;
+      }
+      if (dept.coordinatorId) {
+        errors.push(`Row ${rowNum}: ${dept.name} already has a coordinator (${dept.coordinatorName ?? dept.coordinatorId}).`);
+        continue;
+      }
+      if (deptsClaimedInFile.has(dept.id)) {
+        errors.push(`Row ${rowNum}: ${dept.name} is already assigned to an earlier row in this file.`);
+        continue;
+      }
+      deptsClaimedInFile.add(dept.id);
+      departmentName = dept.name;
+      claimDeptId = dept.id;
+    } else if (item.department) {
+      departmentName = canonicalDept(item.department) || sanitizeText(item.department) || null;
     }
 
     const tempPassword = generatePassword();
@@ -260,7 +353,8 @@ export async function bulkCreateUsers(
       name: sanitizeText(item.name),
       email,
       role: item.role,
-      department: canonicalDepartmentName,
+      department: departmentName,
+      phone,
       status: 'active',
       passwordHash: await hashPassword(tempPassword),
       lastLoginAt: null,
@@ -269,18 +363,31 @@ export async function bulkCreateUsers(
       createdAt: ts,
       updatedAt: ts,
     };
-    validDocs.push({ doc, plainTextPass: tempPassword });
+    validDocs.push({ doc, plainTextPass: tempPassword, claimDeptId });
   }
 
-  const imported: { name: string; email: string; role: string; tempPassword?: string }[] = [];
+  const imported: { name: string; email: string; phone?: string; role: string; department?: string | null; tempPassword?: string }[] = [];
   for (const item of validDocs) {
     const saved = await repos.users.create(item.doc);
+    // Claim the department for the coordinator (1:1 link).
+    if (item.claimDeptId) {
+      await repos.departments.update(item.claimDeptId, { coordinatorId: saved.id, coordinatorName: saved.name });
+    }
     imported.push({
       name: saved.name,
       email: saved.email,
+      phone: saved.phone,
       role: saved.role,
+      department: saved.department,
       tempPassword: item.plainTextPass,
     });
+    // Best-effort welcome email with sign-in credentials — never blocks import.
+    void sendTemplateEmail({
+      to: saved.email,
+      toName: saved.name,
+      template: 'account_created',
+      data: { name: saved.name, email: saved.email, tempPassword: item.plainTextPass },
+    }).catch(() => {});
   }
 
   if (imported.length > 0) {

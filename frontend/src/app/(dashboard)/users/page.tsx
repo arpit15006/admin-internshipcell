@@ -151,6 +151,7 @@ function UsersContent() {
                 </TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
+                <TableHead>Phone</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Department</TableHead>
                 <TableHead>Status</TableHead>
@@ -162,10 +163,10 @@ function UsersContent() {
             <TableBody>
               {isLoading ? (
                 Array.from({ length: 8 }).map((_, i) => (
-                  <TableRow key={i}><TableCell colSpan={9}><Skeleton className="h-6 w-full" /></TableCell></TableRow>
+                  <TableRow key={i}><TableCell colSpan={10}><Skeleton className="h-6 w-full" /></TableCell></TableRow>
                 ))
               ) : items.length === 0 ? (
-                <TableRow><TableCell colSpan={9} className="p-0"><EmptyState icon={UsersIcon} title="No users found" description="Adjust filters or create a user." /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={10} className="p-0"><EmptyState icon={UsersIcon} title="No users found" description="Adjust filters or create a user." /></TableCell></TableRow>
               ) : (
                 items.map((u) => (
                   <TableRow key={u.id} className="cursor-pointer" onClick={() => router.push(`/users/${u.id}`)}>
@@ -185,6 +186,7 @@ function UsersContent() {
                     </TableCell>
                     <TableCell className="font-medium text-foreground">{u.name}</TableCell>
                     <TableCell className="text-muted-foreground">{u.email}</TableCell>
+                    <TableCell className="text-muted-foreground font-mono text-sm">{u.phone || "—"}</TableCell>
                     <TableCell><RoleBadge role={u.role} /></TableCell>
                     <TableCell className="text-muted-foreground">{u.department ?? "—"}</TableCell>
                     <TableCell><StatusBadge status={u.status} /></TableCell>

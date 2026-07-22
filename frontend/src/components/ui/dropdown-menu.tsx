@@ -57,13 +57,11 @@ function DropdownMenuLabel({
   className,
   inset,
   ...props
-}: React.ComponentProps<"div"> & {
+}: MenuPrimitive.GroupLabel.Props & {
   inset?: boolean
 }) {
-  // Rendered as a plain div (not Base UI GroupLabel) so it can be used as a
-  // standalone header without requiring a surrounding <Menu.Group>.
   return (
-    <div
+    <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(

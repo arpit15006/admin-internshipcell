@@ -1,7 +1,7 @@
 {
   "name": "admin-backend",
   "version": "1.0.0",
-  "description": "Super Admin Portal — Express API (mock JSON, Mongo-ready)",
+  "description": "Super Admin Portal \u2014 Express API (mock JSON, Mongo-ready)",
   "private": true,
   "type": "commonjs",
   "scripts": {
@@ -11,7 +11,8 @@
     "seed": "tsx src/seed.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "seed:mongo": "tsx src/seedMongo.ts",
-    "normalize": "tsx src/normalizeShared.ts"
+    "normalize": "tsx src/normalizeShared.ts",
+    "seed:master": "tsx src/seedMaster.ts"
   },
   "dependencies": {
     "@admin/shared": "file:../shared",

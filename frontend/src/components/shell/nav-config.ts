@@ -2,7 +2,6 @@ import {
   LayoutDashboard,
   Users,
   Building2,
-  Network,
   LineChart,
   FileBarChart,
   ScrollText,
@@ -23,8 +22,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "User Management", href: "/users", icon: Users },
-  { label: "Departments", href: "/departments", icon: Building2 },
-  { label: "Cell Management", href: "/cells", icon: Network },
+  { label: "Department Management", href: "/departments", icon: Building2 },
   { label: "Training Monitor", href: "/trainings", icon: GraduationCap },
   { label: "Analytics", href: "/analytics", icon: LineChart },
   { label: "Reports", href: "/reports", icon: FileBarChart },

@@ -42,7 +42,7 @@ export function UserFormDialog({
   } = useForm<CreateUserInput>({
     resolver: zodResolver(createUserSchema) as never,
     defaultValues: {
-      name: "", email: "", role: "internship_cell", department: undefined, status: "active",
+      name: "", email: "", role: "internship_cell", department: undefined, phone: "", status: "active",
     },
   });
 
@@ -50,31 +50,44 @@ export function UserFormDialog({
     if (open) {
       reset(
         initial
-          ? { name: initial.name, email: initial.email, role: initial.role, department: initial.department ?? undefined, status: initial.status }
-          : { name: "", email: "", role: "internship_cell", department: undefined, status: "active" },
+          ? { name: initial.name, email: initial.email, role: initial.role, department: initial.department ?? undefined, phone: initial.phone ?? "", status: initial.status }
+          : { name: "", email: "", role: "internship_cell", department: undefined, phone: "", status: "active" },
       );
     }
   }, [open, initial, reset]);
 
   const role = watch("role");
-  // Coordinators are created via Cell Management, students self-register — so
-  // User Management only mints admins and internship-cell officers. On edit we
-  // still surface the user's existing role so it displays correctly.
-  const ALLOWED_ROLES = ["admin", "internship_cell"];
+  // User Management mints admins, internship-cell officers and department
+  // coordinators. Students self-register on the Student Portal.
+  const ALLOWED_ROLES = ["admin", "internship_cell", "coordinator"];
   const roleOptions = isEdit && initial ? Array.from(new Set([...ALLOWED_ROLES, initial.role])) : ALLOWED_ROLES;
   const roleItems: Record<string, string> = Object.fromEntries(roleOptions.map((r) => [r, ROLE_LABELS[r as Role]]));
   const dept = watch("department");
-  // Only the departments that actually exist (Admin-managed), not a static list.
+  // Admin-managed administrative departments (the 78 from the college sheet).
   const { data: deptData } = useDepartments({ limit: 100 });
-  const deptOptions = (deptData?.items ?? []).map((d) => d.name).filter(Boolean);
-  const deptItems: Record<string, string> = { __none__: "None", ...Object.fromEntries(deptOptions.map((d) => [d, d])) };
+  const allDepts = deptData?.items ?? [];
+  // Department Coordinator: one department = one coordinator, so only the
+  // departments WITHOUT a coordinator are offered (plus the user's own current
+  // department when editing). Other roles keep the full optional list.
+  const deptOptions = (
+    role === "coordinator"
+      ? allDepts
+          .filter((d) => !d.coordinatorId || (isEdit && initial?.department === d.name))
+          .map((d) => d.name)
+          .filter(Boolean)
+      : allDepts.map((d) => d.name).filter(Boolean)
+  ).sort((a, b) => a.localeCompare(b));
+  const deptItems: Record<string, string> =
+    role === "coordinator"
+      ? Object.fromEntries(deptOptions.map((d) => [d, d]))
+      : { __none__: "None", ...Object.fromEntries(deptOptions.map((d) => [d, d])) };
 
   const onSubmit = async (values: CreateUserInput) => {
     try {
       if (isEdit) {
         await update.mutateAsync({
           name: values.name, email: values.email, role: values.role,
-          department: values.department, status: values.status,
+          department: values.department, phone: values.phone, status: values.status,
         });
         toast.success("User updated");
       } else {
@@ -115,34 +128,56 @@ export function UserFormDialog({
             <Input id="name" aria-invalid={!!errors.name} {...register("name")} />
             {errors.name ? <p className="text-xs text-destructive">{errors.name.message}</p> : null}
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="email">Email *</Label>
-            <Input id="email" type="email" aria-invalid={!!errors.email} {...register("email")} />
-            {errors.email ? <p className="text-xs text-destructive">{errors.email.message}</p> : null}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email *</Label>
+              <Input id="email" type="email" aria-invalid={!!errors.email} {...register("email")} />
+              {errors.email ? <p className="text-xs text-destructive">{errors.email.message}</p> : null}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="phone">Phone Number *</Label>
+              <Input id="phone" type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit mobile" aria-invalid={!!errors.phone} {...register("phone")} />
+              {errors.phone ? <p className="text-xs text-destructive">{errors.phone.message}</p> : null}
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Role *</Label>
               <Select items={roleItems} value={role} onValueChange={(v) => v && setValue("role", v as Role)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {roleOptions.map((r) => <SelectItem key={r} value={r}>{ROLE_LABELS[r as Role]}</SelectItem>)}
+                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent className="min-w-[240px]">
+                  {roleOptions.map((r) => (
+                    <SelectItem key={r} value={r} className="pr-8">
+                      {ROLE_LABELS[r as Role]}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Department</Label>
+              <Label>{role === "coordinator" ? "Department *" : "Department"}</Label>
               <Select
                 items={deptItems}
-                value={dept ?? "__none__"}
+                // Coordinator mode has no "__none__" item — an empty value keeps
+                // the placeholder visible instead of rendering the raw sentinel.
+                value={role === "coordinator" ? (dept ?? "") : (dept ?? "__none__")}
                 onValueChange={(v) => setValue("department", v === "__none__" || !v ? undefined : v)}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">None</SelectItem>
-                  {deptOptions.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder={role === "coordinator" ? "Select department" : undefined} />
+                </SelectTrigger>
+                <SelectContent className="max-h-64 w-[440px] max-w-[92vw] overflow-y-auto">
+                  {role !== "coordinator" ? <SelectItem value="__none__">None</SelectItem> : null}
+                  {deptOptions.length === 0 && role === "coordinator" ? (
+                    <div className="px-2 py-1.5 text-sm text-muted-foreground">All departments already have coordinators.</div>
+                  ) : (
+                    deptOptions.map((d) => <SelectItem key={d} value={d} className="whitespace-normal break-words pr-8 text-[13px] leading-snug">{d}</SelectItem>)
+                  )}
                 </SelectContent>
               </Select>
+              {role === "coordinator" ? (
+                <p className="text-xs text-muted-foreground">Only departments without a coordinator are listed.</p>
+              ) : null}
             </div>
           </div>
           <div className="space-y-1.5">

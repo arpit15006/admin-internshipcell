@@ -1,0 +1,40 @@
+# Render Blueprint — Admin (Internship Cell Admin) backend
+# Deploy: Render Dashboard → New → Blueprint → select this repo.
+# Secrets (sync: false) are prompted in the dashboard — never committed.
+services:
+  - type: web
+    name: admin-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SAMESITE
+        value: none # Vercel frontend ↔ Render backend are cross-site
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: internship_management
+      - key: FRONTEND_ORIGIN
+        sync: false # https://<admin-frontend>.vercel.app
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false

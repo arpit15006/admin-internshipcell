@@ -24,7 +24,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <MetricCard label="Total Students" value={m?.totalStudents ?? 0} icon={Users} tone="indigo" loading={isLoading} />
         <MetricCard label="Departments" value={m?.totalDepartments ?? 0} icon={Building2} tone="sky" loading={isLoading} />
-        <MetricCard label="Cell Coordinators" value={m?.totalCoordinators ?? 0} icon={UserCog} tone="default" loading={isLoading} />
+        <MetricCard label="Department Coordinators" value={m?.totalCoordinators ?? 0} icon={UserCog} tone="default" loading={isLoading} />
         <MetricCard label="Internship Officers" value={m?.totalOfficers ?? 0} icon={Briefcase} tone="default" loading={isLoading} />
         <MetricCard label="Advertisements" value={m?.advertisementsCreated ?? 0} icon={Megaphone} tone="indigo" loading={isLoading} />
         <MetricCard label="Applications" value={m?.applicationsSubmitted ?? 0} icon={FileText} tone="sky" loading={isLoading} />

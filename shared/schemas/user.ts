@@ -2,11 +2,18 @@ import { z } from 'zod';
 import { ROLES, USER_STATUSES } from '../constants';
 import { noHtmlString, paginationQuery, requiredText } from './common';
 
+const phoneSchema = z
+  .string()
+  .trim()
+  .regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number');
+
 export const createUserSchema = z.object({
   name: requiredText('Name', 2, 120),
   email: z.string().trim().toLowerCase().email('Enter a valid email'),
   role: z.enum(ROLES),
   department: noHtmlString(120).optional(),
+  // Mandatory for admin-created users (officers + department coordinators).
+  phone: phoneSchema,
   status: z.enum(USER_STATUSES).default('active'),
   // Optional explicit password; when omitted the system generates one.
   password: z.string().min(8).max(128).optional(),
@@ -19,6 +26,7 @@ export const updateUserSchema = z
     email: z.string().trim().toLowerCase().email('Enter a valid email').optional(),
     role: z.enum(ROLES).optional(),
     department: noHtmlString(120).optional(),
+    phone: phoneSchema.optional(),
     status: z.enum(USER_STATUSES).optional(),
   })
   .refine((d: Record<string, unknown>) => Object.keys(d).length > 0, { message: 'No fields to update' });

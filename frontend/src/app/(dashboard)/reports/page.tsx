@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Download, FileSpreadsheet, FileText, FileType, Loader2 } from "lucide-react";
+import { FileSpreadsheet, FileText, FileType, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { REPORT_TYPES, type ReportType, type ExportFormat } from "@admin/shared";
 import { PageHeader } from "@/components/page-header";
@@ -105,7 +105,6 @@ export default function ReportsPage() {
       <Card className="overflow-hidden p-0">
         <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
           <h2 className="text-sm font-semibold text-foreground">{data?.title ?? REPORT_LABELS[type]}</h2>
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Download className="h-3.5 w-3.5" /> Preview</span>
         </div>
         <div className="max-h-[calc(100vh-24rem)] overflow-auto">
           {isLoading ? (

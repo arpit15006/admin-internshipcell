@@ -27,6 +27,8 @@ export interface User extends BaseEntity {
   email: string;
   role: Role;
   department: Department | null;
+  /** 10-digit mobile number (mandatory for admin-created users). */
+  phone?: string;
   status: UserStatus;
   passwordHash: string;
   lastLoginAt: string | null;
