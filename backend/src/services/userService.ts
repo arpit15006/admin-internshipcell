@@ -269,6 +269,8 @@ export async function searchRosterUsers(role: 'coordinator' | 'internship_cell',
     page: 1,
     limit: 20,
     status: 'active',
+    sortDir: 'asc',
+    includeDeleted: false,
   });
   return result.items.map(toSafeUser);
 }

@@ -273,7 +273,7 @@ export function buildCountPipeline(
  * @param opts           Pipeline options.
  */
 export async function runUnionQuery<T = Record<string, unknown>>(
-  Model: mongoose.Model<unknown>,
+  Model: mongoose.Model<any>,
   unionNames: string[],
   opts: PipelineOptions = {},
 ): Promise<T[]> {
@@ -281,7 +281,7 @@ export async function runUnionQuery<T = Record<string, unknown>>(
   const pipeline = buildUnionPipeline(primary, unionNames, opts);
 
   try {
-    const raw = (await Model.aggregate(pipeline)) as Record<string, unknown>[];
+    const raw = (await Model.aggregate(pipeline as never)) as Record<string, unknown>[];
     // Mongoose's toJSON/toObject transforms do NOT fire on .aggregate() results.
     // We must manually strip _id, __v, and _dedupKey from every document.
     return raw.map((doc) => clean<T>(doc));
@@ -296,7 +296,7 @@ export async function runUnionQuery<T = Record<string, unknown>>(
  * documents matching the given filter.
  */
 export async function runCountQuery(
-  Model: mongoose.Model<unknown>,
+  Model: mongoose.Model<any>,
   unionNames: string[],
   match: Record<string, unknown> = {},
 ): Promise<number> {
@@ -304,7 +304,7 @@ export async function runCountQuery(
   const pipeline = buildCountPipeline(primary, unionNames, match);
 
   try {
-    const result = (await Model.aggregate(pipeline)) as { total: number }[];
+    const result = (await Model.aggregate(pipeline as never)) as { total: number }[];
     return result[0]?.total ?? 0;
   } catch (err) {
     logger.error(`[COUNT_QUERY] Count failed on "${primary}"`, { err });

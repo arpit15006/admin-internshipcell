@@ -65,14 +65,14 @@ async function buildTable(type: ReportType, q: ReportQuery): Promise<ReportTable
       );
       return {
         title: 'Training Report',
-        columns: ['Student', 'Enrollment', 'Department', 'Status', 'Training ID', 'Assigned Cell'],
+        columns: ['Student', 'Enrollment', 'Department', 'Status', 'Training ID', 'Training Department'],
         rows: train.map((a) => [
           a.studentName,
           a.enrollmentNumber,
           a.department,
           a.status,
           a.trainingId ?? '—',
-          a.assignedCellId ?? '—',
+          a.assignedDepartment ?? a.assignedCellId ?? '—',
         ]),
       };
     }
@@ -82,13 +82,13 @@ async function buildTable(type: ReportType, q: ReportQuery): Promise<ReportTable
       const place = apps.filter((a) => a.status === 'Ready To Join' || a.status === 'Joined');
       return {
         title: 'Placements Report',
-        columns: ['Student', 'Enrollment', 'Department', 'Status', 'Cell Assigned'],
+        columns: ['Student', 'Enrollment', 'Department', 'Status', 'Training Department'],
         rows: place.map((a) => [
           a.studentName,
           a.enrollmentNumber,
           a.department,
           a.status,
-          a.assignedCellId ?? '—',
+          a.assignedDepartment ?? a.assignedCellId ?? '—',
         ]),
       };
     }

@@ -198,7 +198,11 @@ export const DEPARTMENTS = [
   'Mathematics & Computing',
   'Data Science',
 ] as const;
-export type Department = (typeof DEPARTMENTS)[number];
+// Post cell→department restructure the system runs on the 78 administrative
+// departments seeded from the college sheet (DB-driven), so Department is an
+// open string. The legacy 10-entry DEPARTMENTS list above remains only for
+// old seed data / fallback filters.
+export type Department = string;
 
 // ---------------------------------------------------------------------------
 // Report types & export formats

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
 import {
   ROLE_LABELS, USER_STATUSES,
@@ -46,8 +46,12 @@ export function UserFormDialog({
     },
   });
 
+  // Search filter for the 78-department coordinator dropdown.
+  const [deptQuery, setDeptQuery] = useState("");
+
   useEffect(() => {
     if (open) {
+      setDeptQuery("");
       reset(
         initial
           ? { name: initial.name, email: initial.email, role: initial.role, department: initial.department ?? undefined, phone: initial.phone ?? "", status: initial.status }
@@ -143,7 +147,17 @@ export function UserFormDialog({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Role *</Label>
-              <Select items={roleItems} value={role} onValueChange={(v) => v && setValue("role", v as Role)}>
+              <Select
+                items={roleItems}
+                value={role}
+                onValueChange={(v) => {
+                  if (!v) return;
+                  setValue("role", v as Role);
+                  // Department applies only to coordinators — clear it when
+                  // switching to admin / internship officer.
+                  if (v !== "coordinator") setValue("department", undefined);
+                }}
+              >
                 <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent className="min-w-[240px]">
                   {roleOptions.map((r) => (
@@ -154,31 +168,54 @@ export function UserFormDialog({
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-1.5">
-              <Label>{role === "coordinator" ? "Department *" : "Department"}</Label>
-              <Select
-                items={deptItems}
-                // Coordinator mode has no "__none__" item — an empty value keeps
-                // the placeholder visible instead of rendering the raw sentinel.
-                value={role === "coordinator" ? (dept ?? "") : (dept ?? "__none__")}
-                onValueChange={(v) => setValue("department", v === "__none__" || !v ? undefined : v)}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder={role === "coordinator" ? "Select department" : undefined} />
-                </SelectTrigger>
-                <SelectContent className="max-h-64 w-[440px] max-w-[92vw] overflow-y-auto">
-                  {role !== "coordinator" ? <SelectItem value="__none__">None</SelectItem> : null}
-                  {deptOptions.length === 0 && role === "coordinator" ? (
-                    <div className="px-2 py-1.5 text-sm text-muted-foreground">All departments already have coordinators.</div>
-                  ) : (
-                    deptOptions.map((d) => <SelectItem key={d} value={d} className="whitespace-normal break-words pr-8 text-[13px] leading-snug">{d}</SelectItem>)
-                  )}
-                </SelectContent>
-              </Select>
-              {role === "coordinator" ? (
+            {/* Department is a coordinator-only concept — admins and internship
+                officers are department-less, so the field is hidden entirely. */}
+            {role === "coordinator" ? (
+              <div className="space-y-1.5">
+                <Label>Department *</Label>
+                <Select
+                  items={deptItems}
+                  // No "__none__" item here — an empty value keeps the
+                  // placeholder visible instead of rendering the raw sentinel.
+                  value={dept ?? ""}
+                  onValueChange={(v) => setValue("department", v || undefined)}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select department" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-72 w-[440px] max-w-[92vw] overflow-y-auto">
+                    {/* Search box — keydown is stopped so the Select's built-in
+                        typeahead doesn't steal keystrokes from the input. */}
+                    <div className="sticky top-0 z-10 border-b border-border bg-popover p-2">
+                      <div className="relative">
+                        <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                          value={deptQuery}
+                          onChange={(e) => setDeptQuery(e.target.value)}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          placeholder="Search department…"
+                          className="h-8 pl-8 text-[13px]"
+                        />
+                      </div>
+                    </div>
+                    {(() => {
+                      const q = deptQuery.trim().toLowerCase();
+                      const filtered = q ? deptOptions.filter((d) => d.toLowerCase().includes(q)) : deptOptions;
+                      if (deptOptions.length === 0) {
+                        return <div className="px-2 py-1.5 text-sm text-muted-foreground">All departments already have coordinators.</div>;
+                      }
+                      if (filtered.length === 0) {
+                        return <div className="px-2 py-1.5 text-sm text-muted-foreground">No department matches “{deptQuery.trim()}”.</div>;
+                      }
+                      return filtered.map((d) => (
+                        <SelectItem key={d} value={d} className="whitespace-normal break-words pr-8 text-[13px] leading-snug">{d}</SelectItem>
+                      ));
+                    })()}
+                  </SelectContent>
+                </Select>
                 <p className="text-xs text-muted-foreground">Only departments without a coordinator are listed.</p>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
           </div>
           <div className="space-y-1.5">
             <Label>Status</Label>

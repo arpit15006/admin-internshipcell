@@ -180,8 +180,9 @@ async function generate() {
     updatedAt: days(-int(0, 5)),
   }));
 
-  // Applications (~500), spread over last 60 days for trend charts
-  const apps: Application[] = Array.from({ length: 500 }).map((_, i) => {
+  // Applications (~500), spread over last 60 days for trend charts.
+  // Legacy demo seed: minimal shape, cast below (seed:master is the real seed).
+  const apps = Array.from({ length: 500 }).map((_, i) => {
     const ad = pick(ads);
     const appliedOffset = -int(0, 60);
     return {

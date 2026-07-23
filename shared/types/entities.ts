@@ -73,6 +73,8 @@ export interface Cell extends BaseEntity {
   description: string;
   isDeleted: boolean;
   deletedAt: string | null;
+  /** Coordinator account that owns this (legacy) cell's login. */
+  coordinatorId?: string | null;
   loginId?: string;
   loginPassword?: string;
 }
@@ -160,7 +162,10 @@ export interface Application extends BaseEntity {
   // --- Canonical ID references (join keys) ---
   studentId: string;
   advertisementId: string;
+  /** Legacy cell routing — superseded by assignedDepartment. */
   assignedCellId: string | null;
+  /** Administrative department (of the 78) the student trains in. */
+  assignedDepartment?: string | null;
   trainingId: string | null;
   officerId: string | null;
   coordinatorId: string | null;

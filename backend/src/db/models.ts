@@ -1,4 +1,21 @@
-import { Schema, model, models, type Model } from 'mongoose';
+import mongoose, { type Model } from 'mongoose';
+
+// Type-level escape hatch: mongoose 8.x Schema/model generic inference explodes
+// TypeScript's memory (>8 GB heap) on a 20-schema file, OOM-killing `tsc`.
+// Runtime behaviour is IDENTICAL — typing is applied once at the makeModel<T>
+// boundary below instead of per-schema.
+type LooseSchema = {
+  new (def: Record<string, unknown>, opts?: unknown): LooseSchemaInstance;
+  Types: typeof mongoose.Schema.Types;
+};
+type LooseSchemaInstance = { index: (spec: Record<string, 1 | -1>, opts?: Record<string, unknown>) => void };
+const Schema = mongoose.Schema as unknown as LooseSchema;
+const looseModel = mongoose.model as unknown as (
+  name: string,
+  schema: LooseSchemaInstance,
+  collection: string,
+) => unknown;
+const models = mongoose.models as Record<string, unknown>;
 import {
   ADVERTISEMENT_STATUSES,
   APPLICATION_STATUSES,
@@ -55,8 +72,8 @@ const baseOptions = {
   },
 } as const;
 
-function makeModel<T>(name: string, schema: Schema, collection: string): Model<T> {
-  return (models[name] as Model<T>) ?? model<T>(name, schema, collection);
+function makeModel<T>(name: string, schema: LooseSchemaInstance, collection: string): Model<T> {
+  return (models[name] ?? looseModel(name, schema, collection)) as Model<T>;
 }
 
 const S = { type: String };

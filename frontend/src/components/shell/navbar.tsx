@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarContent } from "./sidebar";
+import { Breadcrumbs } from "./breadcrumbs";
 import { NotificationBell } from "./notification-bell";
 import { CommandMenu } from "./command-menu";
 import { useLogout, useMe } from "@/lib/queries/auth";
@@ -44,6 +45,9 @@ export function Navbar() {
           <SidebarContent />
         </SheetContent>
       </Sheet>
+
+      {/* Route breadcrumbs (outline style) */}
+      <Breadcrumbs />
 
       <div className="flex-1">
         <CommandMenu />

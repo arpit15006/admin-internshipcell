@@ -110,14 +110,15 @@ export function useMarkAllNotificationsRead() {
   });
 }
 
-// --- Trainings overview (read-only, all cells) -------------------------------
+// --- Trainings overview (read-only, all departments) -------------------------
 export interface TrainingOverviewRow {
   id: string;
   studentName: string;
   enrollmentNumber: string;
+  /** Student's academic department (profile / application form). */
   department: string;
-  cellId: string;
-  cellName: string;
+  /** Administrative department (of the 78) the training runs in. */
+  trainingDepartment: string;
   mentorName: string;
   trainingModule: string;
   status: string;
@@ -132,7 +133,7 @@ export interface TrainingsOverview {
   total: number;
   active: number;
   completed: number;
-  byCell: { cellId: string; cellName: string; total: number; active: number; completed: number }[];
+  byDepartment: { department: string; total: number; active: number; completed: number }[];
 }
 export function useTrainingsOverview() {
   return useQuery({

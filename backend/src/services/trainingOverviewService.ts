@@ -10,9 +10,10 @@ export interface TrainingOverviewRow {
   id: string;
   studentName: string;
   enrollmentNumber: string;
+  /** Student's academic department (from their profile / application form). */
   department: string;
-  cellId: string;
-  cellName: string;
+  /** Administrative department (of the 78) the training runs in. */
+  trainingDepartment: string;
   mentorName: string;
   trainingModule: string;
   status: string; // ACTIVE / COMPLETED / PENDING
@@ -28,7 +29,7 @@ export interface TrainingsOverview {
   total: number;
   active: number;
   completed: number;
-  byCell: { cellId: string; cellName: string; total: number; active: number; completed: number }[];
+  byDepartment: { department: string; total: number; active: number; completed: number }[];
 }
 
 const s = (v: unknown): string => (v == null ? '' : String(v));
@@ -58,8 +59,13 @@ export async function getTrainingsOverview(): Promise<TrainingsOverview> {
     const stu =
       studentBy.get(s(t.studentId)) ||
       (app && (studentBy.get(s(app.studentId)) || studentBy.get(s(app.enrollmentNumber))));
-    const cellId = s(t.assignedCellId || (app && app.assignedCellId) || '');
-    const cell = cellById.get(cellId);
+    // Department-based routing (post cell→department restructure). Legacy
+    // records that only carry assignedCellId fall back to the old cell's name.
+    const legacyCellId = s(t.assignedCellId || (app && app.assignedCellId) || '');
+    const legacyCell = cellById.get(legacyCellId);
+    const trainingDepartment =
+      s(t.assignedDepartment || (app && app.assignedDepartment) || '') ||
+      s((legacyCell && legacyCell.name) || '');
     return {
       id: s(t.id || t.trainingId),
       studentName: s((stu && (stu.studentName || stu.name)) || (app && app.studentName) || '—') || '—',
@@ -71,8 +77,7 @@ export async function getTrainingsOverview(): Promise<TrainingsOverview> {
             (app && (app.department || (app.formData as Record<string, unknown> | undefined)?.departmentName)) ||
             '—',
         ) || '—',
-      cellId,
-      cellName: s((cell && cell.name) || cellId || '—') || '—',
+      trainingDepartment: trainingDepartment || '—',
       mentorName: s(t.mentorName || '—') || '—',
       trainingModule: s(t.trainingModule || t.objectives || '—') || '—',
       status: (s(t.status || t.trainingStatus || 'PENDING') || 'PENDING').toUpperCase(),
@@ -87,15 +92,15 @@ export async function getTrainingsOverview(): Promise<TrainingsOverview> {
   const active = items.filter((i) => i.status === 'ACTIVE').length;
   const completed = items.filter((i) => i.status === 'COMPLETED').length;
 
-  const cellMap = new Map<string, { cellId: string; cellName: string; total: number; active: number; completed: number }>();
+  const deptMap = new Map<string, { department: string; total: number; active: number; completed: number }>();
   for (const i of items) {
-    const key = i.cellId || i.cellName;
-    const row = cellMap.get(key) || { cellId: i.cellId, cellName: i.cellName, total: 0, active: 0, completed: 0 };
+    const key = i.trainingDepartment;
+    const row = deptMap.get(key) || { department: key, total: 0, active: 0, completed: 0 };
     row.total += 1;
     if (i.status === 'ACTIVE') row.active += 1;
     if (i.status === 'COMPLETED') row.completed += 1;
-    cellMap.set(key, row);
+    deptMap.set(key, row);
   }
 
-  return { items, total: items.length, active, completed, byCell: [...cellMap.values()] };
+  return { items, total: items.length, active, completed, byDepartment: [...deptMap.values()] };
 }

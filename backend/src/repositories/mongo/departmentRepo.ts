@@ -32,7 +32,7 @@ export const mongoDepartmentRepo: DepartmentRepository = {
       limit: query.limit,
     });
 
-    return paginate(items.map(toDepartment), total, query.page, query.limit);
+    return paginate(items.map((d) => toDepartment(d as unknown as Record<string, unknown>)), total, query.page, query.limit);
   },
 
   async findById(id) {

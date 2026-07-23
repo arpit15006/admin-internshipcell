@@ -19,9 +19,9 @@ function readPage(req: Request) {
 export const roster = {
   students: async (req: Request, res: Response) => {
     const { page, limit, search } = readPage(req);
-    let items = (await repos.students.all()).map((s) => ({
+    let items: Record<string, unknown>[] = (await repos.students.all()).map((s) => ({
       ...s,
-      department: canonicalDept(s.department),
+      department: canonicalDept(String(s.department ?? '')),
     }));
     if (search) {
       items = items.filter((s) =>
@@ -36,9 +36,9 @@ export const roster = {
 
   internships: async (req: Request, res: Response) => {
     const { page, limit, search } = readPage(req);
-    let items = (await repos.internships.all()).map((i) => ({
+    let items: Record<string, unknown>[] = (await repos.internships.all()).map((i) => ({
       ...i,
-      companyDepartment: canonicalDept(i.companyDepartment),
+      companyDepartment: canonicalDept(String(i.companyDepartment ?? '')),
     }));
     if (search) {
       items = items.filter((i) =>

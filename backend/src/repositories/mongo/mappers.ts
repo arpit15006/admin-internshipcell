@@ -109,6 +109,7 @@ export function toApplication(raw: Record<string, unknown>): Application {
     studentId,
     advertisementId,
     assignedCellId: str(raw.assignedCellId) || null,
+    assignedDepartment: str(raw.assignedDepartment) || null,
     trainingId: str(raw.trainingId) || null,
     officerId: str(raw.officerId) || null,
     coordinatorId: str(raw.coordinatorId) || null,

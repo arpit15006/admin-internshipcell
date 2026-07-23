@@ -42,10 +42,10 @@ export default function TrainingsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<string>(ALL);
   const [department, setDepartment] = useState<string>(ALL);
-  const [cell, setCell] = useState<string>(ALL);
+  const [trainingDept, setTrainingDept] = useState<string>(ALL);
 
   const items = data?.items ?? [];
-  const cells = data?.byCell ?? [];
+  const trainingDepts = data?.byDepartment ?? [];
 
   // Distinct departments present in the data → filter options + label map.
   const departments = useMemo(
@@ -56,9 +56,9 @@ export default function TrainingsPage() {
     () => ({ [ALL]: "All departments", ...Object.fromEntries(departments.map((d) => [d, d])) }),
     [departments],
   );
-  const CELL_ITEMS = useMemo<Record<string, string>>(
-    () => ({ [ALL]: "All cells", ...Object.fromEntries(cells.map((c) => [c.cellId || c.cellName, c.cellName])) }),
-    [cells],
+  const TRAINING_DEPT_ITEMS = useMemo<Record<string, string>>(
+    () => ({ [ALL]: "All training departments", ...Object.fromEntries(trainingDepts.map((c) => [c.department, c.department])) }),
+    [trainingDepts],
   );
 
   const filtered = useMemo(() => {
@@ -66,55 +66,25 @@ export default function TrainingsPage() {
     return items.filter((t) => {
       if (status !== ALL && t.status !== status) return false;
       if (department !== ALL && t.department !== department) return false;
-      if (cell !== ALL && t.cellId !== cell && t.cellName !== cell) return false;
-      if (rx && !(rx.test(t.studentName) || rx.test(t.enrollmentNumber) || rx.test(t.mentorName) || rx.test(t.trainingModule) || rx.test(t.department))) return false;
+      if (trainingDept !== ALL && t.trainingDepartment !== trainingDept) return false;
+      if (rx && !(rx.test(t.studentName) || rx.test(t.enrollmentNumber) || rx.test(t.mentorName) || rx.test(t.trainingModule) || rx.test(t.department) || rx.test(t.trainingDepartment))) return false;
       return true;
     });
-  }, [items, search, status, department, cell]);
+  }, [items, search, status, department, trainingDept]);
 
   return (
     <>
       <PageHeader
         title="Training Monitor"
-        description="Read-only oversight of every student's training across all cells — department, cell, mentor, and workflow stage."
+        description="Read-only oversight of every student's training — training department, mentor, and workflow stage."
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard icon={Layers} label="Total Trainings" value={isLoading ? "—" : data?.total ?? 0} tone="bg-primary/10 text-primary" />
         <StatCard icon={Activity} label="In Progress" value={isLoading ? "—" : data?.active ?? 0} tone="bg-blue-500/10 text-blue-600" />
         <StatCard icon={CheckCircle2} label="Completed" value={isLoading ? "—" : data?.completed ?? 0} tone="bg-emerald-500/10 text-emerald-600" />
-        <StatCard icon={GraduationCap} label="Cells Active" value={isLoading ? "—" : cells.length} tone="bg-amber-500/10 text-amber-600" />
+        <StatCard icon={GraduationCap} label="Departments Active" value={isLoading ? "—" : trainingDepts.length} tone="bg-amber-500/10 text-amber-600" />
       </div>
-
-      {cells.length > 0 && (
-        <Card className="p-4">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Per-cell breakdown</p>
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {cells.map((c) => (
-              <div
-                key={c.cellId || c.cellName}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-sm"
-              >
-                <span className="truncate text-sm font-medium text-foreground">{c.cellName}</span>
-                <div className="flex shrink-0 items-center gap-3 text-xs tabular-nums text-muted-foreground">
-                  <span>
-                    <span className="font-semibold text-foreground">{c.total}</span> total
-                  </span>
-                  <span className="h-3.5 w-px bg-border" />
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-                    <span className="font-semibold text-foreground">{c.active}</span> active
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    <span className="font-semibold text-foreground">{c.completed}</span> done
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
 
       <Card className="p-4">
         <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -129,11 +99,11 @@ export default function TrainingsPage() {
               {departments.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Select items={CELL_ITEMS} value={cell} onValueChange={(v) => setCell(v ?? ALL)}>
-            <SelectTrigger className="w-48 shrink-0" aria-label="Filter by cell"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>All cells</SelectItem>
-              {cells.map((c) => <SelectItem key={c.cellId || c.cellName} value={c.cellId || c.cellName}>{c.cellName}</SelectItem>)}
+          <Select items={TRAINING_DEPT_ITEMS} value={trainingDept} onValueChange={(v) => setTrainingDept(v ?? ALL)}>
+            <SelectTrigger className="w-56 shrink-0" aria-label="Filter by training department"><SelectValue /></SelectTrigger>
+            <SelectContent className="max-h-64 overflow-y-auto">
+              <SelectItem value={ALL}>All training departments</SelectItem>
+              {trainingDepts.map((c) => <SelectItem key={c.department} value={c.department} className="whitespace-normal break-words text-[13px]">{c.department}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select items={STATUS_ITEMS} value={status} onValueChange={(v) => setStatus(v ?? ALL)}>
@@ -155,7 +125,7 @@ export default function TrainingsPage() {
                 <TableRow>
                   <TableHead>Student</TableHead>
                   <TableHead>Department</TableHead>
-                  <TableHead>Cell</TableHead>
+                  <TableHead>Training Department</TableHead>
                   <TableHead>Module</TableHead>
                   <TableHead>Mentor</TableHead>
                   <TableHead>Training</TableHead>
@@ -171,7 +141,7 @@ export default function TrainingsPage() {
                       <div className="text-xs text-muted-foreground">{t.enrollmentNumber}</div>
                     </TableCell>
                     <TableCell className="text-sm">{t.department}</TableCell>
-                    <TableCell className="text-sm">{t.cellName}</TableCell>
+                    <TableCell className="text-sm">{t.trainingDepartment}</TableCell>
                     <TableCell className="text-sm">{t.trainingModule}</TableCell>
                     <TableCell className="text-sm">{t.mentorName}</TableCell>
                     <TableCell><StatusBadge status={t.status} /></TableCell>
