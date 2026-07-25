@@ -9,6 +9,7 @@ import type {
   BulkStatusInput,
 } from '@admin/shared';
 import { repos } from '../repositories';
+import { StudentModel } from '../db/models';
 import { generatePassword, hashPassword, toSafeUser } from '../utils/auth';
 import { makeId, nowIso } from '../utils/ids';
 import { sanitizeText } from '../utils/sanitize';
@@ -30,7 +31,23 @@ export async function listUsers(query: UserQuery) {
 export async function getUser(id: string): Promise<SafeUser> {
   const user = await repos.users.findById(id);
   if (!user || user.isDeleted) throw new NotFoundError('User');
-  return toSafeUser(user);
+  return enrichStudent(toSafeUser(user));
+}
+
+// Students self-register: their department, institute and phone live on the
+// `students` collection, not on the `users` document. Fill those in for
+// student-role users so the admin detail view shows them.
+async function enrichStudent(safe: SafeUser): Promise<SafeUser> {
+  if (safe.role !== 'student') return safe;
+  const student = (await StudentModel.findOne({
+    $or: [{ id: safe.studentId }, { userId: safe.id }],
+  }).lean()) as Record<string, unknown> | null;
+  if (!student) return safe;
+  return {
+    ...safe,
+    department: (safe.department || (student.department as string) || null) as SafeUser['department'],
+    phone: safe.phone || (student.contactNumber as string) || (student.phone as string) || '',
+  };
 }
 
 export async function createUser(

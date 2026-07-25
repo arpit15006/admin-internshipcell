@@ -29,6 +29,8 @@ export interface User extends BaseEntity {
   department: Department | null;
   /** 10-digit mobile number (mandatory for admin-created users). */
   phone?: string;
+  /** Set for self-registered students — links to their `students` document. */
+  studentId?: string;
   status: UserStatus;
   passwordHash: string;
   lastLoginAt: string | null;
