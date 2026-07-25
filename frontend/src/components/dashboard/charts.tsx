@@ -96,14 +96,37 @@ function shortLabel(s: string) {
   return s === "Round1Completed" ? "Round 1" : s;
 }
 
+// Long status names (e.g. "Rejected by Department") overlap on a horizontal
+// axis, so render each tick rotated and truncated with a full-text <title>.
+function AngledTick(props: { x?: number; y?: number; payload?: { value?: string } }) {
+  const { x = 0, y = 0, payload } = props;
+  const full = payload?.value ?? "";
+  const label = full.length > 20 ? `${full.slice(0, 19)}…` : full;
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text
+        dy={4}
+        x={-4}
+        textAnchor="end"
+        transform="rotate(-32)"
+        fontSize={10.5}
+        fill="var(--muted-foreground)"
+      >
+        <title>{full}</title>
+        {label}
+      </text>
+    </g>
+  );
+}
+
 export function BarDistributionChart({ title, data }: { title: string; data: ChartDatum[] }) {
   const shaped = data.map((d) => ({ ...d, short: shortLabel(d.label) }));
   return (
     <ChartCard title={title}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={shaped} margin={{ left: -16, right: 8, top: 4 }}>
+        <BarChart data={shaped} margin={{ left: -16, right: 8, top: 4, bottom: 44 }}>
           <CartesianGrid vertical={false} stroke="var(--border)" />
-          <XAxis dataKey="short" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} interval={0} tickLine={false} axisLine={{ stroke: "var(--border)" }} />
+          <XAxis dataKey="short" tick={<AngledTick />} interval={0} height={64} tickLine={false} axisLine={{ stroke: "var(--border)" }} />
           <YAxis tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} allowDecimals={false} />
           <Tooltip cursor={{ fill: "var(--muted)" }} contentStyle={tooltipStyle} />
           <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={56}>
