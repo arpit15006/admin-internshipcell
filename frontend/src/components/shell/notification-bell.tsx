@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { adminNotifHref } from "@/lib/notif-link";
 import { Bell, CheckCheck } from "lucide-react";
 import {
   Popover,
@@ -83,10 +84,11 @@ export function NotificationBell() {
                     </p>
                   </div>
                 );
+                const href = adminNotifHref(n.link);
                 return (
                   <li key={n.id} onClick={() => !n.read && markRead.mutate(n.id)}>
-                    {n.link ? (
-                      <Link href={n.link} className="block cursor-pointer">
+                    {href ? (
+                      <Link href={href} className="block cursor-pointer">
                         {body}
                       </Link>
                     ) : (

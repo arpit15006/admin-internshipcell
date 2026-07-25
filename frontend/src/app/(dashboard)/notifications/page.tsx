@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { BellOff, CheckCheck } from "lucide-react";
+import { adminNotifHref } from "@/lib/notif-link";
 import type { Notification } from "@admin/shared";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
@@ -41,9 +42,10 @@ function NotificationRow({ n, onRead }: { n: Notification; onRead: (id: string) 
     </div>
   );
 
-  if (n.link) {
+  const href = adminNotifHref(n.link);
+  if (href) {
     return (
-      <Link href={n.link} onClick={handleClick} className="block cursor-pointer">
+      <Link href={href} onClick={handleClick} className="block cursor-pointer">
         {body}
       </Link>
     );
