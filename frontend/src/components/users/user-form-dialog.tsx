@@ -183,7 +183,7 @@ export function UserFormDialog({
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select department" />
                   </SelectTrigger>
-                  <SelectContent className="max-h-72 w-[440px] max-w-[92vw] overflow-y-auto">
+                  <SelectContent className="max-h-72 w-[560px] max-w-[94vw] overflow-y-auto">
                     {/* Search box — keydown is stopped so the Select's built-in
                         typeahead doesn't steal keystrokes from the input. */}
                     <div className="sticky top-0 z-10 border-b border-border bg-popover p-2">
