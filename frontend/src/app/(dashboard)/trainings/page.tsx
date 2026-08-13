@@ -94,16 +94,16 @@ export default function TrainingsPage() {
           </div>
           <Select items={DEPT_ITEMS} value={department} onValueChange={(v) => setDepartment(v ?? ALL)}>
             <SelectTrigger className="w-52 shrink-0" aria-label="Filter by department"><SelectValue /></SelectTrigger>
-            <SelectContent>
+            <SelectContent className="max-h-64 w-auto min-w-(--anchor-width) max-w-[min(24rem,calc(100vw-2rem))] overflow-y-auto">
               <SelectItem value={ALL}>All departments</SelectItem>
-              {departments.map((d) => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+              {departments.map((d) => <SelectItem key={d} value={d} className="whitespace-normal break-words">{d}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select items={TRAINING_DEPT_ITEMS} value={trainingDept} onValueChange={(v) => setTrainingDept(v ?? ALL)}>
             <SelectTrigger className="w-56 shrink-0" aria-label="Filter by training department"><SelectValue /></SelectTrigger>
-            <SelectContent className="max-h-64 overflow-y-auto">
+            <SelectContent className="max-h-64 w-auto min-w-(--anchor-width) max-w-[min(24rem,calc(100vw-2rem))] overflow-y-auto">
               <SelectItem value={ALL}>All training departments</SelectItem>
-              {trainingDepts.map((c) => <SelectItem key={c.department} value={c.department} className="whitespace-normal break-words text-[13px]">{c.department}</SelectItem>)}
+              {trainingDepts.map((c) => <SelectItem key={c.department} value={c.department} className="whitespace-normal break-words">{c.department}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select items={STATUS_ITEMS} value={status} onValueChange={(v) => setStatus(v ?? ALL)}>
