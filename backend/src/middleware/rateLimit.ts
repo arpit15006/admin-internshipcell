@@ -24,10 +24,15 @@ export const globalLimiter = rateLimit({
   },
 });
 
-/** Stricter limiter for login. */
+/**
+ * Stricter limiter for the admin login route — the most privileged portal (a
+ * couple of super-admin accounts), so a tight cap maximises brute-force
+ * protection on the highest-value credentials. A RATE_LIMIT_HIT security event
+ * is recorded when tripped.
+ */
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 1000,
+  max: 50,
   standardHeaders: true,
   legacyHeaders: false,
   handler: (req: Request, res: Response) => {
