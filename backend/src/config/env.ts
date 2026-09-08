@@ -49,6 +49,11 @@ export const env = {
       process.env.EMAIL_FROM ??
       'Admin Portal <no-reply@icmp.local>',
     // Human-readable provider label recorded on every email log entry.
+    // SMTP connection-pool throughput (tune via .env; raise for university SMTP).
+    poolMaxConnections: parseInt(process.env.EMAIL_MAX_CONNECTIONS ?? '15', 10),
+    poolMaxMessages: parseInt(process.env.EMAIL_MAX_MESSAGES ?? '300', 10),
+    poolRateDelta: parseInt(process.env.EMAIL_RATE_DELTA ?? '1000', 10),
+    poolRateLimit: parseInt(process.env.EMAIL_RATE_LIMIT ?? '25', 10),
     provider: process.env.SMTP_HOST ? 'gmail-smtp' : 'ethereal',
   },
 };
