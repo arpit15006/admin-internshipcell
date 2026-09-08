@@ -126,6 +126,7 @@ const departmentSchema = new Schema(
   },
   baseOptions,
 );
+departmentSchema.index({ name: 1 }); // Feedback / coordinator lookups by department name
 export const DepartmentModel = makeModel<Department_>('Department', departmentSchema, 'departments');
 
 // ---------------------------------------------------------------------------
@@ -199,6 +200,7 @@ const advertisementSchema = new Schema(
   { ...baseOptions, strict: false },
 );
 advertisementSchema.index({ department: 1, status: 1 });
+advertisementSchema.index({ advertisementId: 1 }); // TEC enrich joins ads by advertisementId
 export const AdvertisementModel = makeModel<Advertisement>(
   'Advertisement',
   advertisementSchema,
@@ -322,6 +324,7 @@ applicationSchema.index({ advertisementId: 1, status: 1 });
 applicationSchema.index({ appliedDate: -1, status: 1 });
 applicationSchema.index({ createdAt: -1 });
 applicationSchema.index({ updatedAt: -1 });
+applicationSchema.index({ userId: 1 }); // Student portal queries applications by userId
 
 export const ApplicationModel = makeModel<Application>('Application', applicationSchema, 'applications');
 
@@ -434,6 +437,14 @@ const notificationSchema = new Schema(
   baseOptions,
 );
 notificationSchema.index({ createdAt: -1, read: 1 });
+// Recipient lookups (student notification list matches any of these) + the
+// watcher/reconciliation dedup by (applicationId, status). Notifications grow
+// fastest of all collections, so these matter most for scale.
+notificationSchema.index({ recipientId: 1 });
+notificationSchema.index({ userId: 1 });
+notificationSchema.index({ studentId: 1 });
+notificationSchema.index({ enrollmentNumber: 1 });
+notificationSchema.index({ applicationId: 1, status: 1 });
 export const NotificationModel = makeModel<Notification>('Notification', notificationSchema, 'notifications');
 
 // ---------------------------------------------------------------------------
