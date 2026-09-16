@@ -91,6 +91,12 @@ const userSchema = new Schema(
     department: { type: String, default: null },
     phone: { type: String, default: '' },
     status: { type: String, enum: USER_STATUSES, default: 'active' },
+    // Emergency-access account (npm run seed:breakglass). Kept out of the User
+    // Management roster because its credentials are handed to the University
+    // directly rather than managed here. It is NOT hidden anywhere that
+    // matters for oversight: it still authenticates, and every action it takes
+    // still appears in the audit log and the Security Center under its name.
+    isBreakGlass: { type: Boolean, default: false },
     passwordHash: { type: String, required: true },
     lastLoginAt: { type: String, default: null },
     isDeleted: { type: Boolean, default: false, index: true },

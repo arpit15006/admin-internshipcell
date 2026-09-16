@@ -17,6 +17,10 @@ export const mongoUserRepo: UserRepository = {
 
     // Build match filter for the pipeline
     const match: Record<string, unknown> = {};
+    // The break-glass account never appears in the roster. findById and
+    // findByEmail deliberately do NOT filter it: it must still be able to log
+    // in, and the audit log must still be able to resolve its name.
+    match.isBreakGlass = { $ne: true };
     if (!query.includeDeleted) match.isDeleted = { $ne: true };
     if (query.role) match.role = query.role;
     if (query.department) match.department = query.department;

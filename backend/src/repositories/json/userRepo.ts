@@ -23,7 +23,10 @@ function applyFilters(items: User[], q: UserQuery): User[] {
 
 export const jsonUserRepo: UserRepository = {
   async list(query) {
-    const all = await readCollection<User>(COLLECTION);
+    const all = (await readCollection<User>(COLLECTION)).filter(
+      // Mirrors the Mongo repo: the break-glass account is never rostered.
+      (u) => (u as User & { isBreakGlass?: boolean }).isBreakGlass !== true,
+    );
     const filtered = sortBy(applyFilters(all, query), (query.sortBy as keyof User) ?? 'createdAt', query.sortDir);
     return page(filtered, query.page, query.limit);
   },

@@ -20,6 +20,17 @@
  *
  * The password is NEVER printed or logged.
  *
+ * The account is hidden from Admin > User Management (isBreakGlass), because
+ * its credentials are handed to the University directly rather than managed in
+ * the portal. It is not hidden from anything that matters for oversight: it
+ * still logs in normally, and everything it does is recorded in the audit log
+ * and the Security Center under its own name. Because it is off the roster,
+ * nobody can suspend or delete it from the UI — to retire it, change it here.
+ *
+ * On a deployment where it was seeded before that flag existed, re-running this
+ * sets the flag WITHOUT touching the password (the flag is in $set, the hash in
+ * $setOnInsert).
+ *
  * Run: npm run seed:breakglass
  */
 import { connectMongo, disconnectMongo } from './db/mongoose';
@@ -73,6 +84,8 @@ async function main() {
     name: process.env.BREAKGLASS_ADMIN_NAME?.trim() || 'Break-glass Administrator',
     role: 'admin',
     status: 'active',
+    // Keeps it out of the User Management roster — see userSchema.
+    isBreakGlass: true,
     isDeleted: false,
     deletedAt: null,
     updatedAt: ts,
