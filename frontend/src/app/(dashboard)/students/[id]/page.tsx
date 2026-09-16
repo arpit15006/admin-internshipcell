@@ -180,7 +180,7 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
             </TableHeader>
             <TableBody>
               {data.applications.map((a) => (
-                <TableRow key={a.id}>
+                <TableRow key={a.key}>
                   <TableCell className="font-medium text-foreground">{a.advertisementTitle}</TableCell>
                   <TableCell className="text-muted-foreground">{a.assignedDepartment || a.department || "—"}</TableCell>
                   <TableCell><ApplicationStatusBadge status={a.status} /></TableCell>

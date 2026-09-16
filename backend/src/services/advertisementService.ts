@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
+import type { Paginated } from '@admin/shared';
 import { ConflictError, NotFoundError } from '../utils/errors';
+import { paginate } from '../utils/http';
 import { nowIso } from '../utils/ids';
 import { recordAudit } from './auditService';
 import type { ActorContext } from './context';
@@ -51,10 +53,17 @@ export interface AdvertisementDetail extends AdvertisementRow {
    */
   audience: 'all' | 'institutes' | 'none';
   targetedInstitutes: string[];
-  applicants: AdvertisementApplicantRow[];
 }
 
 export interface AdvertisementApplicantRow {
+  /**
+   * Stable row identity, always present (the Mongo _id). Kept separate from
+   * `id` because a few live rows carry no application id at all, and an
+   * applicant with no id is still an applicant — dropping them from an
+   * oversight screen would hide a real application.
+   */
+  key: string;
+  /** The application id. Empty when the row was written without one. */
   id: string;
   studentName: string;
   enrollmentNumber: string;
@@ -116,24 +125,12 @@ export async function getAdvertisement(id: string): Promise<AdvertisementDetail>
   if (!doc) throw new NotFoundError('Advertisement');
   const d = doc as Record<string, unknown>;
 
-  const apps = await db().collection('applications').find({ advertisementId: String(id) }).toArray();
-
-  const applicants: AdvertisementApplicantRow[] = apps
-    .map((a) => {
-      const r = a as Record<string, unknown>;
-      const fd = (r.formData ?? {}) as Record<string, unknown>;
-      return {
-        id: str(r.id) || str(r.applicationId),
-        studentName: str(r.studentName) || str(fd.fullName),
-        enrollmentNumber: str(r.enrollmentNumber) || str(fd.enrollmentNumber),
-        email: str(r.email) || str(fd.email),
-        // Sibling portals write one spelling or the other.
-        status: str(r.status) || str(r.applicationStatus, 'Applied'),
-        appliedDate: str(r.appliedDate) || str(r.createdAt),
-      };
-    })
-    .filter((a) => a.id)
-    .sort((a, b) => (b.appliedDate || '').localeCompare(a.appliedDate || ''));
+  // Only the count here — the applicant rows are paged separately, because a
+  // popular advertisement draws hundreds and this endpoint is hit on every
+  // page view.
+  const applicationsCount = await db()
+    .collection('applications')
+    .countDocuments({ advertisementId: String(id) });
 
   // targeting is an optional sub-document written by TEC; read it defensively.
   // Its institutes are objects ({ code, allDepartments, departments }), not
@@ -153,7 +150,7 @@ export async function getAdvertisement(id: string): Promise<AdvertisementDetail>
         : 'none';
 
   return {
-    ...toRow(d, applicants.length),
+    ...toRow(d, applicationsCount),
     description: str(d.description),
     responsibilities: str(d.responsibilities),
     eligibilityCriteria: str(d.eligibilityCriteria),
@@ -165,8 +162,49 @@ export async function getAdvertisement(id: string): Promise<AdvertisementDetail>
     sendEmail: d.sendEmail === true,
     audience,
     targetedInstitutes,
-    applicants,
   };
+}
+
+/**
+ * One page of an advertisement's applicants, newest first.
+ *
+ * Sorting happens in the database rather than in memory so that paging is
+ * consistent: sorting a single page would order each page on its own and
+ * shuffle rows between them.
+ */
+export async function listApplicants(
+  id: string,
+  page: number,
+  limit: number,
+): Promise<Paginated<AdvertisementApplicantRow>> {
+  const filter = { advertisementId: String(id) };
+  const [total, docs] = await Promise.all([
+    db().collection('applications').countDocuments(filter),
+    db()
+      .collection('applications')
+      .find(filter)
+      .sort({ appliedDate: -1, createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .toArray(),
+  ]);
+
+  const items = docs.map((a) => {
+    const r = a as Record<string, unknown>;
+    const fd = (r.formData ?? {}) as Record<string, unknown>;
+    return {
+      key: String(r._id),
+      id: str(r.id) || str(r.applicationId),
+      studentName: str(r.studentName) || str(fd.fullName),
+      enrollmentNumber: str(r.enrollmentNumber) || str(fd.enrollmentNumber),
+      email: str(r.email) || str(fd.email),
+      // Sibling portals write one spelling or the other.
+      status: str(r.status) || str(r.applicationStatus, 'Applied'),
+      appliedDate: str(r.appliedDate) || str(r.createdAt),
+    };
+  });
+
+  return paginate(items, total, page, limit);
 }
 
 /** Retire an advertisement. `Closed` stops new applications; `Archived` hides it. */

@@ -159,6 +159,13 @@ export async function updateStudentEnrollment(
 }
 
 export interface StudentApplicationRow {
+  /**
+   * Stable row identity, always present (the Mongo _id). A few live rows carry
+   * no application id, and such a row is still a real application — dropping
+   * it would hide something the student actually submitted.
+   */
+  key: string;
+  /** The application id. Empty when the row was written without one. */
   id: string;
   advertisementTitle: string;
   department: string;
@@ -207,6 +214,7 @@ export async function getStudentDetail(id: string): Promise<StudentDetail> {
       const d = a as Record<string, unknown>;
       const fd = (d.formData ?? {}) as Record<string, unknown>;
       return {
+        key: String(d._id),
         id: text(d.id) || text(d.applicationId),
         advertisementTitle: text(d.advertisementTitle) || text(fd.position) || '(untitled)',
         department: text(d.department),
@@ -216,7 +224,6 @@ export async function getStudentDetail(id: string): Promise<StudentDetail> {
         assignedDepartment: text(d.assignedDepartment),
       };
     })
-    .filter((a) => a.id)
     .sort((a, b) => (b.appliedDate || '').localeCompare(a.appliedDate || ''));
 
   return {

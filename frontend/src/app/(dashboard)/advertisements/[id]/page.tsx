@@ -9,6 +9,7 @@ import {
 import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
+import { PaginationBar } from "@/components/pagination-bar";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { AdStatusBadge, ApplicationStatusBadge } from "@/components/badges";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +19,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { fmtDate, fmtDateTime } from "@/lib/format";
-import { useAdvertisement, useRetireAdvertisement } from "@/lib/queries/advertisements";
+import { useAdvertisement, useAdvertisementApplicants, useRetireAdvertisement } from "@/lib/queries/advertisements";
 
 function Fact({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
   return (
@@ -51,6 +52,8 @@ export default function AdvertisementDetailPage({ params }: { params: Promise<{ 
   const { data: ad, isLoading } = useAdvertisement(id);
   const retire = useRetireAdvertisement();
   const [confirm, setConfirm] = useState<"close" | "archive" | null>(null);
+  const [applicantPage, setApplicantPage] = useState(1);
+  const { data: applicants, isLoading: applicantsLoading } = useAdvertisementApplicants(id, applicantPage);
 
   if (isLoading) {
     return <div className="space-y-4"><Skeleton className="h-10 w-64" /><Skeleton className="h-64 w-full" /></div>;
@@ -183,36 +186,55 @@ export default function AdvertisementDetailPage({ params }: { params: Promise<{ 
       <Card className="overflow-hidden p-0">
         <div className="flex items-center justify-between p-4">
           <h3 className="text-sm font-semibold">Applicants</h3>
-          <Badge variant="secondary" className="tabular-nums">{ad.applicants.length}</Badge>
+          <Badge variant="secondary" className="tabular-nums">{ad.applicationsCount}</Badge>
         </div>
         <Separator />
-        {ad.applicants.length === 0 ? (
+        {applicantsLoading && !applicants ? (
+          <div className="space-y-2 p-4">
+            {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}
+          </div>
+        ) : !applicants || applicants.items.length === 0 ? (
           <EmptyState icon={Users} title="No applications yet" description="Students who apply to this advertisement will be listed here." />
         ) : (
-          <div className="max-h-[32rem] overflow-auto">
-            <Table>
-              <TableHeader className="sticky top-0 z-10 bg-card">
-                <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Enrollment Number</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead className="w-44">Status</TableHead>
-                  <TableHead className="w-44">Applied</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {ad.applicants.map((a) => (
-                  <TableRow key={a.id}>
-                    <TableCell className="font-medium text-foreground">{a.studentName || "—"}</TableCell>
-                    <TableCell className="font-mono text-sm text-muted-foreground">{a.enrollmentNumber || "—"}</TableCell>
-                    <TableCell className="text-muted-foreground">{a.email || "—"}</TableCell>
-                    <TableCell><ApplicationStatusBadge status={a.status} /></TableCell>
-                    <TableCell className="text-muted-foreground">{fmtDateTime(a.appliedDate)}</TableCell>
+          <>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader className="bg-muted/40">
+                  <TableRow>
+                    <TableHead>Student</TableHead>
+                    <TableHead>Enrollment Number</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead className="w-44">Status</TableHead>
+                    <TableHead className="w-44">Applied</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {applicants.items.map((a) => (
+                    <TableRow key={a.key}>
+                      <TableCell className="font-medium text-foreground">{a.studentName || "—"}</TableCell>
+                      <TableCell className="font-mono text-sm text-muted-foreground">{a.enrollmentNumber || "—"}</TableCell>
+                      <TableCell className="text-muted-foreground">{a.email || "—"}</TableCell>
+                      <TableCell><ApplicationStatusBadge status={a.status} /></TableCell>
+                      <TableCell className="text-muted-foreground">{fmtDateTime(a.appliedDate)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            {applicants.totalPages > 1 ? (
+              <>
+                <Separator />
+                <div className="px-3">
+                  <PaginationBar
+                    page={applicants.page}
+                    totalPages={applicants.totalPages}
+                    total={applicants.total}
+                    onPageChange={setApplicantPage}
+                  />
+                </div>
+              </>
+            ) : null}
+          </>
         )}
       </Card>
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import type { Paginated } from "@admin/shared";
+import { api, qs } from "@/lib/api";
 
 const KEY = "advertisements";
 
@@ -30,6 +31,8 @@ export interface AdvertisementRow {
 }
 
 export interface AdvertisementApplicantRow {
+  /** Stable row identity — some live rows carry no application id. */
+  key: string;
   id: string;
   studentName: string;
   enrollmentNumber: string;
@@ -49,7 +52,6 @@ export interface AdvertisementDetail extends AdvertisementRow {
   /** 'none' means no mail went out — TEC skips an ad that carries no targeting. */
   audience: "all" | "institutes" | "none";
   targetedInstitutes: string[];
-  applicants: AdvertisementApplicantRow[];
 }
 
 export function useAdvertisements() {
@@ -64,6 +66,22 @@ export function useAdvertisement(id: string | undefined) {
     queryKey: [KEY, "detail", id],
     queryFn: () => api.get<AdvertisementDetail>(`/advertisements/${id}`),
     enabled: !!id,
+  });
+}
+
+/**
+ * Applicants are paged separately from the advertisement itself: a popular one
+ * draws hundreds, and the detail query runs on every page view.
+ *
+ * `placeholderData` keeps the previous page on screen while the next one
+ * loads, so the table does not collapse to a skeleton on every click.
+ */
+export function useAdvertisementApplicants(id: string | undefined, page: number, limit = 10) {
+  return useQuery({
+    queryKey: [KEY, "applicants", id, page, limit],
+    queryFn: () => api.get<Paginated<AdvertisementApplicantRow>>(`/advertisements/${id}/applicants${qs({ page, limit })}`),
+    enabled: !!id,
+    placeholderData: (prev) => prev,
   });
 }
 

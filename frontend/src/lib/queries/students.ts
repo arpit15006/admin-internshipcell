@@ -74,6 +74,8 @@ export function useUpdateStudentEnrollment() {
 /** A student's full record, every advertisement they applied to, and their
  *  training record if a coordinator has started one. */
 export interface StudentApplicationRow {
+  /** Stable row identity — some live rows carry no application id. */
+  key: string;
   id: string;
   advertisementTitle: string;
   department: string;
