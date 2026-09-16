@@ -19,7 +19,12 @@ export interface ReportTable {
 async function buildTable(type: ReportType, q: ReportQuery): Promise<ReportTable> {
   switch (type) {
     case 'users': {
-      let users = (await repos.users.all()).filter((u) => !u.isDeleted).map(toSafeUser);
+      // Same rule as the roster: the break-glass account is not listed. Its
+      // ACTIONS still appear in the Audit Report — only the account roster
+      // leaves it out.
+      let users = (await repos.users.all())
+        .filter((u) => !u.isDeleted && (u as { isBreakGlass?: boolean }).isBreakGlass !== true)
+        .map(toSafeUser);
       if (q.role) users = users.filter((u) => u.role === q.role);
       if (q.department) users = users.filter((u) => u.department === q.department);
       return {

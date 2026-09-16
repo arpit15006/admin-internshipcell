@@ -44,6 +44,12 @@ export default function EmailsPage() {
   const [status, setStatus] = useState<string>(ALL);
   const [selected, setSelected] = useState<EmailLog | null>(null);
 
+  // Only 15 of the logged emails carry their rendered HTML — the sibling
+  // portals record that a mail was sent, not what it looked like. Opening a
+  // preview for the rest showed an empty white box, so those rows simply do
+  // not open, and the actions that need the HTML are hidden for them.
+  const hasPreview = (log: EmailLog) => typeof log.html === "string" && log.html.trim().length > 0;
+
   const { data, isLoading } = useEmails({
     page,
     limit: 15,
@@ -127,7 +133,11 @@ export default function EmailsPage() {
                 <TableRow><TableCell colSpan={7} className="p-0"><EmptyState icon={MailX} title="No emails found" description="Adjust filters to see sent emails." /></TableCell></TableRow>
               ) : (
                 items.map((log) => (
-                  <TableRow key={log.id} className="cursor-pointer" onClick={() => setSelected(log)}>
+                  <TableRow
+                    key={log.id}
+                    className={hasPreview(log) ? "cursor-pointer" : undefined}
+                    onClick={() => hasPreview(log) && setSelected(log)}
+                  >
                     <TableCell>
                       <div className="font-medium text-foreground">{log.recipientName}</div>
                       <div className="text-xs text-muted-foreground">{log.recipient}</div>
@@ -145,16 +155,22 @@ export default function EmailsPage() {
                           <MoreHorizontal className="h-4 w-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem className="cursor-pointer" onClick={() => setSelected(log)}>
-                            <Eye className="h-4 w-4" /> View Email
-                          </DropdownMenuItem>
+                          {hasPreview(log) ? (
+                            <DropdownMenuItem className="cursor-pointer" onClick={() => setSelected(log)}>
+                              <Eye className="h-4 w-4" /> View Email
+                            </DropdownMenuItem>
+                          ) : null}
                           <DropdownMenuItem className="cursor-pointer" onClick={() => doResend(log.id)}>
                             <Send className="h-4 w-4" /> Resend Email
                           </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem className="cursor-pointer" onClick={() => doDownload(log)}>
-                            <Download className="h-4 w-4" /> Download HTML
-                          </DropdownMenuItem>
+                          {hasPreview(log) ? (
+                            <>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem className="cursor-pointer" onClick={() => doDownload(log)}>
+                                <Download className="h-4 w-4" /> Download HTML
+                              </DropdownMenuItem>
+                            </>
+                          ) : null}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -176,7 +192,7 @@ export default function EmailsPage() {
               {selected ? `To ${selected.recipientName} <${selected.recipient}> · ${fmtDateTime(selected.sentAt)}` : null}
             </DialogDescription>
           </DialogHeader>
-          {selected ? (
+          {selected?.html ? (
             <iframe sandbox="" srcDoc={selected.html} title="Email preview" className="h-[420px] w-full rounded-lg border bg-white" />
           ) : null}
         </DialogContent>

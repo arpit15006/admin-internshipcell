@@ -27,6 +27,8 @@ reportRouter.get('/users', validate(reportQuerySchema, 'query'), asyncHandler(ct
 reportRouter.get('/departments', validate(reportQuerySchema, 'query'), asyncHandler(ctrl.reportPreview('departments')));
 reportRouter.get('/internships', validate(reportQuerySchema, 'query'), asyncHandler(ctrl.reportPreview('internships')));
 reportRouter.get('/selections', validate(reportQuerySchema, 'query'), asyncHandler(ctrl.reportPreview('selections')));
+reportRouter.get('/training', validate(reportQuerySchema, 'query'), asyncHandler(ctrl.reportPreview('training')));
+reportRouter.get('/placements', validate(reportQuerySchema, 'query'), asyncHandler(ctrl.reportPreview('placements')));
 reportRouter.get('/emails', validate(reportQuerySchema, 'query'), asyncHandler(ctrl.reportPreview('emails')));
 reportRouter.get('/security', validate(reportQuerySchema, 'query'), asyncHandler(ctrl.reportPreview('security')));
 reportRouter.get('/audit', validate(reportQuerySchema, 'query'), asyncHandler(ctrl.reportPreview('audit')));

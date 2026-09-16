@@ -32,7 +32,12 @@ const ROLE_STYLES: Record<Role, string> = {
   student: "bg-slate-100 text-slate-700 ring-slate-200",
 };
 export function RoleBadge({ role }: { role: Role }) {
-  return <ColorBadge className={ROLE_STYLES[role]}>{ROLE_LABELS[role]}</ColorBadge>;
+  // Audit rows written by the sibling portals carry no role, and an unknown one
+  // used to render as an empty pill — a bare circle with no text. Say plainly
+  // that it was not recorded instead.
+  const label = ROLE_LABELS[role];
+  if (!label) return <span className="text-sm text-muted-foreground">—</span>;
+  return <ColorBadge className={ROLE_STYLES[role]}>{label}</ColorBadge>;
 }
 
 const SEVERITY_STYLES: Record<SecuritySeverity, string> = {
