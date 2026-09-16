@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { Archive, CircleSlash, Megaphone, MoreHorizontal, Search, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
+import { PaginationBar } from "@/components/pagination-bar";
 import { AdStatusBadge } from "@/components/badges";
+import { useClientPagination } from "@/lib/use-client-pagination";
 import { EmptyState } from "@/components/empty-state";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -52,6 +54,8 @@ export default function AdvertisementsPage() {
           a.createdByName.toLowerCase().includes(q)),
     );
   }, [data, search, status]);
+
+  const { pageItems, page, totalPages, total, setPage, showBar } = useClientPagination(items);
 
   const onConfirm = () => {
     if (!confirm) return;
@@ -118,7 +122,7 @@ export default function AdvertisementsPage() {
                 Array.from({ length: 8 }).map((_, i) => (
                   <TableRow key={i}><TableCell colSpan={8}><Skeleton className="h-6 w-full" /></TableCell></TableRow>
                 ))
-              ) : items.length === 0 ? (
+              ) : pageItems.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="p-0">
                     <EmptyState
@@ -129,7 +133,7 @@ export default function AdvertisementsPage() {
                   </TableCell>
                 </TableRow>
               ) : (
-                items.map((a) => (
+                pageItems.map((a) => (
                   <TableRow
                     key={a.id}
                     className={cn("cursor-pointer", a.isDeleted && "opacity-60")}
@@ -180,6 +184,10 @@ export default function AdvertisementsPage() {
           </Table>
         </div>
       </Card>
+
+      {showBar ? (
+        <PaginationBar page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
+      ) : null}
 
       <ConfirmDialog
         open={!!confirm}

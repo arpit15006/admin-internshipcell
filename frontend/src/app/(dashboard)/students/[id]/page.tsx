@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, Building2, CalendarClock, ClipboardList, Fingerprint, GraduationCap,
@@ -9,6 +9,8 @@ import {
 import type { Student } from "@admin/shared";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
+import { PaginationBar } from "@/components/pagination-bar";
+import { useClientPagination } from "@/lib/use-client-pagination";
 import { ApplicationStatusBadge } from "@/components/badges";
 import { StudentOriginDialog } from "@/components/students/student-origin-dialog";
 import { StudentEnrollmentDialog } from "@/components/students/student-enrollment-dialog";
@@ -46,6 +48,9 @@ function extra(record: Record<string, unknown>, key: string): string {
 export default function StudentDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data, isLoading } = useStudentDetail(id);
+  // Memoised so the slice is not recomputed from a fresh [] on every render.
+  const applications = useMemo(() => data?.applications ?? [], [data]);
+  const apps = useClientPagination(applications);
   const [originOpen, setOriginOpen] = useState(false);
   const [enrollmentOpen, setEnrollmentOpen] = useState(false);
 
@@ -159,10 +164,10 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
       <Card className="overflow-hidden p-0">
         <div className="flex items-center justify-between p-4">
           <h3 className="text-sm font-semibold">Applications</h3>
-          <Badge variant="secondary" className="tabular-nums">{data.applications.length}</Badge>
+          <Badge variant="secondary" className="tabular-nums">{applications.length}</Badge>
         </div>
         <Separator />
-        {data.applications.length === 0 ? (
+        {applications.length === 0 ? (
           <EmptyState
             icon={ClipboardList}
             title="No applications yet"
@@ -179,7 +184,7 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.applications.map((a) => (
+              {apps.pageItems.map((a) => (
                 <TableRow key={a.key}>
                   <TableCell className="font-medium text-foreground">{a.advertisementTitle}</TableCell>
                   <TableCell className="text-muted-foreground">{a.assignedDepartment || a.department || "—"}</TableCell>
@@ -190,6 +195,19 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
             </TableBody>
           </Table>
         )}
+        {apps.showBar ? (
+          <>
+            <Separator />
+            <div className="px-3">
+              <PaginationBar
+                page={apps.page}
+                totalPages={apps.totalPages}
+                total={apps.total}
+                onPageChange={apps.setPage}
+              />
+            </div>
+          </>
+        ) : null}
       </Card>
 
       {training ? (

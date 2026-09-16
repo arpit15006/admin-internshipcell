@@ -260,6 +260,27 @@ export const mongoSessionRepo: SessionRepository = {
 };
 
 // --- Notifications -----------------------------------------------------------
+/**
+ * The notifications collection is SHARED, and most of it is not addressed to
+ * Admin at all: a row carrying a recipientId / userId / studentId belongs to
+ * that person, and the Student Portal reads and clears the very same `read`
+ * flag on it.
+ *
+ * So every Admin-side notification operation is scoped to the system-level
+ * rows — the ones addressed to nobody in particular. Without this, the feed
+ * showed students their own "Your application was submitted" messages, and
+ * "Mark all read" reached across and cleared every student's unread badge in
+ * their own portal.
+ *
+ * `{ field: null }` matches a missing field as well as a null one, so this
+ * covers rows that never carried the key.
+ */
+const SYSTEM_SCOPE = {
+  recipientId: { $in: [null, ''] },
+  userId: { $in: [null, ''] },
+  studentId: { $in: [null, ''] },
+} as const;
+
 export const mongoNotificationRepo: NotificationRepository = {
   async add(entry) {
     await NotificationModel.create(entry);
@@ -267,7 +288,7 @@ export const mongoNotificationRepo: NotificationRepository = {
   async list(query) {
     const aliases = await resolveActiveAliases('notifications');
 
-    const match: Record<string, unknown> = {};
+    const match: Record<string, unknown> = { ...SYSTEM_SCOPE };
     if (query.unreadOnly) match.read = false;
 
     const total = await runCountQuery(NotificationModel, aliases, match);
@@ -284,18 +305,23 @@ export const mongoNotificationRepo: NotificationRepository = {
   },
   async unreadCount() {
     const aliases = await resolveActiveAliases('notifications');
-    return runCountQuery(NotificationModel, aliases, { read: false });
+    return runCountQuery(NotificationModel, aliases, { ...SYSTEM_SCOPE, read: false });
   },
   async markRead(id) {
+    // Scoped as well, so a hand-made request cannot mark someone else's
+    // notification read.
     const doc = await NotificationModel.findOneAndUpdate(
-      { id },
+      { id, ...SYSTEM_SCOPE },
       { $set: { read: true } },
       { new: true },
     ).lean();
     return doc ? clean<Notification>(doc) : null;
   },
   async markAllRead() {
-    const res = await NotificationModel.updateMany({ read: false }, { $set: { read: true } });
+    const res = await NotificationModel.updateMany(
+      { ...SYSTEM_SCOPE, read: false },
+      { $set: { read: true } },
+    );
     return res.modifiedCount ?? 0;
   },
 };

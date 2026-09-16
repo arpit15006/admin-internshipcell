@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -67,10 +68,15 @@ export function Navbar() {
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuLabel className="flex flex-col">
-            <span className="text-sm font-medium">{user?.name ?? "Officer"}</span>
-            <span className="text-xs font-normal text-muted-foreground">{user?.email}</span>
-          </DropdownMenuLabel>
+          {/* The label MUST sit inside a group: Base UI's GroupLabel reads the
+              group context and THROWS without it, which took down the whole
+              page the moment this menu opened. */}
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="flex flex-col">
+              <span className="text-sm font-medium">{user?.name ?? "Officer"}</span>
+              <span className="text-xs font-normal text-muted-foreground">{user?.email}</span>
+            </DropdownMenuLabel>
+          </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem className="cursor-pointer" render={<Link href="/settings" />}>
             <UserIcon className="h-4 w-4" /> Settings

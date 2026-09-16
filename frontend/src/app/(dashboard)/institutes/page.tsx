@@ -8,6 +8,8 @@ import {
 import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
+import { PaginationBar } from "@/components/pagination-bar";
+import { useClientPagination } from "@/lib/use-client-pagination";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { InstituteFormDialog } from "@/components/institutes/institute-form-dialog";
 import {
@@ -85,6 +87,11 @@ export default function InstitutesPage() {
         i.departments.some((d) => d.name.toLowerCase().includes(q) || d.emailAlias.toLowerCase().includes(q)),
     );
   }, [data, search]);
+
+  // The nested department tables are deliberately NOT paged: they hold at most
+  // a couple of dozen rows inside a card someone expanded on purpose, and a bar
+  // in there would be noise. The long list is the institutes themselves.
+  const { pageItems, page, totalPages, total, setPage, showBar } = useClientPagination(institutes);
 
   const totals = useMemo(() => {
     const items = data ?? [];
@@ -178,7 +185,7 @@ export default function InstitutesPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {institutes.map((inst) => {
+          {pageItems.map((inst) => {
             const isOpen = expanded.has(inst.id);
             const deletable = inst.studentCount === 0 && inst.departments.every((d) => d.studentCount === 0);
             return (
@@ -316,6 +323,10 @@ export default function InstitutesPage() {
           })}
         </div>
       )}
+
+      {showBar ? (
+        <PaginationBar page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
+      ) : null}
 
       <InstituteFormDialog open={instituteOpen} onOpenChange={setInstituteOpen} initial={editInstitute} />
       <InstituteDepartmentDialog open={deptOpen} onOpenChange={setDeptOpen} target={deptTarget} />

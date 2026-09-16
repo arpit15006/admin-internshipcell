@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { Search, GraduationCap, Activity, CheckCircle2, Layers } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { PaginationBar } from "@/components/pagination-bar";
+import { useClientPagination } from "@/lib/use-client-pagination";
 import { StatusBadge } from "@/components/badges";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/ui/input";
@@ -72,6 +74,8 @@ export default function TrainingsPage() {
     });
   }, [items, search, status, department, trainingDept]);
 
+  const { pageItems, page, totalPages, total, setPage, showBar } = useClientPagination(filtered);
+
   return (
     <>
       <PageHeader
@@ -116,7 +120,7 @@ export default function TrainingsPage() {
 
         {isLoading ? (
           <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
-        ) : filtered.length === 0 ? (
+        ) : pageItems.length === 0 ? (
           <EmptyState icon={GraduationCap} title="No trainings found" description="No training records match the current filters." />
         ) : (
           <div className="overflow-x-auto">
@@ -134,7 +138,7 @@ export default function TrainingsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.map((t) => (
+                {pageItems.map((t) => (
                   <TableRow key={t.id}>
                     <TableCell>
                       <div className="font-medium text-foreground">{t.studentName}</div>
@@ -154,6 +158,10 @@ export default function TrainingsPage() {
           </div>
         )}
       </Card>
+
+      {showBar ? (
+        <PaginationBar page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
+      ) : null}
     </>
   );
 }

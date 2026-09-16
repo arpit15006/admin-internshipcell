@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FileSpreadsheet, FileText, FileType, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { REPORT_TYPES, type ReportType, type ExportFormat } from "@admin/shared";
 import { PageHeader } from "@/components/page-header";
+import { PaginationBar } from "@/components/pagination-bar";
+import { useClientPagination } from "@/lib/use-client-pagination";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -34,7 +36,8 @@ const REPORT_LABELS: Record<ReportType, string> = {
 };
 const REPORT_ITEMS: Record<string, string> = Object.fromEntries(REPORT_TYPES.map((t) => [t, REPORT_LABELS[t]]));
 const FORMAT_EXT: Record<ExportFormat, string> = { excel: "xlsx", csv: "csv", pdf: "pdf" };
-const MAX_ROWS = 200;
+/** Preview page size. The export always carries the whole report. */
+const PAGE_SIZE = 25;
 
 export default function ReportsPage() {
   const [type, setType] = useState<ReportType>("users");
@@ -67,8 +70,10 @@ export default function ReportsPage() {
     }
   };
 
-  const rows = data?.rows ?? [];
-  const shownRows = rows.slice(0, MAX_ROWS);
+  // The preview used to stop at the first 200 rows and tell you to export the
+  // file to see the rest. It pages through all of them instead.
+  const rows = useMemo<(string | number)[][]>(() => data?.rows ?? [], [data]);
+  const { pageItems, page, totalPages, total, setPage, showBar } = useClientPagination(rows, PAGE_SIZE);
 
   return (
     <>
@@ -121,8 +126,8 @@ export default function ReportsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {shownRows.map((row, ri) => (
-                  <TableRow key={ri}>
+                {pageItems.map((row, ri) => (
+                  <TableRow key={(page - 1) * PAGE_SIZE + ri}>
                     {row.map((cell, ci) => (
                       <TableCell key={ci} className={ci === 0 ? "font-medium text-foreground" : "text-muted-foreground"}>{cell}</TableCell>
                     ))}
@@ -134,8 +139,8 @@ export default function ReportsPage() {
         </div>
       </Card>
 
-      {rows.length > MAX_ROWS ? (
-        <p className="px-1 text-sm text-muted-foreground">Showing first {MAX_ROWS} of {rows.length} rows. Export to view the full report.</p>
+      {showBar ? (
+        <PaginationBar page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
       ) : null}
     </>
   );

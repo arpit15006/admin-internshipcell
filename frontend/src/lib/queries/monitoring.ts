@@ -88,11 +88,16 @@ export function useUpdateSettings() {
 
 // --- Notifications -----------------------------------------------------------
 type NotificationList = Paginated<Notification> & { unreadCount: number };
-export function useNotifications() {
+export function useNotifications(unreadOnly = false, page = 1, limit = 15) {
   return useQuery({
-    queryKey: ["notifications"],
-    queryFn: () => api.get<NotificationList>("/notifications?limit=15"),
+    queryKey: ["notifications", { unreadOnly, page, limit }],
+    queryFn: () =>
+      api.get<NotificationList>(
+        `/notifications?page=${page}&limit=${limit}${unreadOnly ? "&unreadOnly=true" : ""}`,
+      ),
     refetchInterval: 30_000,
+    // Keeps the current page on screen while the next one loads.
+    placeholderData: (prev) => prev,
   });
 }
 export function useMarkNotificationRead() {

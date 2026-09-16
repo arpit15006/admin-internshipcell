@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { BellOff, CheckCheck } from "lucide-react";
+import { BellOff, CheckCheck, History, Inbox } from "lucide-react";
 import { adminNotifHref } from "@/lib/notif-link";
 import type { Notification } from "@admin/shared";
 import { PageHeader } from "@/components/page-header";
+import { PaginationBar } from "@/components/pagination-bar";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -58,7 +60,12 @@ function NotificationRow({ n, onRead }: { n: Notification; onRead: (id: string) 
 }
 
 export default function NotificationsPage() {
-  const { data, isLoading } = useNotifications();
+  // The feed is an inbox: marking everything read empties it. The read history
+  // stays reachable behind the toggle, and administrative actions are recorded
+  // permanently in the Audit Log either way.
+  const [showRead, setShowRead] = useState(false);
+  const [page, setPage] = useState(1);
+  const { data, isLoading } = useNotifications(!showRead, page);
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
 
@@ -71,14 +78,23 @@ export default function NotificationsPage() {
         title="Notifications"
         description="System-wide activity feed."
         actions={
-          <Button
-            variant="outline"
-            className="cursor-pointer"
-            disabled={unreadCount === 0 || markAll.isPending}
-            onClick={() => markAll.mutate()}
-          >
-            <CheckCheck className="h-4 w-4" /> Mark all read
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              className="cursor-pointer"
+              onClick={() => { setShowRead((v) => !v); setPage(1); }}
+            >
+              {showRead ? <><Inbox className="h-4 w-4" /> Unread only</> : <><History className="h-4 w-4" /> Show read</>}
+            </Button>
+            <Button
+              variant="outline"
+              className="cursor-pointer"
+              disabled={unreadCount === 0 || markAll.isPending}
+              onClick={() => markAll.mutate()}
+            >
+              <CheckCheck className="h-4 w-4" /> Mark all read
+            </Button>
+          </div>
         }
       />
 
@@ -90,7 +106,15 @@ export default function NotificationsPage() {
             ))}
           </div>
         ) : items.length === 0 ? (
-          <EmptyState icon={BellOff} title="No notifications" description="You're all caught up." />
+          <EmptyState
+            icon={BellOff}
+            title={showRead ? "No notifications" : "Nothing unread"}
+            description={
+              showRead
+                ? "Activity across the system will appear here."
+                : "You're all caught up. Use \u201cShow read\u201d to look back over earlier activity."
+            }
+          />
         ) : (
           <div className="divide-y">
             {items.map((n) => (
@@ -99,6 +123,15 @@ export default function NotificationsPage() {
           </div>
         )}
       </Card>
+
+      {data && data.totalPages > 1 ? (
+        <PaginationBar
+          page={data.page}
+          totalPages={data.totalPages}
+          total={data.total}
+          onPageChange={setPage}
+        />
+      ) : null}
     </>
   );
 }
