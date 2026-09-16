@@ -85,13 +85,20 @@ export async function sendTemplateEmail(opts: SendTemplateOptions): Promise<Emai
     };
   }
 
+  // The rendered body is retained for the admin preview, but a transmitted
+  // credential must never remain recoverable in the database. account_created
+  // and password_reset embed the plaintext temporary password, and this
+  // collection has no expiry — so redact before it is stored, not after.
+  const secret = opts.data?.tempPassword;
+  const storedHtml = secret ? html.split(String(secret)).join('[REDACTED]') : html;
+
   const log: EmailLog = {
     id: makeId('eml'),
     recipient: opts.to,
     recipientName: opts.toName ?? '',
     template: opts.template,
     subject,
-    html,
+    html: storedHtml,
     sentBy: opts.actor?.userId ?? 'system',
     sentByName: opts.actor?.userName ?? 'System',
     sentAt: nowIso(),

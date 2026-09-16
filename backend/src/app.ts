@@ -4,6 +4,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env';
 import { globalLimiter } from './middleware/rateLimit';
+import { csrfGuard } from './middleware/csrf';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import apiRoutes from './routes';
 
@@ -19,6 +20,10 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     res.json({ success: true, data: { status: 'ok' } });
   });
+
+  // Reject cross-site state-changing requests before any handler runs. Without
+  // this, a cross-site form can reach POST /api/users and mint an admin.
+  app.use('/api', csrfGuard);
 
   app.use('/api', globalLimiter);
   app.use('/api', apiRoutes);

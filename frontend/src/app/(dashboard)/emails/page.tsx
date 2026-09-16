@@ -177,7 +177,7 @@ export default function EmailsPage() {
             </DialogDescription>
           </DialogHeader>
           {selected ? (
-            <iframe srcDoc={selected.html} title="Email preview" className="h-[420px] w-full rounded-lg border bg-white" />
+            <iframe sandbox="" srcDoc={selected.html} title="Email preview" className="h-[420px] w-full rounded-lg border bg-white" />
           ) : null}
         </DialogContent>
       </Dialog>

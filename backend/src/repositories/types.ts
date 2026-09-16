@@ -88,6 +88,7 @@ export interface SessionRepository {
   all(): Promise<Session[]>;
   active(): Promise<Session[]>;
   revoke(id: string): Promise<Session | null>;
+  findById(id: string): Promise<Session | null>;
   revokeForUser(userId: string): Promise<number>;
 }
 

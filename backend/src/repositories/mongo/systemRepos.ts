@@ -82,30 +82,34 @@ export const mongoInternshipRepo: InternshipRepository = {
   },
 };
 
-// --- Audit logs (append-only, rolling cap) -----------------------------------
-// Keep only the newest MAX_AUDIT records in the shared auditLogs collection.
-// After each write, evict the oldest entries beyond the cap.
-const MAX_AUDIT = 500;
-async function enforceAuditCap(): Promise<void> {
-  try {
-    const total = await AuditLogModel.countDocuments();
-    if (total <= MAX_AUDIT) return;
-    const oldest = await AuditLogModel.find({}, { _id: 1 })
-      .sort({ timestamp: 1 })
-      .limit(total - MAX_AUDIT)
-      .lean();
-    if (oldest.length) {
-      await AuditLogModel.deleteMany({ _id: { $in: oldest.map((o) => o._id) } });
-    }
-  } catch {
-    /* best-effort — never break the primary action */
-  }
+// --- Audit logs (append-only) ------------------------------------------------
+// Retention is a TIME policy, never a per-write side effect.
+//
+// This collection is shared with the sibling portals, whose PUBLIC endpoints
+// write audit rows (a failed login needs no account). The previous
+// write-triggered 500-row cap therefore let an unauthenticated actor evict the
+// Admin portal's records — impersonation, user deletion, settings changes —
+// simply by generating traffic.
+//
+// `timestamp` is stored as an ISO STRING, and a MongoDB TTL index only acts on
+// a BSON Date, so it cannot carry the policy. We write a separate `expireAt`
+// Date and let the server expire rows on its own schedule. Rows written before
+// this change have no `expireAt` and are kept indefinitely, which is the safe
+// direction.
+//
+// Index (created once, see deploy/ENV_REFERENCE.md):
+//   db.auditLogs.createIndex({ expireAt: 1 }, { expireAfterSeconds: 0 })
+
+const AUDIT_RETENTION_DAYS = parseInt(process.env.AUDIT_RETENTION_DAYS || '730', 10);
+
+/** Absolute expiry stamp for a new audit row; the TTL monitor reads this. */
+function auditExpiry() {
+  return new Date(Date.now() + AUDIT_RETENTION_DAYS * 24 * 60 * 60 * 1000);
 }
 
 export const mongoAuditRepo: AuditLogRepository = {
   async append(entry) {
-    await AuditLogModel.create(entry);
-    await enforceAuditCap();
+    await AuditLogModel.create({ ...entry, expireAt: auditExpiry() });
   },
   async list(query) {
     const aliases = await resolveActiveAliases('auditLogs');
@@ -240,6 +244,10 @@ export const mongoSessionRepo: SessionRepository = {
       { $set: { revoked: true } },
       { new: true },
     ).lean();
+    return doc ? clean<Session>(doc) : null;
+  },
+  async findById(id) {
+    const doc = await SessionModel.findOne({ id }).lean();
     return doc ? clean<Session>(doc) : null;
   },
   async revokeForUser(userId) {

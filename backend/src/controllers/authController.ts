@@ -30,12 +30,15 @@ export async function refresh(req: Request, res: Response) {
   const token = req.cookies?.[REFRESH_COOKIE];
   if (!token) throw new UnauthorizedError('Session expired');
   let sub: string;
+  let sid: string | undefined;
   try {
-    sub = verifyRefreshToken(token).sub;
+    const payload = verifyRefreshToken(token);
+    sub = payload.sub;
+    sid = payload.sid;
   } catch {
     throw new UnauthorizedError('Session expired');
   }
-  const tokens = await authService.refresh(sub);
+  const tokens = await authService.refresh(sub, sid);
   setAuthCookies(res, tokens);
   return ok(res, { refreshed: true });
 }
@@ -49,7 +52,7 @@ export async function me(req: Request, res: Response) {
 }
 
 export async function logout(req: Request, res: Response) {
-  await authService.logout(actorFrom(req));
+  await authService.logout(actorFrom(req), req.user?.sid);
   res.clearCookie(ACCESS_COOKIE, cookieOptions);
   res.clearCookie(REFRESH_COOKIE, cookieOptions);
   return ok(res, { loggedOut: true }, 'Logged out');

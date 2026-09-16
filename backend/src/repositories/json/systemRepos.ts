@@ -150,6 +150,10 @@ export const jsonSecurityRepo: SecurityEventRepository = {
 
 // --- Sessions ----------------------------------------------------------------
 export const jsonSessionRepo: SessionRepository = {
+  async findById(id) {
+    const all = await readCollection<Session>('sessions');
+    return all.find((s) => s.id === id) ?? null;
+  },
   async add(entry) {
     await mutateCollection<Session, void>('sessions', (items) => {
       items.unshift(entry);

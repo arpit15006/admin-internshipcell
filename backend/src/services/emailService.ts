@@ -2,7 +2,7 @@ import type { EmailLog, EmailQuery } from '@admin/shared';
 import { repos } from '../repositories';
 import { emailProvider } from '../email/provider';
 import { makeId, nowIso } from '../utils/ids';
-import { NotFoundError } from '../utils/errors';
+import { NotFoundError, ValidationError } from '../utils/errors';
 import { recordAudit } from './auditService';
 import { notify } from './notificationService';
 import type { ActorContext } from './context';
@@ -21,6 +21,16 @@ export async function getEmail(id: string): Promise<EmailLog> {
 export async function resendEmail(actor: ActorContext, id: string): Promise<EmailLog> {
   const original = await repos.emails.findById(id);
   if (!original) throw new NotFoundError('Email');
+
+  // Credential mails cannot be resent: the stored body is redacted (see
+  // email/mailer.ts), so a resend would deliver "[REDACTED]" to the user and
+  // write a second copy of a now-meaningless record. Issue a fresh password
+  // through the reset flow instead.
+  if (original.template === 'account_created' || original.template === 'password_reset') {
+    throw new ValidationError(
+      'Credential emails cannot be resent. Use Reset Password to issue a new one.',
+    );
+  }
 
   const result = await emailProvider.send({
     to: original.recipient,

@@ -1,4 +1,6 @@
 import type { SafeUser } from '@admin/shared';
+import type { Session } from '@admin/shared';
+import { makeId, nowIso } from '../utils/ids';
 import { repos } from '../repositories';
 import { accessTokenFor, toSafeUser } from '../utils/auth';
 import { AppError, NotFoundError } from '../utils/errors';
@@ -19,7 +21,23 @@ export async function startImpersonation(
   if (target.role !== 'coordinator' && target.role !== 'internship_cell') {
     throw new AppError('You can only impersonate coordinators and internship officers', 400);
   }
-  const accessToken = accessTokenFor(target, actor.userId);
+  // An impersonation token needs its own session row, otherwise it carries no
+  // revocable identity and requireAuth rejects it. Recording the acting admin
+  // on the session keeps the trail attributable.
+  const session: Session = {
+    id: makeId('sess'),
+    userId: target.id,
+    userName: target.name,
+    role: target.role,
+    ip: actor.ip ?? '',
+    userAgent: 'impersonation',
+    createdAt: nowIso(),
+    lastActiveAt: nowIso(),
+    revoked: false,
+  };
+  await repos.sessions.add(session);
+
+  const accessToken = accessTokenFor(target, session.id, actor.userId);
   await recordAudit({
     actor,
     action: 'IMPERSONATION_STARTED',

@@ -124,9 +124,10 @@ export async function login(
   };
   await repos.sessions.add(session);
 
+  // Both tokens carry the session id so revocation is enforceable on either.
   const tokens: AuthTokens = {
-    accessToken: accessTokenFor(user),
-    refreshToken: signRefreshToken(user),
+    accessToken: accessTokenFor(user, session.id),
+    refreshToken: signRefreshToken(user, session.id),
   };
   await recordAudit({
     actor: { userId: user.id, userName: user.name, role: user.role, ip },
@@ -138,12 +139,22 @@ export async function login(
   return { user: toSafeUser(user), tokens };
 }
 
-export async function refresh(userId: string): Promise<AuthTokens> {
+export async function refresh(userId: string, sid?: string): Promise<AuthTokens> {
   const user = await repos.users.findById(userId);
   if (!user || user.isDeleted || user.status === 'suspended') {
     throw new UnauthorizedError('Session expired');
   }
-  return { accessToken: accessTokenFor(user), refreshToken: signRefreshToken(user) };
+  // Re-check revocation here too. Without it a stolen refresh cookie renewed
+  // itself for seven days at a time regardless of what an administrator did,
+  // because a password reset leaves the account active.
+  if (!sid) throw new UnauthorizedError('Session expired');
+  const session = await repos.sessions.findById(sid);
+  if (!session || session.revoked) throw new UnauthorizedError('Session revoked');
+
+  return {
+    accessToken: accessTokenFor(user, sid),
+    refreshToken: signRefreshToken(user, sid),
+  };
 }
 
 export async function me(userId: string): Promise<SafeUser> {
@@ -152,7 +163,10 @@ export async function me(userId: string): Promise<SafeUser> {
   return toSafeUser(user);
 }
 
-export async function logout(actor: ActorContext): Promise<void> {
+export async function logout(actor: ActorContext, sid?: string): Promise<void> {
+  // Clearing cookies only affects a cooperating client; revoke the session so a
+  // captured token stops working too.
+  if (sid) await repos.sessions.revoke(sid);
   await recordAudit({ actor, action: 'AUTH_LOGOUT', entity: 'auth', entityId: actor.userId });
 }
 
