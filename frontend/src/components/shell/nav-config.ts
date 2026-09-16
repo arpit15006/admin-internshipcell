@@ -23,6 +23,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "User Management", href: "/users", icon: Users },
   { label: "Department Management", href: "/departments", icon: Building2 },
+  { label: "Students", href: "/students", icon: GraduationCap },
   { label: "Training Monitor", href: "/trainings", icon: GraduationCap },
   { label: "Analytics", href: "/analytics", icon: LineChart },
   { label: "Reports", href: "/reports", icon: FileBarChart },

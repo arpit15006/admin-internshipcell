@@ -147,6 +147,10 @@ export const AUDIT_ACTIONS = [
   'AUTH_LOGOUT',
   'USERS_BULK_IMPORTED',
   'USERS_BULK_STATUS_CHANGED',
+  // Institute + academic department are picked once at student signup and are
+  // immutable to the student — only an Admin may correct them afterwards, so
+  // every correction must leave a trail.
+  'STUDENT_ORIGIN_CHANGED',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

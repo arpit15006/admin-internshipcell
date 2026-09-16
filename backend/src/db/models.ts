@@ -485,7 +485,8 @@ export const SettingsModel = makeModel<Settings & { _key: string }>(
 );
 
 // ---------------------------------------------------------------------------
-// Student (SHARED — read-only, owned by Student Portal)
+// Student (SHARED — owned by Student Portal). Read-only here except for the
+// Admin-only institute/department correction in services/studentService.ts.
 // Fields from the live database snapshot.
 // ---------------------------------------------------------------------------
 const studentSchema = new Schema(
@@ -494,6 +495,9 @@ const studentSchema = new Schema(
     studentId: { type: String, index: true },
     studentName: { type: String },
     enrollmentNumber: { type: String, index: true },
+    // Declared (not just tolerated by strict:false) because the Admin origin
+    // correction writes this pair — see services/studentService.ts.
+    institute: { type: String, default: '' },
     department: { type: String },
     semester: { type: Number },
     email: { type: String, index: true },

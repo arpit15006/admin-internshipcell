@@ -193,13 +193,17 @@ export interface Application extends BaseEntity {
 }
 
 // ---------------------------------------------------------------------------
-// Student (shared collection — read-only in admin, owned by Student Portal)
+// Student (shared collection — owned by Student Portal). Admin reads it, and
+// writes exactly two fields (institute, department) through the narrow
+// origin-correction command — see services/studentService.ts.
 // ---------------------------------------------------------------------------
 export interface Student {
   id: string;
   studentId: string;
   studentName: string;
   enrollmentNumber: string;
+  /** Academic institute code chosen at signup — Admin-correctable only. */
+  institute?: string;
   department: string;
   semester: number;
   email: string;

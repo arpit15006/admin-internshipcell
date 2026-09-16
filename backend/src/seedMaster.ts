@@ -2,13 +2,21 @@
  * Master-data seed for the college restructure (see CHANGE_REQUESTS.md):
  *   1. Seeds the 39 institutes + 211 academic departments (institutes collection)
  *      from src/data/institutes.json  (student signup + ad audience targeting).
- *   2. Replaces the departments collection with the 78 administrative
- *      departments from src/data/adminDepartments.json (placement/coordinators).
- *   3. Wipes demo/test data: cells, students, applications, trainings,
- *      notifications, email logs, and student/coordinator users.
- *      KEEPS admin + internship_cell users so portal logins still work.
+ *   2. Upserts the 78 administrative departments from src/data/adminDepartments.json
+ *      (placement/coordinators).
+ *   3. Stores the university-wide email alias in the settings singleton.
  *
- * Idempotent — safe to re-run. Run with: npm run seed:master
+ * SAFE + idempotent: this seed only ADDS/UPDATES master data. It never deletes
+ * students, applications, trainings, notifications or users, so it can be
+ * re-run against a live production database to refresh master data (e.g. when
+ * the college supplies the real email aliases).
+ *
+ * Departments present in the DB but absent from the sheet are left untouched —
+ * the college adds extra departments through the Admin portal, and a master
+ * refresh must not delete one (which would orphan its coordinator).
+ *
+ * Run with: npm run seed:master
+ * The DESTRUCTIVE demo-data wipe is a separate script: npm run seed:wipe-demo
  */
 import fs from 'fs';
 import path from 'path';
@@ -51,10 +59,10 @@ async function main() {
   await InstituteModel.deleteMany({ code: { $nin: inst.institutes.map((i) => i.code) } });
   logger.info(`Institutes seeded: ${inst.institutes.length} (academic depts: ${inst.institutes.reduce((n, i) => n + i.departments.length, 0)})`);
 
-  // --- 2. Administrative departments (replace collection content) ------------
-  const keepNames = new Set(adm.departments);
-  // delete departments that are not in the master list (old demo depts)
-  await DepartmentModel.deleteMany({ name: { $nin: [...keepNames] } });
+  // --- 2. Administrative departments (upsert only — never delete) ------------
+  // Departments outside the sheet are intentionally preserved: the college adds
+  // extra ones through the Admin portal, and deleting one here would orphan its
+  // coordinator (users.department references a department by name).
   for (const name of adm.departments) {
     await DepartmentModel.updateOne(
       { name },
@@ -76,20 +84,18 @@ async function main() {
   }
   logger.info(`Administrative departments seeded: ${adm.departments.length}`);
 
-  // --- 3. Wipe demo/test data ------------------------------------------------
-  const wipe = ['cells', 'students', 'applications', 'trainings', 'notifications', 'emailLogs', 'internships', 'advertisements'];
-  for (const col of wipe) {
-    try {
-      const r = await db.collection(col).deleteMany({});
-      logger.info(`Wiped ${col}: ${r.deletedCount} docs`);
-    } catch {
-      /* collection may not exist */
-    }
+  // --- 3. University-wide email alias -> settings singleton ------------------
+  // This value previously sat unused in institutes.json. The TEC ad broadcast
+  // reads it from here for the "Parul University" (everyone) audience toggle,
+  // so swapping in the real alias is a data change, not a code change.
+  if (inst.universityAlias) {
+    await db.collection('settings').updateOne(
+      { _key: 'singleton' },
+      { $set: { universityEmailAlias: inst.universityAlias, updatedAt: ts } },
+      { upsert: true },
+    );
+    logger.info(`University email alias set: ${inst.universityAlias}`);
   }
-  // demo users: drop students + old cell coordinators; keep admin + internship_cell
-  const ru = await db.collection('users').deleteMany({ role: { $in: ['student', 'coordinator'] } });
-  logger.info(`Wiped student/coordinator users: ${ru.deletedCount}`);
-  await db.collection('sessions').deleteMany({}).catch(() => {});
 
   logger.info('Master seed complete.');
   await mongoose.disconnect();

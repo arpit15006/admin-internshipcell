@@ -13,7 +13,7 @@ import { StudentModel } from '../db/models';
 import { generatePassword, hashPassword, toSafeUser } from '../utils/auth';
 import { makeId, nowIso } from '../utils/ids';
 import { sanitizeText } from '../utils/sanitize';
-import { ConflictError, NotFoundError } from '../utils/errors';
+import { ConflictError, NotFoundError, ValidationError } from '../utils/errors';
 import { validatePasswordPolicy } from '../utils/passwordPolicy';
 import { canonicalDept } from '../db/departmentAliases';
 import { recordAudit } from './auditService';
@@ -50,10 +50,27 @@ async function enrichStudent(safe: SafeUser): Promise<SafeUser> {
   };
 }
 
+/**
+ * Sign-in URL to put in credential emails. Each portal authenticates a single
+ * role, so sending everyone to the Admin portal would hand coordinators and
+ * officers a link that always rejects them.
+ */
+function loginUrlForRole(role: string): string {
+  return env.portalUrls[role] ?? env.frontendOrigin;
+}
+
 export async function createUser(
   actor: ActorContext,
   input: CreateUserInput,
 ): Promise<{ user: SafeUser; tempPassword?: string }> {
+  // Students self-register in the Student Portal, which also creates the linked
+  // `students` document. An admin-created student-role user would have no
+  // enrollment number, institute or department — so reject it here, not only in
+  // the UI's role dropdown.
+  if (input.role === 'student') {
+    throw new ValidationError('Students cannot be created here — they self-register in the Student Portal.');
+  }
+
   const existing = await repos.users.findByEmail(input.email);
   if (existing && !existing.isDeleted) throw new ConflictError('A user with this email already exists');
 
@@ -119,7 +136,7 @@ export async function createUser(
       name: saved.name,
       email: saved.email,
       tempPassword,
-      loginUrl: env.frontendOrigin,
+      loginUrl: loginUrlForRole(saved.role),
     },
     actor: { userId: actor.userId, userName: actor.userName },
   });
@@ -256,7 +273,7 @@ export async function resetUserPassword(
       name: existing.name,
       email: existing.email,
       tempPassword,
-      loginUrl: env.frontendOrigin,
+      loginUrl: loginUrlForRole(existing.role),
     },
     actor: { userId: actor.userId, userName: actor.userName },
   });

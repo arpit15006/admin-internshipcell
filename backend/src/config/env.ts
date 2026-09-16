@@ -14,6 +14,18 @@ export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   isProd: process.env.NODE_ENV === 'production',
   frontendOrigin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:3100',
+  /**
+   * Sign-in URL per role. The Admin portal only accepts role 'admin', so a
+   * welcome/reset email must point each user at the portal that will actually
+   * let them in — officers at the TEC portal, coordinators at the Coordinator
+   * portal. Defaults are the local dev ports.
+   */
+  portalUrls: {
+    admin: (process.env.FRONTEND_ORIGIN ?? 'http://localhost:3100').split(',')[0].trim(),
+    internship_cell: (process.env.TEC_PORTAL_URL ?? 'http://localhost:3000').split(',')[0].trim(),
+    coordinator: (process.env.COORDINATOR_PORTAL_URL ?? 'http://localhost:5174').split(',')[0].trim(),
+    student: (process.env.STUDENT_PORTAL_URL ?? 'http://localhost:5173').split(',')[0].trim(),
+  } as Record<string, string>,
 
   jwt: {
     // REQUIRED — the server must never run with default authentication secrets

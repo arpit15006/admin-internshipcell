@@ -1,12 +1,19 @@
 import type { Request, Response } from 'express';
+import type { UpdateStudentOriginInput } from '@admin/shared';
 import { repos } from '../repositories';
+import * as studentSvc from '../services/studentService';
+import { actorFrom } from '../middleware/auth';
 import { ok, paginate } from '../utils/http';
 import { canonicalDept } from '../db/departmentAliases';
 
 /**
- * Read-only listing of the SHARED `students` and `internships` collections
- * (owned by sibling apps). Lets the Super Admin view the live roster. Simple
- * in-memory pagination + search since these are small reference collections.
+ * Listing of the SHARED `students` and `internships` collections (owned by
+ * sibling apps). Lets the Super Admin view the live roster. Simple in-memory
+ * pagination + search since these are small reference collections.
+ *
+ * Reads only, with ONE exception: updateOrigin below, the Admin-only correction
+ * of a student's institute + academic department (see services/studentService.ts
+ * for why that write lives in this portal).
  */
 
 function readPage(req: Request) {
@@ -33,6 +40,14 @@ export const roster = {
     const start = (page - 1) * limit;
     return ok(res, paginate(items.slice(start, start + limit), items.length, page, limit));
   },
+
+  /** PATCH /students/:id — Admin-only institute + department correction. */
+  updateOrigin: async (req: Request, res: Response) =>
+    ok(
+      res,
+      await studentSvc.updateStudentOrigin(actorFrom(req), req.params.id, req.body as UpdateStudentOriginInput),
+      'Institute and department updated',
+    ),
 
   internships: async (req: Request, res: Response) => {
     const { page, limit, search } = readPage(req);

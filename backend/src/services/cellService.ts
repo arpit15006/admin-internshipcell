@@ -80,12 +80,15 @@ export async function createCell(actor: ActorContext, input: CreateCellInput): P
     createdAt: ts,
     updatedAt: ts,
     loginId,
-    loginPassword,
+    // The generated password is NEVER persisted — only its bcrypt hash lives on
+    // the linked user account above. It is returned once, in this response, for
+    // the admin to hand over; after that it is unrecoverable by design.
+    loginPassword: undefined,
   };
   const saved = await repos.cells.create(doc);
   await recordAudit({ actor, action: 'CELL_CREATED', entity: 'cell', entityId: saved.id, newValue: saved });
   await notify({ title: 'Cell created', message: `${saved.name} was created.`, type: 'cell', entityId: saved.id, link: `/cells/${saved.id}` });
-  return saved;
+  return { ...saved, loginPassword };
 }
 
 export async function updateCell(actor: ActorContext, id: string, input: UpdateCellInput): Promise<Cell> {

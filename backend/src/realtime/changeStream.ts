@@ -72,6 +72,9 @@ const DASHBOARD_COLLS = new Set([
 ]);
 
 let started = false;
+type DbChangeStream = ReturnType<NonNullable<typeof mongoose.connection.db>['watch']>;
+// Handle on the live stream so shutdown can close it deterministically.
+let activeStream: DbChangeStream | null = null;
 let reconnectAttempts = 0;
 let streamStartedAt = 0;
 
@@ -86,6 +89,7 @@ export function startChangeStream(): void {
   streamStartedAt = Date.now();
 
   const stream = db.watch([], { fullDocument: 'updateLookup' });
+  activeStream = stream;
 
   stream.on('change', (change: unknown) => {
     const c = change as {
@@ -122,4 +126,18 @@ export function startChangeStream(): void {
   });
 
   logger.info('MongoDB change stream started (real-time sync active)');
+}
+
+/**
+ * Close the change stream during shutdown. Without this the stream's error
+ * handler fires while the process is tearing down and schedules a reconnect
+ * timer on a dying process.
+ */
+export function stopChangeStream(): void {
+  started = false;
+  const stream = activeStream;
+  activeStream = null;
+  if (!stream) return;
+  stream.removeAllListeners();
+  void stream.close().catch(() => {});
 }
