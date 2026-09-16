@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Search } from "lucide-react";
@@ -67,6 +68,12 @@ export function UserFormDialog({
   const roleOptions = isEdit && initial ? Array.from(new Set([...ALLOWED_ROLES, initial.role])) : ALLOWED_ROLES;
   const roleItems: Record<string, string> = Object.fromEntries(roleOptions.map((r) => [r, ROLE_LABELS[r as Role]]));
   const dept = watch("department");
+  // A student's phone and department are NOT stored on the users document —
+  // they live on the linked `students` profile, and the list/detail views only
+  // borrow them for display. Writing them back here would create a second,
+  // silently diverging copy, so the field is shown read-only and the edit is
+  // pointed at the Students page, which owns it.
+  const isStudent = isEdit && initial?.role === "student";
   // Admin-managed administrative departments (the 78 from the college sheet).
   const { data: deptData } = useDepartments({ limit: 100 });
   const allDepts = deptData?.items ?? [];
@@ -91,7 +98,12 @@ export function UserFormDialog({
       if (isEdit) {
         await update.mutateAsync({
           name: values.name, email: values.email, role: values.role,
-          department: values.department, phone: values.phone, status: values.status,
+          // Both are omitted for a student: the values on screen were borrowed
+          // from their profile, and sending them back would copy them onto the
+          // users document, where nothing would keep the two in step.
+          department: isStudent ? undefined : values.department,
+          phone: isStudent ? undefined : values.phone,
+          status: values.status,
         });
         toast.success("User updated");
       } else {
@@ -139,8 +151,26 @@ export function UserFormDialog({
               {errors.email ? <p className="text-xs text-destructive">{errors.email.message}</p> : null}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="phone">Phone Number *</Label>
-              <Input id="phone" type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit mobile" aria-invalid={!!errors.phone} {...register("phone")} />
+              <Label htmlFor="phone">Phone Number{isStudent ? "" : " *"}</Label>
+              <Input
+                id="phone"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                placeholder={isStudent ? "Not set on the student profile" : "10-digit mobile"}
+                disabled={isStudent}
+                aria-invalid={!!errors.phone}
+                {...register("phone")}
+              />
+              {isStudent ? (
+                <p className="text-xs text-muted-foreground">
+                  Shown from the student&apos;s own profile, which they maintain in the Student Portal.{" "}
+                  <Link href={`/students/${initial?.studentId ?? ""}`} className="underline underline-offset-2">
+                    View their record
+                  </Link>
+                  .
+                </p>
+              ) : null}
               {errors.phone ? <p className="text-xs text-destructive">{errors.phone.message}</p> : null}
             </div>
           </div>

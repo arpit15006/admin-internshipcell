@@ -25,13 +25,54 @@ import type { ActorContext } from './context';
 
 export async function listUsers(query: UserQuery) {
   const result = await repos.users.list(query);
-  return { ...result, items: result.items.map(toSafeUser) };
+  return { ...result, items: await enrichStudents(result.items.map(toSafeUser)) };
 }
 
 export async function getUser(id: string): Promise<SafeUser> {
   const user = await repos.users.findById(id);
   if (!user || user.isDeleted) throw new NotFoundError('User');
   return enrichStudent(toSafeUser(user));
+}
+
+/**
+ * List-sized version of `enrichStudent`: one query for the whole page instead
+ * of one per row. Same rule — a value already on the `users` document wins, so
+ * this only ever fills a blank.
+ */
+async function enrichStudents(rows: SafeUser[]): Promise<SafeUser[]> {
+  const students = rows.filter((u) => u.role === 'student');
+  if (!students.length) return rows;
+
+  const profiles = (await StudentModel.find({
+    $or: [
+      { id: { $in: students.map((u) => u.studentId).filter(Boolean) } },
+      { userId: { $in: students.map((u) => u.id) } },
+    ],
+  }).lean()) as Array<Record<string, unknown>>;
+
+  // Index by both keys, because which one links the pair depends on which
+  // portal wrote the row.
+  const byKey = new Map<string, Record<string, unknown>>();
+  for (const p of profiles) {
+    for (const k of [p.id, p.userId]) {
+      if (typeof k === 'string' && k) byKey.set(k, p);
+    }
+  }
+
+  return rows.map((u) => {
+    if (u.role !== 'student') return u;
+    const p = (u.studentId && byKey.get(u.studentId)) || byKey.get(u.id);
+    return p ? merged(u, p) : u;
+  });
+}
+
+/** Overlay a student profile onto the account row without overwriting it. */
+function merged(safe: SafeUser, student: Record<string, unknown>): SafeUser {
+  return {
+    ...safe,
+    department: (safe.department || (student.department as string) || null) as SafeUser['department'],
+    phone: safe.phone || (student.contactNumber as string) || (student.phone as string) || '',
+  };
 }
 
 // Students self-register: their department, institute and phone live on the
@@ -43,11 +84,7 @@ async function enrichStudent(safe: SafeUser): Promise<SafeUser> {
     $or: [{ id: safe.studentId }, { userId: safe.id }],
   }).lean()) as Record<string, unknown> | null;
   if (!student) return safe;
-  return {
-    ...safe,
-    department: (safe.department || (student.department as string) || null) as SafeUser['department'],
-    phone: safe.phone || (student.contactNumber as string) || (student.phone as string) || '',
-  };
+  return merged(safe, student);
 }
 
 /**
@@ -148,6 +185,15 @@ export async function createUser(
 export async function updateUser(actor: ActorContext, id: string, input: UpdateUserInput): Promise<SafeUser> {
   const existing = await repos.users.findById(id);
   if (!existing || existing.isDeleted) throw new NotFoundError('User');
+
+  // A student's phone and department belong to their `students` profile; the
+  // list and detail views only borrow them for display. Accepting them here
+  // would copy the value onto the users document, where nothing would keep the
+  // two in step — so drop them regardless of what the caller sent. The UI
+  // already greys the fields out; this is what makes it true for any caller.
+  if (existing.role === 'student') {
+    input = { ...input, phone: undefined, department: undefined };
+  }
 
   if (input.email && input.email.toLowerCase() !== existing.email) {
     const clash = await repos.users.findByEmail(input.email);
