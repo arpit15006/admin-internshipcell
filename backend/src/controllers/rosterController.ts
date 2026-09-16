@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import type { UpdateStudentOriginInput } from '@admin/shared';
+import type { UpdateStudentEnrollmentInput, UpdateStudentOriginInput } from '@admin/shared';
 import { repos } from '../repositories';
 import * as studentSvc from '../services/studentService';
 import { actorFrom } from '../middleware/auth';
@@ -48,6 +48,16 @@ export const roster = {
       await studentSvc.updateStudentOrigin(actorFrom(req), req.params.id, req.body as UpdateStudentOriginInput),
       'Institute and department updated',
     ),
+
+  updateEnrollment: async (req: Request, res: Response) => {
+    const input = req.body as UpdateStudentEnrollmentInput;
+    const student = await studentSvc.updateStudentEnrollment(actorFrom(req), req.params.id, input);
+    return ok(
+      res,
+      student,
+      input.enrollmentNumber ? 'Enrollment number updated' : 'Enrollment number released',
+    );
+  },
 
   internships: async (req: Request, res: Response) => {
     const { page, limit, search } = readPage(req);

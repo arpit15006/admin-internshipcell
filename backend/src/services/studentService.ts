@@ -1,4 +1,4 @@
-import type { Student, UpdateStudentOriginInput } from '@admin/shared';
+import type { Student, UpdateStudentEnrollmentInput, UpdateStudentOriginInput } from '@admin/shared';
 import { InstituteModel, StudentModel } from '../db/models';
 import { NotFoundError, ValidationError } from '../utils/errors';
 import { recordAudit } from './auditService';
@@ -94,4 +94,65 @@ export async function updateStudentOrigin(
   });
 
   return { ...existing, ...origin, updatedAt };
+}
+
+/**
+ * Correct or release a student's enrollment number.
+ *
+ * Enrollment is self-asserted at signup and gated only on uniqueness within the
+ * `students` collection, so a number can end up on the wrong account — a typo,
+ * or someone claiming a number that is not theirs. Nothing else in the system
+ * can free it: this portal cannot create student accounts, and deleting the
+ * user soft-deletes the `users` document while leaving the `students`
+ * document, and its claim, in place. Without this command the displaced student
+ * can never register.
+ *
+ * Passing `null` RELEASES the claim: the account stays, the number becomes
+ * available. The write touches this one field and nothing else.
+ */
+export async function updateStudentEnrollment(
+  actor: ActorContext,
+  id: string,
+  input: UpdateStudentEnrollmentInput,
+): Promise<Student> {
+  const existing = await findStudent(id);
+  if (!existing) throw new NotFoundError('Student');
+
+  const next = input.enrollmentNumber;
+
+  if (next) {
+    // Uniqueness is checked here because the collection's index is not unique in
+    // practice (the model declares it, but the deployed index was created
+    // without the flag and Mongoose will not alter an existing index). Excluding
+    // this student keeps a no-op edit from colliding with itself.
+    const clash = await StudentModel.findOne({
+      enrollmentNumber: next,
+      id: { $ne: existing.id },
+      studentId: { $ne: existing.id },
+    }).lean();
+    if (clash) {
+      throw new ValidationError('That enrollment number is already claimed', {
+        enrollmentNumber: [
+          `${next} belongs to another account. Release it there first, then set it here.`,
+        ],
+      });
+    }
+  }
+
+  const updatedAt = new Date().toISOString();
+  await StudentModel.updateOne(
+    { $or: [{ id }, { studentId: id }] },
+    { $set: { enrollmentNumber: next ?? null, updatedAt } },
+  );
+
+  await recordAudit({
+    actor,
+    action: next ? 'STUDENT_ENROLLMENT_CHANGED' : 'STUDENT_ENROLLMENT_RELEASED',
+    entity: 'student',
+    entityId: existing.id || existing.studentId || id,
+    previousValue: { enrollmentNumber: existing.enrollmentNumber ?? null },
+    newValue: { enrollmentNumber: next ?? null, reason: input.reason },
+  });
+
+  return { ...existing, enrollmentNumber: next ?? null, updatedAt } as Student;
 }

@@ -151,6 +151,8 @@ export const AUDIT_ACTIONS = [
   // immutable to the student — only an Admin may correct them afterwards, so
   // every correction must leave a trail.
   'STUDENT_ORIGIN_CHANGED',
+  'STUDENT_ENROLLMENT_CHANGED',
+  'STUDENT_ENROLLMENT_RELEASED',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

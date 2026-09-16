@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { MoreHorizontal, Search, Pencil, GraduationCap } from "lucide-react";
+import { MoreHorizontal, Search, Hash, Pencil, GraduationCap } from "lucide-react";
 import type { Student } from "@admin/shared";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
 import { PaginationBar } from "@/components/pagination-bar";
 import { StudentOriginDialog } from "@/components/students/student-origin-dialog";
+import { StudentEnrollmentDialog } from "@/components/students/student-enrollment-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -22,6 +23,7 @@ export default function StudentsPage() {
   const [search, setSearch] = useState("");
   const [editStudent, setEditStudent] = useState<Student | undefined>();
   const [originOpen, setOriginOpen] = useState(false);
+  const [enrollmentOpen, setEnrollmentOpen] = useState(false);
 
   const { data, isLoading } = useStudents({ page, limit: 12, search: search || undefined });
   const items = data?.items ?? [];
@@ -91,6 +93,9 @@ export default function StudentsPage() {
                           <DropdownMenuItem className="cursor-pointer" onClick={() => { setEditStudent(s); setOriginOpen(true); }}>
                             <Pencil className="h-4 w-4" /> Edit Institute / Department
                           </DropdownMenuItem>
+                          <DropdownMenuItem className="cursor-pointer" onClick={() => { setEditStudent(s); setEnrollmentOpen(true); }}>
+                            <Hash className="h-4 w-4" /> Enrollment Number
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -105,6 +110,7 @@ export default function StudentsPage() {
       {data && data.totalPages > 1 ? <PaginationBar page={data.page} totalPages={data.totalPages} total={data.total} onPageChange={setPage} /> : null}
 
       <StudentOriginDialog open={originOpen} onOpenChange={setOriginOpen} student={editStudent} />
+      <StudentEnrollmentDialog open={enrollmentOpen} onOpenChange={setEnrollmentOpen} student={editStudent} />
     </>
   );
 }

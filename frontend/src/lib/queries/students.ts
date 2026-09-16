@@ -53,3 +53,20 @@ export function useUpdateStudentOrigin() {
     },
   });
 }
+
+/**
+ * Correct or release a claimed enrollment number. Passing null releases it,
+ * which is the only way to free a number claimed by the wrong account —
+ * signup asserts it and nothing else in the system can take it back.
+ */
+export function useUpdateStudentEnrollment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...input }: { id: string; enrollmentNumber: string | null; reason: string }) =>
+      api.patch<Student>(`/students/${id}/enrollment`, input),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [KEY] });
+      qc.invalidateQueries({ queryKey: ["audit"] });
+    },
+  });
+}

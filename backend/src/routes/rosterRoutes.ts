@@ -1,5 +1,9 @@
 import { Router } from 'express';
-import { paramsWithId, updateStudentOriginSchema } from '@admin/shared';
+import {
+  paramsWithId,
+  updateStudentEnrollmentSchema,
+  updateStudentOriginSchema,
+} from '@admin/shared';
 import { validate } from '../middleware/validate';
 import { asyncHandler } from '../utils/asyncHandler';
 import { roster } from '../controllers/rosterController';
@@ -13,6 +17,16 @@ studentRouter.patch(
   validate(paramsWithId, 'params'),
   validate(updateStudentOriginSchema),
   asyncHandler(roster.updateOrigin),
+);
+
+// Correct or release a claimed enrollment number. Without this the number is
+// unreclaimable: signup asserts it, nothing validates it against a roster, and
+// deleting the user leaves the students document and its claim behind.
+studentRouter.patch(
+  '/:id/enrollment',
+  validate(paramsWithId, 'params'),
+  validate(updateStudentEnrollmentSchema),
+  asyncHandler(roster.updateEnrollment),
 );
 
 export const internshipRouter = Router();
