@@ -13,7 +13,8 @@
     "normalize": "tsx src/normalizeShared.ts",
     "seed:master": "tsx src/seedMaster.ts",
     "seed:wipe-demo": "tsx src/seedWipeDemo.ts",
-    "seed:breakglass": "tsx src/seedBreakglass.ts"
+    "seed:breakglass": "tsx src/seedBreakglass.ts",
+    "seed:aliases": "tsx src/seedAliases.ts"
   },
   "dependencies": {
     "@admin/shared": "file:../shared",

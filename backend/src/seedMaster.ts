@@ -1,19 +1,23 @@
 /**
  * Master-data seed for the college restructure (see CHANGE_REQUESTS.md):
- *   1. Seeds the 39 institutes + 211 academic departments (institutes collection)
- *      from src/data/institutes.json  (student signup + ad audience targeting).
- *   2. Upserts the 78 administrative departments from src/data/adminDepartments.json
+ *   1. Fills in institutes + academic departments (institutes collection) from
+ *      src/data/institutes.json  (student signup + ad audience targeting).
+ *   2. Upserts the administrative departments from src/data/adminDepartments.json
  *      (placement/coordinators).
  *   3. Stores the university-wide email alias in the settings singleton.
  *
- * SAFE + idempotent: this seed only ADDS/UPDATES master data. It never deletes
+ * SAFE + idempotent: this seed only ADDS master data. It never deletes
  * students, applications, trainings, notifications or users, so it can be
- * re-run against a live production database to refresh master data (e.g. when
- * the college supplies the real email aliases).
+ * re-run against a live production database.
  *
- * Departments present in the DB but absent from the sheet are left untouched —
- * the college adds extra departments through the Admin portal, and a master
- * refresh must not delete one (which would orphan its coordinator).
+ * Institutes are INSERT-ONLY. Admin > Institute Management is the authority on
+ * them, so a re-run adds an institute the database is missing and appends
+ * departments missing from one it has — it never renames, deletes, or
+ * overwrites an alias someone set in the UI. Institute codes and department
+ * names are plain text on every student record; an overwrite would orphan them.
+ *
+ * To load the college's real email aliases in bulk, use the alias-only seed
+ * instead: npm run seed:aliases  (dry run by default, see src/seedAliases.ts).
  *
  * Run with: npm run seed:master
  * The DESTRUCTIVE demo-data wipe is a separate script: npm run seed:wipe-demo
@@ -44,20 +48,48 @@ async function main() {
   const adm = JSON.parse(fs.readFileSync(path.join(dataDir, 'adminDepartments.json'), 'utf8')) as AdminDeptsFile;
   const ts = nowIso();
 
-  // --- 1. Institutes (upsert by code; replaces dept list each run) -----------
+  // --- 1. Institutes (insert-only; the Admin portal owns this data) -----------
+  //
+  // The UI is authoritative. Institutes, their departments and their email
+  // aliases are managed from Admin > Institute Management, so this seed only
+  // FILLS GAPS: it inserts institutes the database does not have and appends
+  // departments missing from one it does. It never renames, never deletes, and
+  // never overwrites an alias someone has already set.
+  //
+  // That matters because institute codes and department names are stored as
+  // plain text on every student record — an overwrite here would orphan them.
+  let added = 0;
+  let deptsAdded = 0;
   for (const i of inst.institutes) {
-    await InstituteModel.updateOne(
-      { code: i.code },
-      {
-        $set: { emailAlias: i.emailAlias, departments: i.departments, updatedAt: ts },
-        $setOnInsert: { id: makeId('inst'), code: i.code, createdAt: ts },
-      },
-      { upsert: true },
+    const current = await InstituteModel.findOne({ code: i.code }).lean();
+
+    if (!current) {
+      await InstituteModel.create({
+        id: makeId('inst'),
+        code: i.code,
+        emailAlias: i.emailAlias ?? '',
+        departments: i.departments ?? [],
+        createdAt: ts,
+        updatedAt: ts,
+      });
+      added += 1;
+      continue;
+    }
+
+    // Append only the departments this institute does not already have.
+    const have = new Set(
+      (current.departments ?? []).map((d) => String(d?.name ?? '').trim().toLowerCase()),
     );
+    const missing = (i.departments ?? []).filter((d) => !have.has(d.name.trim().toLowerCase()));
+    if (missing.length) {
+      await InstituteModel.updateOne(
+        { code: i.code },
+        { $push: { departments: { $each: missing } }, $set: { updatedAt: ts } },
+      );
+      deptsAdded += missing.length;
+    }
   }
-  // remove institutes no longer in the sheet
-  await InstituteModel.deleteMany({ code: { $nin: inst.institutes.map((i) => i.code) } });
-  logger.info(`Institutes seeded: ${inst.institutes.length} (academic depts: ${inst.institutes.reduce((n, i) => n + i.departments.length, 0)})`);
+  logger.info(`Institutes: ${added} added, ${deptsAdded} departments appended (existing rows untouched)`);
 
   // --- 2. Administrative departments (upsert only — never delete) ------------
   // Departments outside the sheet are intentionally preserved: the college adds

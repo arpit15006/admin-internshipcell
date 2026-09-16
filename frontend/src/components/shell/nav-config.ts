@@ -10,6 +10,8 @@ import {
   Bell,
   Settings,
   GraduationCap,
+  Landmark,
+  Megaphone,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,6 +25,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "User Management", href: "/users", icon: Users },
   { label: "Department Management", href: "/departments", icon: Building2 },
+  { label: "Institute Management", href: "/institutes", icon: Landmark },
+  { label: "Advertisements", href: "/advertisements", icon: Megaphone },
   { label: "Students", href: "/students", icon: GraduationCap },
   { label: "Training Monitor", href: "/trainings", icon: GraduationCap },
   { label: "Analytics", href: "/analytics", icon: LineChart },

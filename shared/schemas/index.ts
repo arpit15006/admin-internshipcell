@@ -6,4 +6,5 @@ export * from './cell';
 export * from './monitoring';
 export * from './settings';
 export * from './bulk';
+export * from './institute';
 export * from './student';

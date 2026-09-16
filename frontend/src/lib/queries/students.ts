@@ -70,3 +70,28 @@ export function useUpdateStudentEnrollment() {
     },
   });
 }
+
+/** A student's full record, every advertisement they applied to, and their
+ *  training record if a coordinator has started one. */
+export interface StudentApplicationRow {
+  id: string;
+  advertisementTitle: string;
+  department: string;
+  status: string;
+  appliedDate: string;
+  assignedDepartment: string;
+}
+
+export interface StudentDetail {
+  student: Student & Record<string, unknown>;
+  applications: StudentApplicationRow[];
+  training: Record<string, unknown> | null;
+}
+
+export function useStudentDetail(id: string | undefined) {
+  return useQuery({
+    queryKey: [KEY, "detail", id],
+    queryFn: () => api.get<StudentDetail>(`/students/${id}`),
+    enabled: !!id,
+  });
+}

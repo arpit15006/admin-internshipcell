@@ -6,7 +6,8 @@ import testRoutes from './testRoutes';
 import userRoutes from './userRoutes';
 import { cellRouter, departmentRouter } from './orgRoutes';
 import { studentRouter, internshipRouter } from './rosterRoutes';
-import instituteRoutes from './instituteRoutes';
+import { instituteRouter } from './instituteRoutes';
+import { advertisementRouter } from './advertisementRoutes';
 import {
   analyticsRouter,
   auditRouter,
@@ -36,7 +37,8 @@ protectedRouter.use('/trainings', trainingRouter);
 protectedRouter.use('/users', userRoutes);
 protectedRouter.use('/departments', departmentRouter);
 protectedRouter.use('/cells', cellRouter);
-protectedRouter.use('/institutes', instituteRoutes);
+protectedRouter.use('/institutes', instituteRouter);
+protectedRouter.use('/advertisements', advertisementRouter);
 protectedRouter.use('/students', studentRouter);
 protectedRouter.use('/internships', internshipRouter);
 protectedRouter.use('/analytics', analyticsRouter);

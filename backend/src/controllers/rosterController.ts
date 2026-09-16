@@ -49,6 +49,9 @@ export const roster = {
       'Institute and department updated',
     ),
 
+  studentDetail: async (req: Request, res: Response) =>
+    ok(res, await studentSvc.getStudentDetail(req.params.id)),
+
   updateEnrollment: async (req: Request, res: Response) => {
     const input = req.body as UpdateStudentEnrollmentInput;
     const student = await studentSvc.updateStudentEnrollment(actorFrom(req), req.params.id, input);

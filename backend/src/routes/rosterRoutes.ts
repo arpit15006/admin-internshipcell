@@ -10,6 +10,9 @@ import { roster } from '../controllers/rosterController';
 
 export const studentRouter = Router();
 studentRouter.get('/', asyncHandler(roster.students));
+// One student's full picture: their record, every application they have made,
+// and their training if one exists.
+studentRouter.get('/:id', validate(paramsWithId, 'params'), asyncHandler(roster.studentDetail));
 // The single write this portal makes into the Student-Portal-owned `students`
 // collection — see services/studentService.ts for the ownership rationale.
 studentRouter.patch(

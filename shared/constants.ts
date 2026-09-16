@@ -153,6 +153,17 @@ export const AUDIT_ACTIONS = [
   'STUDENT_ORIGIN_CHANGED',
   'STUDENT_ENROLLMENT_CHANGED',
   'STUDENT_ENROLLMENT_RELEASED',
+  // Institute master data. Codes and department names are stored as plain text
+  // on every student record, so each change is auditable.
+  'INSTITUTE_CREATED',
+  'INSTITUTE_UPDATED',
+  'INSTITUTE_DELETED',
+  'INSTITUTE_DEPARTMENT_ADDED',
+  'INSTITUTE_DEPARTMENT_UPDATED',
+  'INSTITUTE_DEPARTMENT_DELETED',
+  // Advertisements are owned by the TEC portal; Admin may only retire one.
+  'ADVERTISEMENT_CLOSED',
+  'ADVERTISEMENT_ARCHIVED',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

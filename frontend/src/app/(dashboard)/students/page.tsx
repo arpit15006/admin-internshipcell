@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { MoreHorizontal, Search, Hash, Pencil, GraduationCap } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { MoreHorizontal, Search, Hash, Pencil, GraduationCap, Eye } from "lucide-react";
 import type { Student } from "@admin/shared";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
@@ -19,6 +20,7 @@ import {
 import { useStudents } from "@/lib/queries/students";
 
 export default function StudentsPage() {
+  const router = useRouter();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [editStudent, setEditStudent] = useState<Student | undefined>();
@@ -32,7 +34,7 @@ export default function StudentsPage() {
     <>
       <PageHeader
         title="Students"
-        description="The live student roster. Institute and academic department are locked for students after signup — correct them here."
+        description="The live student roster. Open a student to see their full record and every advertisement they applied to."
       />
 
       <Card className="p-4">
@@ -75,7 +77,11 @@ export default function StudentsPage() {
                 </TableRow>
               ) : (
                 items.map((s) => (
-                  <TableRow key={s.id}>
+                  <TableRow
+                    key={s.id}
+                    className="cursor-pointer"
+                    onClick={() => router.push(`/students/${s.id}`)}
+                  >
                     <TableCell className="font-medium text-foreground">{s.studentName || "—"}</TableCell>
                     <TableCell className="text-muted-foreground font-mono text-sm">{s.enrollmentNumber || "—"}</TableCell>
                     <TableCell className="text-muted-foreground">{s.email || "—"}</TableCell>
@@ -90,6 +96,9 @@ export default function StudentsPage() {
                           <MoreHorizontal className="h-4 w-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
+                          <DropdownMenuItem className="cursor-pointer" onClick={() => router.push(`/students/${s.id}`)}>
+                            <Eye className="h-4 w-4" /> View details
+                          </DropdownMenuItem>
                           <DropdownMenuItem className="cursor-pointer" onClick={() => { setEditStudent(s); setOriginOpen(true); }}>
                             <Pencil className="h-4 w-4" /> Edit Institute / Department
                           </DropdownMenuItem>

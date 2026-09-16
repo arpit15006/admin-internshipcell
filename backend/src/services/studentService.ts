@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import type { Student, UpdateStudentEnrollmentInput, UpdateStudentOriginInput } from '@admin/shared';
 import { InstituteModel, StudentModel } from '../db/models';
 import { NotFoundError, ValidationError } from '../utils/errors';
@@ -155,4 +156,72 @@ export async function updateStudentEnrollment(
   });
 
   return { ...existing, enrollmentNumber: next ?? null, updatedAt } as Student;
+}
+
+export interface StudentApplicationRow {
+  id: string;
+  advertisementTitle: string;
+  department: string;
+  status: string;
+  appliedDate: string;
+  assignedDepartment: string;
+}
+
+export interface StudentDetail {
+  student: Student & Record<string, unknown>;
+  applications: StudentApplicationRow[];
+  training: Record<string, unknown> | null;
+}
+
+/**
+ * One student's full picture: their record, every application they have made,
+ * and their training if one exists.
+ *
+ * Applications are matched on the several identifiers sibling portals use —
+ * `studentId`, `userId` and `enrollmentNumber` — because a record written by
+ * one portal does not always carry the same key as another's.
+ */
+export async function getStudentDetail(id: string): Promise<StudentDetail> {
+  const student = await findStudent(id);
+  if (!student) throw new NotFoundError('Student');
+
+  const conn = mongoose.connection.db;
+  if (!conn) throw new Error('No database connection');
+
+  const keys = [student.id, (student as { studentId?: string }).studentId, (student as { userId?: string }).userId]
+    .filter((k): k is string => Boolean(k));
+  const enrollment = String((student as { enrollmentNumber?: unknown }).enrollmentNumber ?? '').trim();
+
+  const or: Record<string, unknown>[] = [{ studentId: { $in: keys } }, { userId: { $in: keys } }];
+  if (enrollment) or.push({ enrollmentNumber: enrollment });
+
+  const [apps, training] = await Promise.all([
+    conn.collection('applications').find({ $or: or }).toArray(),
+    conn.collection('trainings').findOne({ studentId: { $in: keys } }),
+  ]);
+
+  const text = (v: unknown, fallback = '') => (typeof v === 'string' ? v : fallback);
+
+  const applications: StudentApplicationRow[] = apps
+    .map((a) => {
+      const d = a as Record<string, unknown>;
+      const fd = (d.formData ?? {}) as Record<string, unknown>;
+      return {
+        id: text(d.id) || text(d.applicationId),
+        advertisementTitle: text(d.advertisementTitle) || text(fd.position) || '(untitled)',
+        department: text(d.department),
+        // The shared collection carries both spellings depending on the writer.
+        status: text(d.status) || text(d.applicationStatus) || 'Applied',
+        appliedDate: text(d.appliedDate) || text(d.createdAt),
+        assignedDepartment: text(d.assignedDepartment),
+      };
+    })
+    .filter((a) => a.id)
+    .sort((a, b) => (b.appliedDate || '').localeCompare(a.appliedDate || ''));
+
+  return {
+    student: student as Student & Record<string, unknown>,
+    applications,
+    training: (training as Record<string, unknown> | null) ?? null,
+  };
 }
