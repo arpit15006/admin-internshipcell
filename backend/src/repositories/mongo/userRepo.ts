@@ -58,8 +58,13 @@ export const mongoUserRepo: UserRepository = {
 
   async findByEmail(email) {
     const aliases = await resolveActiveAliases('users');
+    // A deleted account keeps its row, so deleting a user and creating another
+    // with the same address leaves two. Sort live rows first, or which one is
+    // returned is arbitrary — and returning the deleted one would refuse the
+    // replacement account at login while letting a third be created.
     const results = await runUnionQuery<User>(UserModel, aliases, {
       match: { email: { $regex: `^${email}$`, $options: 'i' } },
+      sort: { isDeleted: 1 },
       limit: 1,
     });
     return results[0] ?? null;
