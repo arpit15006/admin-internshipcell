@@ -92,9 +92,9 @@ export default function SettingsPage() {
     return (
       <>
         <PageHeader title="System Settings" description="Configure the portal." />
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="columns-1 gap-4 lg:columns-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="p-5"><Skeleton className="h-48 w-full" /></Card>
+            <Card key={i} className="mb-4 break-inside-avoid p-5"><Skeleton className="h-48 w-full" /></Card>
           ))}
         </div>
       </>
@@ -114,9 +114,12 @@ export default function SettingsPage() {
         description="Settings the portal actually uses. Everything here takes effect immediately."
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {/* Columns rather than a grid: the cards are quite different heights, and
+          a grid stretches every card in a row to match the tallest one — which
+          left the short ones with a large empty area below their content. */}
+      <div className="columns-1 gap-4 lg:columns-2">
         {/* Email */}
-        <Card>
+        <Card className="mb-4 break-inside-avoid">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Mail className="h-4 w-4 text-indigo-600" /> Email</CardTitle>
             <CardDescription>SMTP delivery for every email the system sends.</CardDescription>
@@ -164,7 +167,7 @@ export default function SettingsPage() {
         </Card>
 
         {/* My password */}
-        <Card>
+        <Card className="mb-4 break-inside-avoid">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Lock className="h-4 w-4 text-indigo-600" /> My Password</CardTitle>
             <CardDescription>Change the password for the account you are signed in with.</CardDescription>
@@ -196,7 +199,7 @@ export default function SettingsPage() {
         </Card>
 
         {/* Password policy */}
-        <Card>
+        <Card className="mb-4 break-inside-avoid">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><KeyRound className="h-4 w-4 text-indigo-600" /> Password Policy</CardTitle>
             <CardDescription>Applied when an administrator sets a password for someone.</CardDescription>
@@ -221,7 +224,7 @@ export default function SettingsPage() {
         </Card>
 
         {/* Security */}
-        <Card>
+        <Card className="mb-4 break-inside-avoid">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-indigo-600" /> Security</CardTitle>
             <CardDescription>Account lockout after repeated failed sign-ins.</CardDescription>
