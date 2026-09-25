@@ -14,9 +14,19 @@ import { repos } from '../repositories';
  * still blank. Without it a new deployment would silently stop sending mail
  * until someone happened to open the settings page.
  */
+const SETTINGS_TTL_MS = 60_000;
+let cachedSmtp: {
+  host: string; port: number; secure: boolean; user: string; pass: string; from: string; source: string;
+} | null = null;
+let cachedAt = 0;
+
 async function resolveSmtp(): Promise<{
   host: string; port: number; secure: boolean; user: string; pass: string; from: string; source: string;
 }> {
+  // Admin resets the transport itself when settings are saved, so this cache is
+  // only a backstop — it keeps the behaviour identical to the other three
+  // portals, which have no way to be told and re-read on a timer.
+  if (cachedSmtp && Date.now() - cachedAt < SETTINGS_TTL_MS) return cachedSmtp;
   let saved: Awaited<ReturnType<typeof repos.settings.get>> | null = null;
   try {
     saved = await repos.settings.get();
@@ -27,7 +37,8 @@ async function resolveSmtp(): Promise<{
 
   const e = saved?.email;
   if (e?.smtpHost && e.smtpUsername) {
-    return {
+    cachedAt = Date.now();
+    cachedSmtp = {
       host: e.smtpHost,
       port: e.smtpPort || 587,
       // 465 is implicit TLS; everything else upgrades with STARTTLS.
@@ -39,9 +50,11 @@ async function resolveSmtp(): Promise<{
       from: e.fromAddress || env.email.from,
       source: 'system settings',
     };
+    return cachedSmtp;
   }
 
-  return {
+  cachedAt = Date.now();
+  cachedSmtp = {
     host: env.email.host,
     port: env.email.port || 587,
     secure: env.email.secure,
@@ -50,6 +63,7 @@ async function resolveSmtp(): Promise<{
     from: env.email.from,
     source: 'environment',
   };
+  return cachedSmtp;
 }
 
 export interface EmailAttachment {
@@ -94,6 +108,8 @@ class NodemailerProvider implements EmailProvider {
    * process restarted, and the save would look like it had no effect.
    */
   reset(): void {
+    cachedSmtp = null;
+    cachedAt = 0;
     if (this.transporter) {
       try {
         this.transporter.close();
