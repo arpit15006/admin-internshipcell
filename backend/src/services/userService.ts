@@ -9,6 +9,7 @@ import type {
   BulkStatusInput,
 } from '@admin/shared';
 import { repos } from '../repositories';
+import { logger } from '../config/logger';
 import { StudentModel } from '../db/models';
 import { generatePassword, hashPassword, toSafeUser } from '../utils/auth';
 import { makeId, nowIso } from '../utils/ids';
@@ -332,6 +333,27 @@ export async function deleteUser(actor: ActorContext, id: string): Promise<void>
   if (!existing || existing.isDeleted) throw new NotFoundError('User');
   await repos.users.update(id, { isDeleted: true, deletedAt: nowIso(), status: 'suspended' });
   await repos.sessions.revokeForUser(id);
+
+  // Deleting a student must FREE THEIR ENROLLMENT NUMBER, or they can never
+  // register again: signup refuses a number that is already claimed, and the
+  // claim lives on the students row, which a soft delete of the user does not
+  // touch. Releasing it is the same mechanism as the enrollment-reclaim path —
+  // the unique index is partial on `$type: 'string'`, so null frees the slot
+  // while any number of released rows may coexist.
+  //
+  // The profile itself is kept, only flagged: applications and trainings point
+  // at it, and deleting it would orphan that history.
+  if (existing.role === 'student') {
+    const ts = nowIso();
+    const res = await StudentModel.updateOne(
+      { $or: [{ id: existing.studentId }, { userId: id }] },
+      { $set: { enrollmentNumber: null, isDeleted: true, deletedAt: ts, updatedAt: ts } },
+    );
+    if (res.matchedCount === 0) {
+      logger.warn('Deleted a student user with no linked profile', { userId: id });
+    }
+  }
+
   // Deleting a coordinator frees their department for a new assignment.
   if (existing.role === 'coordinator') {
     const all = await repos.departments.all();

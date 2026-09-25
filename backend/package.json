@@ -14,7 +14,8 @@
     "seed:master": "tsx src/seedMaster.ts",
     "seed:wipe-demo": "tsx src/seedWipeDemo.ts",
     "seed:breakglass": "tsx src/seedBreakglass.ts",
-    "seed:aliases": "tsx src/seedAliases.ts"
+    "seed:aliases": "tsx src/seedAliases.ts",
+    "repair:deleted-students": "tsx src/repairDeletedStudents.ts"
   },
   "dependencies": {
     "@admin/shared": "file:../shared",
