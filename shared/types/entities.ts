@@ -324,19 +324,26 @@ export interface Notification {
 // ---------------------------------------------------------------------------
 // Settings (single document)
 // ---------------------------------------------------------------------------
+/**
+ * Settings an administrator can actually change from the portal.
+ *
+ * Everything here is read by the running system. Fields that only looked
+ * configurable — portal name, token lifetimes, the rate limit, session timeout —
+ * were removed rather than left on screen: their real values come from the
+ * server's environment, so editing them changed nothing while appearing to
+ * work, which is worse than not offering them at all.
+ */
 export interface Settings {
-  general: {
-    portalName: string;
-    supportEmail: string;
-    organizationName: string;
-  };
   auth: {
-    accessTokenMinutes: number;
-    refreshTokenDays: number;
     passwordMinLength: number;
     passwordRequireUppercase: boolean;
     passwordRequireNumber: boolean;
   };
+  /**
+   * SMTP delivery. These ARE used: the mail transport is built from them, and
+   * saving new values rebuilds it without a restart. Left empty, the transport
+   * falls back to the server environment so a fresh install still sends mail.
+   */
   email: {
     smtpHost: string;
     smtpPort: number;
@@ -345,9 +352,7 @@ export interface Settings {
     fromAddress: string;
   };
   security: {
-    rateLimitThreshold: number;
     accountLockThreshold: number;
-    sessionTimeoutMinutes: number;
   };
   updatedAt: string;
 }

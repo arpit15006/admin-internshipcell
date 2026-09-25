@@ -233,29 +233,22 @@ export const jsonNotificationRepo: NotificationRepository = {
 
 // --- Settings (single document) ---------------------------------------------
 export const DEFAULT_SETTINGS: Settings = {
-  general: {
-    portalName: 'Internship Management Admin',
-    supportEmail: 'support@icmp.local',
-    organizationName: 'University Institute of Technology',
-  },
   auth: {
-    accessTokenMinutes: 15,
-    refreshTokenDays: 7,
     passwordMinLength: 8,
     passwordRequireUppercase: true,
     passwordRequireNumber: true,
   },
+  // Blank on purpose: an unconfigured install falls back to the server
+  // environment, and the settings page says so.
   email: {
     smtpHost: '',
     smtpPort: 587,
     smtpUsername: '',
     smtpPassword: '',
-    fromAddress: 'Admin Portal <no-reply@icmp.local>',
+    fromAddress: '',
   },
   security: {
-    rateLimitThreshold: 100,
     accountLockThreshold: 5,
-    sessionTimeoutMinutes: 30,
   },
   updatedAt: new Date(0).toISOString(),
 };
@@ -267,7 +260,6 @@ export const jsonSettingsRepo: SettingsRepository = {
   async update(patch) {
     const current = await readDocument<Settings>('settings', DEFAULT_SETTINGS);
     const next: Settings = {
-      general: { ...current.general, ...(patch.general ?? {}) },
       auth: { ...current.auth, ...(patch.auth ?? {}) },
       email: { ...current.email, ...(patch.email ?? {}) },
       security: { ...current.security, ...(patch.security ?? {}) },

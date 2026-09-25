@@ -331,12 +331,44 @@ export const mongoSettingsRepo: SettingsRepository = {
   async get() {
     const doc = await SettingsModel.findOne({ _key: 'singleton' }).lean();
     if (!doc) return DEFAULT_SETTINGS;
-    return clean<Settings>(doc);
+
+    // Project the stored document onto the current shape instead of returning
+    // it as-is. The row outlives the code: it still carries fields that were
+    // removed (portal name, token lifetimes, rate limit, session timeout), plus
+    // internal keys (_key, universityEmailAlias) that the client has no
+    // business seeing. Reading this way needs no migration and cannot leak a
+    // field somebody adds to the document later.
+    // Each field is picked by name rather than spread, so a legacy key stored
+    // inside one of these groups cannot ride along either.
+    const d = doc as unknown as Partial<Settings>;
+    const a = d.auth ?? DEFAULT_SETTINGS.auth;
+    const e = d.email ?? DEFAULT_SETTINGS.email;
+    const sec = d.security ?? DEFAULT_SETTINGS.security;
+    return {
+      auth: {
+        passwordMinLength: a.passwordMinLength ?? DEFAULT_SETTINGS.auth.passwordMinLength,
+        passwordRequireUppercase:
+          a.passwordRequireUppercase ?? DEFAULT_SETTINGS.auth.passwordRequireUppercase,
+        passwordRequireNumber:
+          a.passwordRequireNumber ?? DEFAULT_SETTINGS.auth.passwordRequireNumber,
+      },
+      email: {
+        smtpHost: e.smtpHost ?? '',
+        smtpPort: e.smtpPort ?? DEFAULT_SETTINGS.email.smtpPort,
+        smtpUsername: e.smtpUsername ?? '',
+        smtpPassword: e.smtpPassword ?? '',
+        fromAddress: e.fromAddress ?? '',
+      },
+      security: {
+        accountLockThreshold:
+          sec.accountLockThreshold ?? DEFAULT_SETTINGS.security.accountLockThreshold,
+      },
+      updatedAt: d.updatedAt ?? DEFAULT_SETTINGS.updatedAt,
+    } satisfies Settings;
   },
   async update(patch) {
     const current = await this.get();
     const next: Settings = {
-      general: { ...current.general, ...(patch.general ?? {}) },
       auth: { ...current.auth, ...(patch.auth ?? {}) },
       email: { ...current.email, ...(patch.email ?? {}) },
       security: { ...current.security, ...(patch.security ?? {}) },

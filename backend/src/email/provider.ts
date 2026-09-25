@@ -1,6 +1,56 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { env } from '../config/env';
 import { logger } from '../config/logger';
+import { repos } from '../repositories';
+
+/**
+ * Where the SMTP credentials come from.
+ *
+ * System Settings is the authority: whatever an administrator saves there is
+ * what the system sends with, and saving rebuilds the transport immediately —
+ * no restart, no server access needed.
+ *
+ * The environment is only a fallback, for a fresh install whose settings row is
+ * still blank. Without it a new deployment would silently stop sending mail
+ * until someone happened to open the settings page.
+ */
+async function resolveSmtp(): Promise<{
+  host: string; port: number; secure: boolean; user: string; pass: string; from: string; source: string;
+}> {
+  let saved: Awaited<ReturnType<typeof repos.settings.get>> | null = null;
+  try {
+    saved = await repos.settings.get();
+  } catch (err) {
+    // A settings read must never be the reason an email cannot be sent.
+    logger.warn('Could not read settings for SMTP — using environment', { err });
+  }
+
+  const e = saved?.email;
+  if (e?.smtpHost && e.smtpUsername) {
+    return {
+      host: e.smtpHost,
+      port: e.smtpPort || 587,
+      // 465 is implicit TLS; everything else upgrades with STARTTLS.
+      secure: (e.smtpPort || 587) === 465,
+      user: e.smtpUsername,
+      // A blank stored password means "the one already in the environment" —
+      // an administrator editing the host should not have to retype it.
+      pass: e.smtpPassword || env.email.pass,
+      from: e.fromAddress || env.email.from,
+      source: 'system settings',
+    };
+  }
+
+  return {
+    host: env.email.host,
+    port: env.email.port || 587,
+    secure: env.email.secure,
+    user: env.email.user,
+    pass: env.email.pass,
+    from: env.email.from,
+    source: 'environment',
+  };
+}
 
 export interface EmailAttachment {
   filename: string;
@@ -27,22 +77,47 @@ export interface EmailProvider {
   send(args: SendArgs): Promise<SendResult>;
   /** Verify SMTP connectivity/auth. Resolves true if the transport is usable. */
   verify(): Promise<boolean>;
+  /** Rebuild the transport from current settings on the next send. */
+  reset(): void;
 }
 
 class NodemailerProvider implements EmailProvider {
   private transporter: Transporter | null = null;
   private initializing: Promise<Transporter> | null = null;
+  /** From-address of the transport currently built. */
+  private from: string = env.email.from;
+
+  /**
+   * Drop the cached transport so the next send rebuilds it from the current
+   * settings. Called when an administrator saves the email settings — without
+   * this the pooled connection would keep using the old credentials until the
+   * process restarted, and the save would look like it had no effect.
+   */
+  reset(): void {
+    if (this.transporter) {
+      try {
+        this.transporter.close();
+      } catch {
+        /* closing a pool that is already gone is not an error worth raising */
+      }
+    }
+    this.transporter = null;
+    this.initializing = null;
+    logger.info('Email transport reset — will rebuild from current settings');
+  }
 
   private async getTransporter(): Promise<Transporter> {
     if (this.transporter) return this.transporter;
     if (this.initializing) return this.initializing;
     this.initializing = (async () => {
-      if (env.email.host && env.email.user) {
+      const smtp = await resolveSmtp();
+      this.from = smtp.from;
+      if (smtp.host && smtp.user) {
         this.transporter = nodemailer.createTransport({
-          host: env.email.host,
-          port: env.email.port || 587,
-          secure: env.email.secure,
-          auth: { user: env.email.user, pass: env.email.pass },
+          host: smtp.host,
+          port: smtp.port,
+          secure: smtp.secure,
+          auth: { user: smtp.user, pass: smtp.pass },
           // Reuse SMTP connections + rate-limit for fast multi-recipient sends.
           pool: true,
           maxConnections: env.email.poolMaxConnections,
@@ -50,7 +125,7 @@ class NodemailerProvider implements EmailProvider {
           rateDelta: env.email.poolRateDelta,
           rateLimit: env.email.poolRateLimit,
         });
-        logger.info('Email transport: configured SMTP (pooled)', { host: env.email.host });
+        logger.info('Email transport: configured SMTP (pooled)', { host: smtp.host, source: smtp.source });
       } else {
         const testAccount = await nodemailer.createTestAccount();
         this.transporter = nodemailer.createTransport({
@@ -70,7 +145,7 @@ class NodemailerProvider implements EmailProvider {
     try {
       const transporter = await this.getTransporter();
       const info = await transporter.sendMail({
-        from: env.email.from,
+        from: this.from,
         to: args.to,
         cc: args.cc,
         subject: args.subject,
