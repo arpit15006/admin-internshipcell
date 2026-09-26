@@ -76,7 +76,7 @@ export default function LoginPage() {
             System administration console
           </h2>
           <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-            Central administration for the Technical Events Cell — manage users, departments,
+            Central administration for the Internship Cell — manage users, departments,
             cells and system settings across every portal from one place.
           </p>
 
@@ -96,7 +96,7 @@ export default function LoginPage() {
         </div>
 
         <p className="absolute bottom-12 left-12 text-xs text-muted-foreground xl:left-16">
-          {`© ${YEAR} Parul University · Technical Events Cell`}
+          {`© ${YEAR} Parul University · Internship Cell`}
         </p>
       </aside>
 
@@ -209,7 +209,7 @@ export default function LoginPage() {
           </div>
 
           <p className="mt-8 text-center text-xs text-muted-foreground lg:hidden">
-            {`© ${YEAR} Parul University · Technical Events Cell`}
+            {`© ${YEAR} Parul University · Internship Cell`}
           </p>
         </div>
       </section>
