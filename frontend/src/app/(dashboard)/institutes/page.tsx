@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
-  ChevronRight, Landmark, Mail, MailWarning, MoreHorizontal, Pencil,
+  ChevronRight, Landmark, MoreHorizontal, Pencil,
   Plus, Search, Trash2, Users,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -34,22 +34,6 @@ import {
   useInstituteManagement,
   type InstituteView,
 } from "@/lib/queries/institutes";
-
-/** An alias cell: the address, or a muted "not set" that reads as a gap, not an error. */
-function AliasCell({ alias }: { alias: string }) {
-  if (!alias) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-        <MailWarning className="h-3.5 w-3.5" /> Not set
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1.5 break-all text-sm">
-      <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> {alias}
-    </span>
-  );
-}
 
 function StudentCountBadge({ count }: { count: number }) {
   if (count === 0) return <span className="text-sm text-muted-foreground tabular-nums">0</span>;
@@ -83,8 +67,7 @@ export default function InstitutesPage() {
     return items.filter(
       (i) =>
         i.code.toLowerCase().includes(q) ||
-        i.emailAlias.toLowerCase().includes(q) ||
-        i.departments.some((d) => d.name.toLowerCase().includes(q) || d.emailAlias.toLowerCase().includes(q)),
+        i.departments.some((d) => d.name.toLowerCase().includes(q)),
     );
   }, [data, search]);
 
@@ -96,10 +79,7 @@ export default function InstitutesPage() {
   const totals = useMemo(() => {
     const items = data ?? [];
     const departments = items.reduce((n, i) => n + i.departments.length, 0);
-    const missing =
-      items.filter((i) => !i.emailAlias).length +
-      items.reduce((n, i) => n + i.departments.filter((d) => !d.emailAlias).length, 0);
-    return { institutes: items.length, departments, missing };
+    return { institutes: items.length, departments };
   }, [data]);
 
   const toggle = (id: string) =>
@@ -134,7 +114,7 @@ export default function InstitutesPage() {
     <>
       <PageHeader
         title="Institute Management"
-        description="The academic hierarchy students pick from at signup, and the mailing-list alias each group receives advertisement mail on."
+        description="The academic hierarchy students pick from at signup."
         actions={
           <Button
             className="cursor-pointer"
@@ -149,7 +129,7 @@ export default function InstitutesPage() {
         <div className="relative min-w-[180px] flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search institutes, departments or aliases…"
+            placeholder="Search institutes or departments…"
             className="pl-9"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -159,11 +139,6 @@ export default function InstitutesPage() {
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge variant="secondary" className="tabular-nums">{totals.institutes} institutes</Badge>
           <Badge variant="secondary" className="tabular-nums">{totals.departments} departments</Badge>
-          {totals.missing > 0 ? (
-            <Badge variant="secondary" className="gap-1 bg-amber-50 tabular-nums text-amber-700 ring-1 ring-inset ring-amber-200">
-              <MailWarning className="h-3 w-3" /> {totals.missing} without an alias
-            </Badge>
-          ) : null}
         </div>
       </Card>
 
@@ -211,7 +186,6 @@ export default function InstitutesPage() {
                       </Badge>
                       <StudentCountBadge count={inst.studentCount} />
                     </div>
-                    <div className="mt-1"><AliasCell alias={inst.emailAlias} /></div>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -234,7 +208,7 @@ export default function InstitutesPage() {
                           className="cursor-pointer"
                           onClick={() => { setEditInstitute(inst); setInstituteOpen(true); }}
                         >
-                          <Pencil className="h-4 w-4" /> Edit code &amp; alias
+                          <Pencil className="h-4 w-4" /> Edit code
                         </DropdownMenuItem>
                         {/* Blocked deletes stay clickable on purpose: a `disabled`
                             menu item also disables pointer events, so the reason
@@ -270,7 +244,6 @@ export default function InstitutesPage() {
                         <TableHeader className="bg-muted/40">
                           <TableRow>
                             <TableHead>Academic Department</TableHead>
-                            <TableHead>Email Alias</TableHead>
                             <TableHead className="w-24">Students</TableHead>
                             <TableHead className="w-12" />
                           </TableRow>
@@ -279,7 +252,6 @@ export default function InstitutesPage() {
                           {inst.departments.map((d) => (
                             <TableRow key={d.name}>
                               <TableCell className="font-medium text-foreground">{d.name}</TableCell>
-                              <TableCell><AliasCell alias={d.emailAlias} /></TableCell>
                               <TableCell><StudentCountBadge count={d.studentCount} /></TableCell>
                               <TableCell>
                                 <DropdownMenu>
@@ -293,7 +265,7 @@ export default function InstitutesPage() {
                                       className="cursor-pointer"
                                       onClick={() => { setDeptTarget({ institute: inst, department: d }); setDeptOpen(true); }}
                                     >
-                                      <Pencil className="h-4 w-4" /> Edit name &amp; alias
+                                      <Pencil className="h-4 w-4" /> Edit name
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                       variant="destructive"

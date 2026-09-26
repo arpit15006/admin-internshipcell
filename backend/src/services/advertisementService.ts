@@ -45,14 +45,6 @@ export interface AdvertisementDetail extends AdvertisementRow {
   requiredSkills: string[];
   interviewTime: string;
   venue: string;
-  sendEmail: boolean;
-  /**
-   * Who the broadcast went to. 'none' is a real outcome, not a missing value:
-   * TEC skips the mail entirely when an ad carries no targeting, so an empty
-   * institute list must not be read as "everyone".
-   */
-  audience: 'all' | 'institutes' | 'none';
-  targetedInstitutes: string[];
 }
 
 export interface AdvertisementApplicantRow {
@@ -132,23 +124,6 @@ export async function getAdvertisement(id: string): Promise<AdvertisementDetail>
     .collection('applications')
     .countDocuments({ advertisementId: String(id) });
 
-  // targeting is an optional sub-document written by TEC; read it defensively.
-  // Its institutes are objects ({ code, allDepartments, departments }), not
-  // strings, so pull the code out of each.
-  const targeting = d.targeting as Record<string, unknown> | undefined;
-  const targetedInstitutes = Array.isArray(targeting?.institutes)
-    ? (targeting.institutes as unknown[])
-        .map((x) => str((x as Record<string, unknown>)?.code))
-        .filter(Boolean)
-    : [];
-  const audience: AdvertisementDetail['audience'] = !targeting
-    ? 'none'
-    : targeting.allInstitutes === true
-      ? 'all'
-      : targetedInstitutes.length
-        ? 'institutes'
-        : 'none';
-
   return {
     ...toRow(d, applicationsCount),
     description: str(d.description),
@@ -159,9 +134,6 @@ export async function getAdvertisement(id: string): Promise<AdvertisementDetail>
       : [],
     interviewTime: str(d.interviewTime),
     venue: str(d.venue),
-    sendEmail: d.sendEmail === true,
-    audience,
-    targetedInstitutes,
   };
 }
 

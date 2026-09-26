@@ -1,10 +1,9 @@
 /**
  * Master-data seed for the college restructure (see CHANGE_REQUESTS.md):
  *   1. Fills in institutes + academic departments (institutes collection) from
- *      src/data/institutes.json  (student signup + ad audience targeting).
+ *      src/data/institutes.json  (student signup).
  *   2. Upserts the administrative departments from src/data/adminDepartments.json
  *      (placement/coordinators).
- *   3. Stores the university-wide email alias in the settings singleton.
  *
  * SAFE + idempotent: this seed only ADDS master data. It never deletes
  * students, applications, trainings, notifications or users, so it can be
@@ -12,12 +11,9 @@
  *
  * Institutes are INSERT-ONLY. Admin > Institute Management is the authority on
  * them, so a re-run adds an institute the database is missing and appends
- * departments missing from one it has — it never renames, deletes, or
- * overwrites an alias someone set in the UI. Institute codes and department
- * names are plain text on every student record; an overwrite would orphan them.
- *
- * To load the college's real email aliases in bulk, use the alias-only seed
- * instead: npm run seed:aliases  (dry run by default, see src/seedAliases.ts).
+ * departments missing from one it has — it never renames or deletes anything
+ * set in the UI. Institute codes and department names are plain text on every
+ * student record; an overwrite would orphan them.
  *
  * Run with: npm run seed:master
  * The DESTRUCTIVE demo-data wipe is a separate script: npm run seed:wipe-demo
@@ -31,8 +27,7 @@ import { makeId, nowIso } from './utils/ids';
 import { logger } from './config/logger';
 
 interface InstitutesFile {
-  universityAlias: string;
-  institutes: Array<{ code: string; emailAlias: string; departments: Array<{ name: string; emailAlias: string }> }>;
+  institutes: Array<{ code: string; departments: Array<{ name: string }> }>;
 }
 interface AdminDeptsFile {
   departments: string[];
@@ -40,8 +35,6 @@ interface AdminDeptsFile {
 
 async function main() {
   await connectMongo();
-  const db = mongoose.connection.db;
-  if (!db) throw new Error('No DB connection');
 
   const dataDir = path.resolve(__dirname, 'data');
   const inst = JSON.parse(fs.readFileSync(path.join(dataDir, 'institutes.json'), 'utf8')) as InstitutesFile;
@@ -50,11 +43,10 @@ async function main() {
 
   // --- 1. Institutes (insert-only; the Admin portal owns this data) -----------
   //
-  // The UI is authoritative. Institutes, their departments and their email
-  // aliases are managed from Admin > Institute Management, so this seed only
-  // FILLS GAPS: it inserts institutes the database does not have and appends
-  // departments missing from one it does. It never renames, never deletes, and
-  // never overwrites an alias someone has already set.
+  // The UI is authoritative. Institutes and their departments are managed from
+  // Admin > Institute Management, so this seed only FILLS GAPS: it inserts
+  // institutes the database does not have and appends departments missing from
+  // one it does. It never renames and never deletes.
   //
   // That matters because institute codes and department names are stored as
   // plain text on every student record — an overwrite here would orphan them.
@@ -67,7 +59,6 @@ async function main() {
       await InstituteModel.create({
         id: makeId('inst'),
         code: i.code,
-        emailAlias: i.emailAlias ?? '',
         departments: i.departments ?? [],
         createdAt: ts,
         updatedAt: ts,
@@ -115,19 +106,6 @@ async function main() {
     );
   }
   logger.info(`Administrative departments seeded: ${adm.departments.length}`);
-
-  // --- 3. University-wide email alias -> settings singleton ------------------
-  // This value previously sat unused in institutes.json. The TEC ad broadcast
-  // reads it from here for the "Parul University" (everyone) audience toggle,
-  // so swapping in the real alias is a data change, not a code change.
-  if (inst.universityAlias) {
-    await db.collection('settings').updateOne(
-      { _key: 'singleton' },
-      { $set: { universityEmailAlias: inst.universityAlias, updatedAt: ts } },
-      { upsert: true },
-    );
-    logger.info(`University email alias set: ${inst.universityAlias}`);
-  }
 
   logger.info('Master seed complete.');
   await mongoose.disconnect();

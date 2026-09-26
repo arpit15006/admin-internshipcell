@@ -1,1081 +1,830 @@
 {
-  "universityAlias": "collegepurposeparul@gmail.com",
   "institutes": [
     {
       "code": "AHMC",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Homeopathic",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Homeopathic"
         }
       ]
     },
     {
       "code": "APC",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Physiotherapy",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Physiotherapy"
         }
       ]
     },
     {
       "code": "COA",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Agriculture",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Agriculture"
         }
       ]
     },
     {
       "code": "IPS",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Pharmaceutical Analysis",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Analysis"
         },
         {
-          "name": "Pharmaceutical Chemistry",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Chemistry"
         },
         {
-          "name": "Pharmaceutical Quality Assurance",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Quality Assurance"
         },
         {
-          "name": "Pharmaceutics",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutics"
         },
         {
-          "name": "Pharmacognosy",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacognosy"
         },
         {
-          "name": "Pharmacology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacology"
         },
         {
-          "name": "Pharmacy Practice",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacy Practice"
         },
         {
-          "name": "Quality Assurance",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Quality Assurance"
         },
         {
-          "name": "Regulatory Affairs",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Regulatory Affairs"
         }
       ]
     },
     {
       "code": "JNHMC",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Anatomy",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Anatomy"
         },
         {
-          "name": "Community Medicine",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Community Medicine"
         },
         {
-          "name": "Forensic Medicine and Toxicology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Forensic Medicine and Toxicology"
         },
         {
-          "name": "Homoeopathic Materia Medica",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Homoeopathic Materia Medica"
         },
         {
-          "name": "Homoeopathic Pharmacy",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Homoeopathic Pharmacy"
         },
         {
-          "name": "Obstetrice and Gynaecology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Obstetrice and Gynaecology"
         },
         {
-          "name": "Organon of Medicine",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Organon of Medicine"
         },
         {
-          "name": "Pathology and Microbiology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pathology and Microbiology"
         },
         {
-          "name": "Physiology and Biochemistry",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Physiology and Biochemistry"
         },
         {
-          "name": "Practice of Medicine",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Practice of Medicine"
         },
         {
-          "name": "Repertory",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Repertory"
         },
         {
-          "name": "Research Methodology and Biostatistics",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Research Methodology and Biostatistics"
         },
         {
-          "name": "Surgery",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Surgery"
         }
       ]
     },
     {
       "code": "PCPR",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Pharmaceutical Analysis",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Analysis"
         },
         {
-          "name": "Pharmaceutical Chemistry",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Chemistry"
         },
         {
-          "name": "Pharmaceutical Quality Assurance",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Quality Assurance"
         },
         {
-          "name": "Pharmaceutics",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutics"
         },
         {
-          "name": "Pharmacognosy",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacognosy"
         },
         {
-          "name": "Pharmacology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacology"
         },
         {
-          "name": "Pharmacy Practice",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacy Practice"
         },
         {
-          "name": "Quality Assurance",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Quality Assurance"
         },
         {
-          "name": "Regulatory Affairs",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Regulatory Affairs"
         }
       ]
     },
     {
       "code": "PIA",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Agada Tantra",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Agada Tantra"
         },
         {
-          "name": "Ayurved Samhita and Siddhant",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Ayurved Samhita and Siddhant"
         },
         {
-          "name": "Dravyaguna Vigyan",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Dravyaguna Vigyan"
         },
         {
-          "name": "Kaumarabhritya",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Kaumarabhritya"
         },
         {
-          "name": "Kayachikitsa",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Kayachikitsa"
         },
         {
-          "name": "Kriya Sharir",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Kriya Sharir"
         },
         {
-          "name": "Panchakarma",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Panchakarma"
         },
         {
-          "name": "Prasuti Tantra evum Stree Roga",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Prasuti Tantra evum Stree Roga"
         },
         {
-          "name": "Rachana Sharir",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Rachana Sharir"
         },
         {
-          "name": "Rasashastra and Bhaishajya Kalpana",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Rasashastra and Bhaishajya Kalpana"
         },
         {
-          "name": "Roga Nidana evum Vikruti Vigyan",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Roga Nidana evum Vikruti Vigyan"
         },
         {
-          "name": "Shalakya Tantra",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Shalakya Tantra"
         },
         {
-          "name": "Shalya Tantra",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Shalya Tantra"
         },
         {
-          "name": "Swasthvritta and Yoga",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Swasthvritta and Yoga"
         }
       ]
     },
     {
       "code": "PIAHS",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Biomedical Informatics and Medical Coding",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Biomedical Informatics and Medical Coding"
         },
         {
-          "name": "Medical Laboratory and Life Sciences",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Medical Laboratory and Life Sciences"
         },
         {
-          "name": "Medical Radiology Imaging and Therapeutic Technology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Medical Radiology Imaging and Therapeutic Technology"
         },
         {
-          "name": "Medical Technology and Health Sciences",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Medical Technology and Health Sciences"
         },
         {
-          "name": "Ophthalmic Sciences",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Ophthalmic Sciences"
         },
         {
-          "name": "Surgical Technology and Emergency Sciences",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Surgical Technology and Emergency Sciences"
         }
       ]
     },
     {
       "code": "PIAR",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Architecture and Planning",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Architecture and Planning"
         }
       ]
     },
     {
       "code": "PIAS",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Chemistry",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Chemistry"
         },
         {
-          "name": "Earth and Environmental Science",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Earth and Environmental Science"
         },
         {
-          "name": "Food Technology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Food Technology"
         },
         {
-          "name": "Forensic Science",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Forensic Science"
         },
         {
-          "name": "Life Sciences",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Life Sciences"
         },
         {
-          "name": "Microbiology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Microbiology"
         },
         {
-          "name": "Nutrition and Dietetics",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Nutrition and Dietetics"
         },
         {
-          "name": "Physics",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Physics"
         }
       ]
     },
     {
       "code": "PIAyR",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Agada Tantra",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Agada Tantra"
         },
         {
-          "name": "Ayurved Samhita and Siddhant",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Ayurved Samhita and Siddhant"
         },
         {
-          "name": "Dravyaguna Vigyan",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Dravyaguna Vigyan"
         },
         {
-          "name": "Kaumarabhritya",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Kaumarabhritya"
         },
         {
-          "name": "Kayachikitsa",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Kayachikitsa"
         },
         {
-          "name": "Kriya Sharir",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Kriya Sharir"
         },
         {
-          "name": "Panchakarma",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Panchakarma"
         },
         {
-          "name": "Prasuti Tantra evum Stree Roga",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Prasuti Tantra evum Stree Roga"
         },
         {
-          "name": "Rachana Sharir",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Rachana Sharir"
         },
         {
-          "name": "Rasashastra and Bhaishajya Kalpana",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Rasashastra and Bhaishajya Kalpana"
         },
         {
-          "name": "Roga Nidana evum Vikruti Vigyan",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Roga Nidana evum Vikruti Vigyan"
         },
         {
-          "name": "Shalakya Tantra",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Shalakya Tantra"
         },
         {
-          "name": "Shalya Tantra",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Shalya Tantra"
         },
         {
-          "name": "Swasthvritta and Yoga",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Swasthvritta and Yoga"
         }
       ]
     },
     {
       "code": "PIBA",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Bachelor of Business Administration",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Bachelor of Business Administration"
         }
       ]
     },
     {
       "code": "PIC",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Commerce",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Commerce"
         }
       ]
     },
     {
       "code": "PICA",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Bachelor of Computer Applications",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Bachelor of Computer Applications"
         },
         {
-          "name": "Master of Computer Applications",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Master of Computer Applications"
         }
       ]
     },
     {
       "code": "PID",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Animatiom and VFX",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Animatiom and VFX"
         },
         {
-          "name": "Fashion Design",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Fashion Design"
         },
         {
-          "name": "Film and TV",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Film and TV"
         },
         {
-          "name": "Foundation",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Foundation"
         },
         {
-          "name": "Interior Design",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Interior Design"
         },
         {
-          "name": "Product Design",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Product Design"
         },
         {
-          "name": "Visual Communication",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Visual Communication"
         }
       ]
     },
     {
       "code": "PIET",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Aeronautical Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Aeronautical Engineering"
         },
         {
-          "name": "Applied Sciences and Humanities",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Applied Sciences and Humanities"
         },
         {
-          "name": "Artificial Intelligence and Data Science",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Artificial Intelligence and Data Science"
         },
         {
-          "name": "Artificial Intelligence and Machine Learning",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Artificial Intelligence and Machine Learning"
         },
         {
-          "name": "Career Development Cell",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Career Development Cell"
         },
         {
-          "name": "Civil Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Civil Engineering"
         },
         {
-          "name": "Computer Science and Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Computer Science and Engineering"
         },
         {
-          "name": "Cyber Security",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Cyber Security"
         },
         {
-          "name": "Electrical Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Electrical Engineering"
         },
         {
-          "name": "Electronics and Communication",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Electronics and Communication"
         },
         {
-          "name": "Industry Embedded Programme",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Industry Embedded Programme"
         },
         {
-          "name": "Information Technology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Information Technology"
         },
         {
-          "name": "Master of Computer Applications",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Master of Computer Applications"
         },
         {
-          "name": "Mechanical Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Mechanical Engineering"
         }
       ]
     },
     {
       "code": "PIETDS",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Aeronautical Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Aeronautical Engineering"
         },
         {
-          "name": "Applied Sciences and Humanities",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Applied Sciences and Humanities"
         },
         {
-          "name": "Civil Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Civil Engineering"
         },
         {
-          "name": "Computer Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Computer Engineering"
         },
         {
-          "name": "Electrical Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Electrical Engineering"
         },
         {
-          "name": "Electronics and Communication Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Electronics and Communication Engineering"
         },
         {
-          "name": "Mechanical Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Mechanical Engineering"
         }
       ]
     },
     {
       "code": "PIFA",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Fine Arts",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Fine Arts"
         }
       ]
     },
     {
       "code": "PIHMCT",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Hotel Management and Catering Technology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Hotel Management and Catering Technology"
         }
       ]
     },
     {
       "code": "PIHR",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Homeopathic",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Homeopathic"
         }
       ]
     },
     {
       "code": "PIL",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Law",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Law"
         }
       ]
     },
     {
       "code": "PILA",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Economics",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Economics"
         },
         {
-          "name": "English",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "English"
         },
         {
-          "name": "Geography",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Geography"
         },
         {
-          "name": "History",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "History"
         },
         {
-          "name": "Journalism and Mass Communication",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Journalism and Mass Communication"
         },
         {
-          "name": "Political Science",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Political Science"
         },
         {
-          "name": "Psychology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Psychology"
         },
         {
-          "name": "Sociology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Sociology"
         }
       ]
     },
     {
       "code": "PILIS",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Library and Information Science",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Library and Information Science"
         }
       ]
     },
     {
       "code": "PIMR",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Master of Business Administration",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Master of Business Administration"
         }
       ]
     },
     {
       "code": "PIMSR",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Anatomy",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Anatomy"
         },
         {
-          "name": "Anesthesia",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Anesthesia"
         },
         {
-          "name": "Biochemistry",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Biochemistry"
         },
         {
-          "name": "Community Medicine",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Community Medicine"
         },
         {
-          "name": "Dentistry",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Dentistry"
         },
         {
-          "name": "Dermatology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Dermatology"
         },
         {
-          "name": "Emergency Medicine",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Emergency Medicine"
         },
         {
-          "name": "Forensic Medicine",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Forensic Medicine"
         },
         {
-          "name": "General Medicine",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "General Medicine"
         },
         {
-          "name": "General Surgery",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "General Surgery"
         },
         {
-          "name": "Microbiology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Microbiology"
         },
         {
-          "name": "Obstetrics and Gynecology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Obstetrics and Gynecology"
         },
         {
-          "name": "Ophthalmology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Ophthalmology"
         },
         {
-          "name": "Orthopedics",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Orthopedics"
         },
         {
-          "name": "Otorhinolaryngology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Otorhinolaryngology"
         },
         {
-          "name": "Pathology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pathology"
         },
         {
-          "name": "Pediatric",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pediatric"
         },
         {
-          "name": "Pharmacology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacology"
         },
         {
-          "name": "Physiology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Physiology"
         },
         {
-          "name": "Psychiatry",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Psychiatry"
         },
         {
-          "name": "Radiology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Radiology"
         },
         {
-          "name": "Respiratory Medicine",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Respiratory Medicine"
         }
       ]
     },
     {
       "code": "PIN",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Child Health Nursing",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Child Health Nursing"
         },
         {
-          "name": "Community Health Nursing",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Community Health Nursing"
         },
         {
-          "name": "Medical Surgical Nursing",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Medical Surgical Nursing"
         },
         {
-          "name": "Mental Helath Nursing",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Mental Helath Nursing"
         },
         {
-          "name": "Nursing",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Nursing"
         },
         {
-          "name": "Obstetrics and Gynaecological Nursing",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Obstetrics and Gynaecological Nursing"
         }
       ]
     },
     {
       "code": "PINR",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Child Health Nursing",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Child Health Nursing"
         },
         {
-          "name": "Community Health Nursing",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Community Health Nursing"
         },
         {
-          "name": "Medical Surgical Nursing",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Medical Surgical Nursing"
         },
         {
-          "name": "Mental Helath Nursing",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Mental Helath Nursing"
         },
         {
-          "name": "Obstetrics and Gynaecological Nursing",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Obstetrics and Gynaecological Nursing"
         }
       ]
     },
     {
       "code": "PIP",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Pharmaceutical Analysis",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Analysis"
         },
         {
-          "name": "Pharmaceutical Chemistry",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Chemistry"
         },
         {
-          "name": "Pharmaceutical Quality Assurance",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Quality Assurance"
         },
         {
-          "name": "Pharmaceutics",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutics"
         },
         {
-          "name": "Pharmacognosy",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacognosy"
         },
         {
-          "name": "Pharmacology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacology"
         },
         {
-          "name": "Pharmacy Practice",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacy Practice"
         },
         {
-          "name": "Quality Assurance",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Quality Assurance"
         },
         {
-          "name": "Regulatory Affairs",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Regulatory Affairs"
         }
       ]
     },
     {
       "code": "PIPA",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Performing Arts",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Performing Arts"
         }
       ]
     },
     {
       "code": "PIPER",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Pharmaceutical Analysis",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Analysis"
         },
         {
-          "name": "Pharmaceutical Chemistry",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Chemistry"
         },
         {
-          "name": "Pharmaceutical Quality Assurance",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Quality Assurance"
         },
         {
-          "name": "Pharmaceutics",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutics"
         },
         {
-          "name": "Pharmacognosy",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacognosy"
         },
         {
-          "name": "Pharmacology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacology"
         },
         {
-          "name": "Pharmacy Practice",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacy Practice"
         },
         {
-          "name": "Quality Assurance",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Quality Assurance"
         },
         {
-          "name": "Regulatory Affairs",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Regulatory Affairs"
         }
       ]
     },
     {
       "code": "PIPH",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Public Health",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Public Health"
         }
       ]
     },
     {
       "code": "PIPR",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Pharmaceutical Chemistry",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Chemistry"
         },
         {
-          "name": "Pharmaceutical Quality Assurance",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutical Quality Assurance"
         },
         {
-          "name": "Pharmaceutics",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmaceutics"
         },
         {
-          "name": "Pharmacognosy",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacognosy"
         },
         {
-          "name": "Pharmacology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacology"
         },
         {
-          "name": "Pharmacy Practice",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacy Practice"
         },
         {
-          "name": "Quality Assurance",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Quality Assurance"
         },
         {
-          "name": "Regulatory Affairs",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Regulatory Affairs"
         }
       ]
     },
     {
       "code": "PIPT",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Physiotherapy",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Physiotherapy"
         }
       ]
     },
     {
       "code": "PIPTR",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Physiotherapy",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Physiotherapy"
         }
       ]
     },
     {
       "code": "PISW",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Social Work",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Social Work"
         }
       ]
     },
     {
       "code": "PIT",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Agricultural Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Agricultural Engineering"
         },
         {
-          "name": "Applied Sciences and Humanities",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Applied Sciences and Humanities"
         },
         {
-          "name": "Artificial Intelligence and Machine Learning",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Artificial Intelligence and Machine Learning"
         },
         {
-          "name": "Automobile Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Automobile Engineering"
         },
         {
-          "name": "Biomedical Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Biomedical Engineering"
         },
         {
-          "name": "Biotechnology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Biotechnology"
         },
         {
-          "name": "Career Development Cell",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Career Development Cell"
         },
         {
-          "name": "Chemical Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Chemical Engineering"
         },
         {
-          "name": "Civil Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Civil Engineering"
         },
         {
-          "name": "Computer Science and Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Computer Science and Engineering"
         },
         {
-          "name": "Dairy Technology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Dairy Technology"
         },
         {
-          "name": "Electrical Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Electrical Engineering"
         },
         {
-          "name": "Food Technology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Food Technology"
         },
         {
-          "name": "Mechatronics Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Mechatronics Engineering"
         },
         {
-          "name": "Petroleum Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Petroleum Engineering"
         },
         {
-          "name": "Robotics and Automation",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Robotics and Automation"
         }
       ]
     },
     {
       "code": "PPI",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Applied Sciences and Humanities",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Applied Sciences and Humanities"
         },
         {
-          "name": "Computer Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Computer Engineering"
         },
         {
-          "name": "Electrical Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Electrical Engineering"
         },
         {
-          "name": "Electronics And Communiaction Engg",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Electronics And Communiaction Engg"
         },
         {
-          "name": "Information Technology",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Information Technology"
         },
         {
-          "name": "Mechanical Engineering",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Mechanical Engineering"
         }
       ]
     },
     {
       "code": "RHMC",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Homeopathic",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Homeopathic"
         }
       ]
     },
     {
       "code": "SOP",
-      "emailAlias": "collegepurposeparul@gmail.com",
       "departments": [
         {
-          "name": "Pharmacy",
-          "emailAlias": "collegepurposeparul@gmail.com"
+          "name": "Pharmacy"
         }
       ]
     }

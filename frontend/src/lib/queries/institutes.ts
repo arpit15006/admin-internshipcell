@@ -20,9 +20,8 @@ const KEY = "institutes-manage";
 export interface InstituteView {
   id: string;
   code: string;
-  emailAlias: string;
   studentCount: number;
-  departments: Array<{ name: string; emailAlias: string; studentCount: number }>;
+  departments: Array<{ name: string; studentCount: number }>;
 }
 
 export function useInstituteManagement() {
@@ -40,7 +39,7 @@ function useApplyResult() {
   const qc = useQueryClient();
   return (next: InstituteView[]) => {
     qc.setQueryData([KEY], next);
-    // The signup/targeting picker is a different projection of the same data.
+    // The signup picker is a different projection of the same data.
     qc.invalidateQueries({ queryKey: ["institutes"] });
     qc.invalidateQueries({ queryKey: ["audit"] });
   };
@@ -83,10 +82,15 @@ export function useAddInstituteDepartment() {
 export function useUpdateInstituteDepartment() {
   const apply = useApplyResult();
   return useMutation({
-    // The department is addressed by its current name, so it is encoded here
-    // rather than interpolated raw — names contain "&", spaces and dots.
-    mutationFn: ({ id, name, ...input }: UpdateInstituteDepartmentInput & { id: string; name: string }) =>
-      api.patch<InstituteView[]>(`/institutes/${id}/departments/${encodeURIComponent(name)}`, input),
+    // The department is addressed by its CURRENT name in the path and the new
+    // one travels in the body. They used to share one `name` key, so a rename
+    // put the new name in the path and the server answered "not found".
+    // Encoded rather than interpolated raw — names contain "&", spaces and dots.
+    mutationFn: ({ id, name, newName }: { id: string; name: string; newName: string }) =>
+      api.patch<InstituteView[]>(
+        `/institutes/${id}/departments/${encodeURIComponent(name)}`,
+        { name: newName } satisfies UpdateInstituteDepartmentInput,
+      ),
     onSuccess: apply,
   });
 }

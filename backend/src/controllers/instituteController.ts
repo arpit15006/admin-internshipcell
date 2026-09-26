@@ -10,11 +10,7 @@ import * as svc from '../services/instituteService';
 import { actorFrom } from '../middleware/auth';
 import { ok } from '../utils/http';
 
-/**
- * GET /api/institutes — the cascading Institute → Department picker.
- * Email aliases are deliberately NOT exposed here: this feeds dropdowns across
- * the app, and a routing address has no business travelling with them.
- */
+/** GET /api/institutes — the cascading Institute → Department picker. */
 export async function list(_req: Request, res: Response) {
   const rows = await InstituteModel.find().lean();
   const data = rows
@@ -30,7 +26,7 @@ export async function list(_req: Request, res: Response) {
   return ok(res, data);
 }
 
-/** Management view: adds aliases and the student counts that gate deletion. */
+/** Management view: adds the student counts that gate deletion. */
 export const institutes = {
   manage: async (_req: Request, res: Response) => ok(res, await svc.listInstitutes()),
 

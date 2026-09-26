@@ -137,15 +137,12 @@ export const DepartmentModel = makeModel<Department_>('Department', departmentSc
 
 // ---------------------------------------------------------------------------
 // Institute — academic hierarchy (institute → academic departments) used for
-// student signup and advertisement audience targeting/mail. Admin-owned master
-// data seeded from the college sheet; email aliases are placeholders until the
-// college provides the real group addresses.
+// student signup. Admin-owned master data seeded from the college sheet.
 // ---------------------------------------------------------------------------
 export interface InstituteDoc {
   id: string;
   code: string;
-  emailAlias: string;
-  departments: Array<{ name: string; emailAlias: string }>;
+  departments: Array<{ name: string }>;
   createdAt: string;
   updatedAt: string;
 }
@@ -153,9 +150,8 @@ const instituteSchema = new Schema(
   {
     id: idField,
     code: { type: String, required: true, unique: true, index: true },
-    emailAlias: { type: String, default: '' },
     departments: {
-      type: [{ _id: false, name: { type: String, required: true }, emailAlias: { type: String, default: '' } }],
+      type: [{ _id: false, name: { type: String, required: true } }],
       default: [],
     },
     createdAt: { type: String, required: true },

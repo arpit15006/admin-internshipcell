@@ -13,7 +13,7 @@ import { institutes, list } from '../controllers/instituteController';
 
 export const instituteRouter = Router();
 
-// Picker feed — no aliases, no counts.
+// Picker feed — no counts.
 instituteRouter.get('/', asyncHandler(list));
 
 // Management surface. Destructive operations are blocked by the service while

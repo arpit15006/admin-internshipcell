@@ -335,7 +335,7 @@ export const mongoSettingsRepo: SettingsRepository = {
     // Project the stored document onto the current shape instead of returning
     // it as-is. The row outlives the code: it still carries fields that were
     // removed (portal name, token lifetimes, rate limit, session timeout), plus
-    // internal keys (_key, universityEmailAlias) that the client has no
+    // internal keys (_key) that the client has no
     // business seeing. Reading this way needs no migration and cannot leak a
     // field somebody adds to the document later.
     // Each field is picked by name rather than spread, so a legacy key stored

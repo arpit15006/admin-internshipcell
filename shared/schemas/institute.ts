@@ -4,11 +4,6 @@ import { idSchema } from './common';
 /**
  * Institute master data — the academic side: 39 institutes, each holding the
  * academic departments students pick at signup.
- *
- * `emailAlias` is the group mailing list an advertisement broadcast is sent to.
- * It is OPTIONAL everywhere: the University supplies these gradually, and a
- * group without an alias is simply skipped when mail goes out rather than being
- * redirected somewhere unintended.
  */
 
 /** Institute codes are stored verbatim on every student record. */
@@ -25,35 +20,26 @@ const departmentNameSchema = z
   .min(1, 'Department name is required')
   .max(200, 'Department name must be at most 200 characters');
 
-/** Blank clears the alias; otherwise it must look like an address. */
-const aliasSchema = z
-  .union([z.literal(''), z.string().trim().email('Enter a valid email address').max(200)])
-  .optional();
-
 export const createInstituteSchema = z.object({
   code: codeSchema,
-  emailAlias: aliasSchema,
 });
 export type CreateInstituteInput = z.infer<typeof createInstituteSchema>;
 
 export const updateInstituteSchema = z
   .object({
     code: codeSchema.optional(),
-    emailAlias: aliasSchema,
   })
   .refine((d) => Object.keys(d).length > 0, { message: 'No fields to update' });
 export type UpdateInstituteInput = z.infer<typeof updateInstituteSchema>;
 
 export const createInstituteDepartmentSchema = z.object({
   name: departmentNameSchema,
-  emailAlias: aliasSchema,
 });
 export type CreateInstituteDepartmentInput = z.infer<typeof createInstituteDepartmentSchema>;
 
 export const updateInstituteDepartmentSchema = z
   .object({
     name: departmentNameSchema.optional(),
-    emailAlias: aliasSchema,
   })
   .refine((d) => Object.keys(d).length > 0, { message: 'No fields to update' });
 export type UpdateInstituteDepartmentInput = z.infer<typeof updateInstituteDepartmentSchema>;

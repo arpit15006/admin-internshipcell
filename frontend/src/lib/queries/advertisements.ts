@@ -48,10 +48,6 @@ export interface AdvertisementDetail extends AdvertisementRow {
   requiredSkills: string[];
   interviewTime: string;
   venue: string;
-  sendEmail: boolean;
-  /** 'none' means no mail went out — TEC skips an ad that carries no targeting. */
-  audience: "all" | "institutes" | "none";
-  targetedInstitutes: string[];
 }
 
 export function useAdvertisements() {

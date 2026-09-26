@@ -162,24 +162,6 @@ export default function AdvertisementDetailPage({ params }: { params: Promise<{ 
               <p className="mt-2 text-sm text-muted-foreground">None listed.</p>
             )}
           </div>
-          <Separator />
-          <div>
-            <h3 className="text-sm font-semibold">Email Audience</h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {!ad.sendEmail
-                ? "Email notification was switched off for this advertisement."
-                : ad.audience === "all"
-                  ? "Sent to the university-wide mailing list."
-                  : ad.audience === "institutes"
-                    ? `Sent to the mailing lists of ${ad.targetedInstitutes.length} institute${ad.targetedInstitutes.length === 1 ? "" : "s"}.`
-                    : "No audience was selected, so no mail was sent."}
-            </p>
-            {ad.targetedInstitutes.length ? (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {ad.targetedInstitutes.map((c) => <Badge key={c} variant="secondary">{c}</Badge>)}
-              </div>
-            ) : null}
-          </div>
         </Card>
       </div>
 

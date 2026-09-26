@@ -5,7 +5,7 @@ import type {
   UpdateInstituteInput,
 } from '@admin/shared';
 import { InstituteModel, StudentModel, type InstituteDoc } from '../db/models';
-import { ConflictError, NotFoundError, ValidationError } from '../utils/errors';
+import { ConflictError, NotFoundError } from '../utils/errors';
 import { makeId, nowIso } from '../utils/ids';
 import { recordAudit } from './auditService';
 import type { ActorContext } from './context';
@@ -18,18 +18,13 @@ import type { ActorContext } from './context';
  * undone by the database: it would leave existing students pointing at a value
  * the master list no longer contains. Every destructive operation here is
  * therefore blocked while any student is attached, and the error says how many.
- *
- * Email aliases are optional at every level. The University supplies them
- * gradually, and a group with no alias is skipped when an advertisement is
- * broadcast rather than being redirected to some catch-all address.
  */
 
 export interface InstituteView {
   id: string;
   code: string;
-  emailAlias: string;
   studentCount: number;
-  departments: Array<{ name: string; emailAlias: string; studentCount: number }>;
+  departments: Array<{ name: string; studentCount: number }>;
 }
 
 /** How many students sit on each (institute code, department name) pair. */
@@ -60,12 +55,10 @@ export async function listInstitutes(): Promise<InstituteView[]> {
       return {
         id: String(i.id),
         code,
-        emailAlias: String(i.emailAlias ?? ''),
         studentCount: counts.byInstitute.get(code) ?? 0,
         departments: (i.departments ?? [])
           .map((d) => ({
             name: String(d?.name ?? '').trim(),
-            emailAlias: String(d?.emailAlias ?? ''),
             studentCount: counts.byPair.get(`${code}::${String(d?.name ?? '').trim().toLowerCase()}`) ?? 0,
           }))
           .filter((d) => d.name)
@@ -90,8 +83,7 @@ export async function createInstitute(actor: ActorContext, input: CreateInstitut
   const doc = {
     id: makeId('inst'),
     code,
-    emailAlias: (input.emailAlias ?? '').trim(),
-    departments: [] as Array<{ name: string; emailAlias: string }>,
+    departments: [] as Array<{ name: string }>,
     createdAt: ts,
     updatedAt: ts,
   };
@@ -121,12 +113,11 @@ export async function updateInstitute(actor: ActorContext, id: string, input: Up
     if (clash) throw new ConflictError(`An institute with the code "${input.code.trim()}" already exists`);
     set.code = input.code.trim();
   }
-  if (input.emailAlias !== undefined) set.emailAlias = input.emailAlias.trim();
 
   await InstituteModel.updateOne({ id }, { $set: set });
   await recordAudit({
     actor, action: 'INSTITUTE_UPDATED', entity: 'institute', entityId: id,
-    previousValue: { code: existing.code, emailAlias: existing.emailAlias ?? '' },
+    previousValue: { code: existing.code },
     newValue: set,
   });
 }
@@ -162,7 +153,7 @@ export async function addDepartment(actor: ActorContext, id: string, input: Crea
   await InstituteModel.updateOne(
     { id },
     {
-      $push: { departments: { name: input.name.trim(), emailAlias: (input.emailAlias ?? '').trim() } },
+      $push: { departments: { name: input.name.trim() } },
       $set: { updatedAt: nowIso() },
     },
   );
@@ -197,10 +188,7 @@ export async function updateDepartment(
     }
   }
 
-  const next = {
-    name: (input.name ?? current.name).trim(),
-    emailAlias: (input.emailAlias ?? current.emailAlias ?? '').trim(),
-  };
+  const next = { name: (input.name ?? current.name).trim() };
   await InstituteModel.updateOne(
     { id },
     { $set: { [`departments.${idx}`]: next, updatedAt: nowIso() } },
@@ -235,11 +223,4 @@ export async function deleteDepartment(actor: ActorContext, id: string, name: st
     actor, action: 'INSTITUTE_DEPARTMENT_DELETED', entity: 'institute', entityId: id,
     previousValue: { institute: doc.code, ...current },
   });
-}
-
-/** Guard against a validation gap: an alias must never silently be an object. */
-export function assertAliasShape(v: unknown): void {
-  if (v !== undefined && typeof v !== 'string') {
-    throw new ValidationError('Email alias must be text');
-  }
 }

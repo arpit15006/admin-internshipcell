@@ -26,9 +26,10 @@ export interface DepartmentTarget {
 }
 
 /**
- * Add an academic department to an institute, or edit one's name and alias.
+ * Add an academic department to an institute, or rename one.
  * Like the institute code, the name is locked once students have signed up
- * under it — their records store the name as plain text.
+ * under it — their records store the name as plain text — and with the name
+ * locked Save is disabled, since there is nothing else to change.
  */
 export function InstituteDepartmentDialog({
   open, onOpenChange, target,
@@ -48,12 +49,12 @@ export function InstituteDepartmentDialog({
     formState: { errors, isSubmitting },
   } = useForm<CreateInstituteDepartmentInput>({
     resolver: zodResolver(createInstituteDepartmentSchema) as never,
-    defaultValues: { name: "", emailAlias: "" },
+    defaultValues: { name: "" },
   });
 
   useEffect(() => {
     if (open) {
-      reset(existing ? { name: existing.name, emailAlias: existing.emailAlias } : { name: "", emailAlias: "" });
+      reset(existing ? { name: existing.name } : { name: "" });
     }
   }, [open, existing, reset]);
 
@@ -61,8 +62,9 @@ export function InstituteDepartmentDialog({
     if (!target) return;
     try {
       if (isEdit && existing) {
-        const payload = nameLocked ? { emailAlias: values.emailAlias } : values;
-        await update.mutateAsync({ id: target.institute.id, name: existing.name, ...payload });
+        if (nameLocked) return; // nothing editable; Save is disabled anyway
+        // `name` in the route is the CURRENT name; the body carries the new one.
+        await update.mutateAsync({ id: target.institute.id, name: existing.name, newName: values.name });
         toast.success("Department updated");
       } else {
         await add.mutateAsync({ id: target.institute.id, ...values });
@@ -107,27 +109,10 @@ export function InstituteDepartmentDialog({
             ) : null}
             {errors.name ? <p className="text-xs text-destructive">{errors.name.message}</p> : null}
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="dept-alias">Email Alias</Label>
-            <Input
-              id="dept-alias"
-              type="email"
-              placeholder="cse.piet@paruluniversity.ac.in"
-              aria-invalid={!!errors.emailAlias}
-              {...register("emailAlias")}
-            />
-            <p className="text-xs text-muted-foreground">
-              Optional, but note there is no fallback: when an advertisement is targeted at this
-              department specifically and it has no alias, that group is skipped and logged rather
-              than mailed elsewhere. The institute&apos;s own alias is used only when the ad targets
-              the whole institute.
-            </p>
-            {errors.emailAlias ? <p className="text-xs text-destructive">{errors.emailAlias.message}</p> : null}
-          </div>
         </form>
         <DialogFooter>
           <Button variant="outline" className="cursor-pointer" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit" form="institute-dept-form" className="cursor-pointer" disabled={isSubmitting}>
+          <Button type="submit" form="institute-dept-form" className="cursor-pointer" disabled={isSubmitting || nameLocked}>
             {isSubmitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : isEdit ? "Save Changes" : "Add Department"}
           </Button>
         </DialogFooter>

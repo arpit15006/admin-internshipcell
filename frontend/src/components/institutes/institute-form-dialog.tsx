@@ -17,12 +17,13 @@ import { ApiError } from "@/lib/api";
 import { useCreateInstitute, useUpdateInstitute, type InstituteView } from "@/lib/queries/institutes";
 
 /**
- * Create an institute, or edit an existing one's code and email alias.
+ * Create an institute, or rename an existing one's code.
  *
  * The code is locked once students are attached to it: every student record
  * stores the institute as plain text, so renaming it here would leave those
- * students pointing at an institute that no longer exists. The alias stays
- * editable either way — that is the whole point of this screen.
+ * students pointing at an institute that no longer exists. With the code locked
+ * there is nothing left to change, so Save is disabled rather than sending an
+ * empty update.
  */
 export function InstituteFormDialog({
   open, onOpenChange, initial,
@@ -41,21 +42,20 @@ export function InstituteFormDialog({
     formState: { errors, isSubmitting },
   } = useForm<CreateInstituteInput>({
     resolver: zodResolver(createInstituteSchema) as never,
-    defaultValues: { code: "", emailAlias: "" },
+    defaultValues: { code: "" },
   });
 
   useEffect(() => {
     if (open) {
-      reset(initial ? { code: initial.code, emailAlias: initial.emailAlias } : { code: "", emailAlias: "" });
+      reset(initial ? { code: initial.code } : { code: "" });
     }
   }, [open, initial, reset]);
 
   const onSubmit = async (values: CreateInstituteInput) => {
     try {
       if (isEdit && initial) {
-        // Don't send a code the server would refuse anyway.
-        const payload = codeLocked ? { emailAlias: values.emailAlias } : values;
-        await update.mutateAsync({ id: initial.id, ...payload });
+        if (codeLocked) return; // nothing editable; Save is disabled anyway
+        await update.mutateAsync({ id: initial.id, ...values });
         toast.success("Institute updated");
       } else {
         await create.mutateAsync(values);
@@ -78,7 +78,7 @@ export function InstituteFormDialog({
         <DialogHeader>
           <DialogTitle>{isEdit ? "Edit Institute" : "Add Institute"}</DialogTitle>
           <DialogDescription>
-            Students pick an institute at signup, and advertisement emails go to its alias.
+            Students pick an institute at signup.
           </DialogDescription>
         </DialogHeader>
         <form id="institute-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
@@ -100,25 +100,10 @@ export function InstituteFormDialog({
             ) : null}
             {errors.code ? <p className="text-xs text-destructive">{errors.code.message}</p> : null}
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="emailAlias">Email Alias</Label>
-            <Input
-              id="emailAlias"
-              type="email"
-              placeholder="piet.tec@paruluniversity.ac.in"
-              aria-invalid={!!errors.emailAlias}
-              {...register("emailAlias")}
-            />
-            <p className="text-xs text-muted-foreground">
-              Optional. Leave it blank until the University supplies the group address — an institute
-              without one is skipped when advertisement mail goes out, never mailed somewhere else.
-            </p>
-            {errors.emailAlias ? <p className="text-xs text-destructive">{errors.emailAlias.message}</p> : null}
-          </div>
         </form>
         <DialogFooter>
           <Button variant="outline" className="cursor-pointer" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit" form="institute-form" className="cursor-pointer" disabled={isSubmitting}>
+          <Button type="submit" form="institute-form" className="cursor-pointer" disabled={isSubmitting || codeLocked}>
             {isSubmitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : isEdit ? "Save Changes" : "Add Institute"}
           </Button>
         </DialogFooter>
