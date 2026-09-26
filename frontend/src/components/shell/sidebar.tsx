@@ -18,7 +18,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           alt="Parul University — NAAC A++"
           width={358}
           height={70}
-          className="h-8 w-auto shrink-0"
+          className="h-9 w-auto max-w-full shrink-0"
           priority
         />
       </div>
