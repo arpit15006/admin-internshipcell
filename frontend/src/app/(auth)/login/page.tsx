@@ -62,11 +62,11 @@ export default function LoginPage() {
       <aside className="relative hidden flex-col justify-center border-r border-border bg-muted/40 px-12 py-12 lg:flex xl:px-16">
         <div className="max-w-md lg:-translate-y-24">
           <Image
-            src="/parul-university.svg"
-            alt="Parul University"
-            width={560}
-            height={150}
-            className="-ml-4 -mb-8 h-40 w-auto object-contain xl:h-44"
+            src="/parul-university-logo.svg"
+            alt="Parul University — NAAC A++"
+            width={358}
+            height={70}
+            className="mb-10 h-14 w-auto xl:h-16"
             priority
           />
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
@@ -106,11 +106,11 @@ export default function LoginPage() {
           {/* Compact logo — mobile only (panel is hidden < lg) */}
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <Image
-              src="/parul-university.svg"
-              alt="Parul University"
-              width={160}
-              height={40}
-              className="h-9 w-auto object-contain"
+              src="/parul-university-logo.svg"
+              alt="Parul University — NAAC A++"
+              width={358}
+              height={70}
+              className="h-9 w-auto"
               priority
             />
           </div>
