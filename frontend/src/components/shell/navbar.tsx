@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarContent } from "./sidebar";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Breadcrumbs } from "./breadcrumbs";
 import { NotificationBell } from "./notification-bell";
 import { CommandMenu } from "./command-menu";
@@ -46,6 +47,9 @@ export function Navbar() {
           <SidebarContent />
         </SheetContent>
       </Sheet>
+
+      {/* Desktop sidebar collapse toggle — the mobile menu above covers < lg */}
+      <SidebarTrigger className="hidden cursor-pointer lg:inline-flex" />
 
       {/* Route breadcrumbs (outline style) */}
       <Breadcrumbs />

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { DesktopSidebar } from "@/components/shell/sidebar";
+import { DesktopSidebar, SidebarShell } from "@/components/shell/sidebar";
 import { Navbar } from "@/components/shell/navbar";
 import { PageTransition } from "@/components/page-transition";
 import { useMe } from "@/lib/queries/auth";
@@ -42,7 +42,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <SidebarShell>
       <DesktopSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         {user.impersonatorId && (
@@ -72,6 +72,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         </main>
       </div>
-    </div>
+    </SidebarShell>
   );
 }
