@@ -16,6 +16,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -87,6 +88,38 @@ export function SidebarShell({ children }: { children: React.ReactNode }) {
       {children}
     </SidebarProvider>
   );
+}
+
+/**
+ * The page's content column. Expanded, it keeps its 80rem width, centred.
+ * Collapsing the sidebar is a request for more room, so the cap lifts and the
+ * content takes the full width — easing over the same 200ms the sidebar does,
+ * so the two move together instead of the content jumping when it lands.
+ */
+export function PageContent({ children }: { children: React.ReactNode }) {
+  const { state } = useSidebar();
+  return (
+    <div
+      className={cn(
+        "mx-auto w-full max-w-7xl transition-[max-width] duration-200 ease-linear",
+        state === "collapsed" && "lg:max-w-full",
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * How far the desktop sidebar currently pushes the page right: its expanded or
+ * collapsed width, or nothing below lg, where it is a sheet. Anything fixed to
+ * the viewport that should centre on the page content — not on the window —
+ * offsets by half of this.
+ */
+export function useSidebarOffset(): string {
+  const { state, isMobile } = useSidebar();
+  if (isMobile) return "0px";
+  return state === "collapsed" ? "var(--sidebar-width-icon)" : "var(--sidebar-width)";
 }
 
 /**

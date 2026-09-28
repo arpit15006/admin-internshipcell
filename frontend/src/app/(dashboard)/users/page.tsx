@@ -28,6 +28,7 @@ import {
 import { fmtDate, fmtRelative } from "@/lib/format";
 import type { SafeUser } from "@admin/shared";
 import { BulkImportDialog } from "@/components/users/bulk-import-dialog";
+import { useSidebarOffset } from "@/components/shell/sidebar";
 
 const ALL = "__all__";
 const ROLE_ITEMS: Record<string, string> = { [ALL]: "All roles", ...Object.fromEntries(ROLES.map((r) => [r, ROLE_LABELS[r]])) };
@@ -45,6 +46,7 @@ function UsersContent() {
   const [editUser, setEditUser] = useState<SafeUser | undefined>();
   const [confirmDelete, setConfirmDelete] = useState<SafeUser | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const sidebarOffset = useSidebarOffset();
 
   const { data, isLoading } = useUsers({
     page, limit: 12, search: search || undefined,
@@ -242,7 +244,11 @@ function UsersContent() {
       {data && data.totalPages > 1 ? <PaginationBar page={data.page} totalPages={data.totalPages} total={data.total} onPageChange={setPage} /> : null}
 
       {selectedIds.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-background/95 border border-border/80 shadow-2xl rounded-full px-6 py-3 flex items-center gap-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <div
+          // Centred on the page content rather than the window, so it sits
+          // under the table whether the sidebar is expanded or collapsed.
+          style={{ left: `calc(50% + ${sidebarOffset} / 2)` }}
+          className="fixed bottom-6 -translate-x-1/2 transition-[left] duration-200 ease-linear z-50 bg-background/95 border border-border/80 shadow-2xl rounded-full px-6 py-3 flex items-center gap-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
           <span className="text-sm font-semibold text-muted-foreground whitespace-nowrap">
             {selectedIds.length} users selected
           </span>
