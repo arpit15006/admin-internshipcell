@@ -6,6 +6,11 @@
  * user whose role is `student` or `coordinator`. Admin and internship_cell
  * accounts, departments, institutes and settings are KEPT.
  *
+ * The activity history — audit log, security events, rate-limit counters — is
+ * kept by default, because an audit trail is normally never deleted. For a
+ * go-live where that history is only test activity, add SEED_WIPE_LOGS=true
+ * to clear it as well.
+ *
  * This is the "clean slate before go-live" script. It is deliberately NOT part
  * of `seed:master`, which is safe to re-run against production.
  *
@@ -14,6 +19,7 @@
  *   MONGODB_DB_NAME=<the exact database name you intend to wipe>
  *
  * Run: npm run seed:wipe-demo
+ *      SEED_WIPE_LOGS=true npm run seed:wipe-demo   # also clear the history
  */
 import mongoose from 'mongoose';
 import { connectMongo } from './db/mongoose';
@@ -32,6 +38,9 @@ const COLLECTIONS = [
   'advertisements',
   'sessions',
 ];
+
+/** Opt-in (SEED_WIPE_LOGS=true): the history, including legacy collection names. */
+const LOG_COLLECTIONS = ['auditLogs', 'activityLogs', 'securityEvents', 'securityLogs', 'rateLimits'];
 
 async function main() {
   if (process.env.SEED_WIPE_CONFIRM !== CONFIRM_TOKEN) {
@@ -65,6 +74,19 @@ async function main() {
     }
   }
 
+  if (process.env.SEED_WIPE_LOGS === 'true') {
+    for (const col of LOG_COLLECTIONS) {
+      try {
+        const r = await db.collection(col).deleteMany({});
+        logger.info(`Wiped ${col}: ${r.deletedCount} docs`);
+      } catch {
+        /* collection may not exist */
+      }
+    }
+  } else {
+    logger.info('Audit log and security events kept (set SEED_WIPE_LOGS=true to clear them too)');
+  }
+
   const ru = await db.collection('users').deleteMany({ role: { $in: ['student', 'coordinator'] } });
   logger.info(`Wiped student/coordinator users: ${ru.deletedCount}`);
 
@@ -76,7 +98,7 @@ async function main() {
     .updateMany({ coordinatorId: { $ne: null } }, { $set: { coordinatorId: null, coordinatorName: null } });
   logger.info(`Released coordinator links on departments: ${rd.modifiedCount}`);
 
-  logger.info('Demo-data wipe complete. Admin/officer accounts, departments and institutes kept.');
+  logger.info('Demo-data wipe complete. Admin/officer accounts, departments, institutes and settings kept.');
   await mongoose.disconnect();
   process.exit(0);
 }
