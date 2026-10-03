@@ -85,7 +85,7 @@ export default function AdvertisementDetailPage({ params }: { params: Promise<{ 
 
       <PageHeader
         title={ad.title}
-        description={`Posted by ${ad.createdByName || "the Training & Placement Cell"} on ${fmtDate(ad.createdAt)}`}
+        description={`Posted by ${ad.createdByName || "the Internship Cell"} on ${fmtDate(ad.createdAt)}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {ad.status !== "Closed" && ad.status !== "Archived" ? (
@@ -106,7 +106,7 @@ export default function AdvertisementDetailPage({ params }: { params: Promise<{ 
       <Card className="flex items-start gap-3 border-sky-200 bg-sky-50/60 p-4">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" />
         <p className="text-sm text-sky-900">
-          Advertisements are written and published by the Training &amp; Placement Cell portal. Admin has
+          Advertisements are written and published by the Internship Cell portal. Admin has
           oversight only — you can stop an advertisement or hide it, but editing and publishing stay with
           the Cell so that a posting and its mass email are never sent twice under different rules.
         </p>

@@ -78,7 +78,7 @@ export default function AdvertisementsPage() {
     <>
       <PageHeader
         title="Advertisements"
-        description="Every internship advertisement posted by the Training & Placement Cell. Read-only oversight — you can close or archive one, but posting and editing stay with the Cell."
+        description="Every internship advertisement posted by the Internship Cell. Read-only oversight — you can close or archive one, but posting and editing stay with the Cell."
       />
 
       <Card className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
@@ -128,7 +128,7 @@ export default function AdvertisementsPage() {
                     <EmptyState
                       icon={Megaphone}
                       title="No advertisements found"
-                      description="Advertisements appear here as soon as the Training & Placement Cell posts them."
+                      description="Advertisements appear here as soon as the Internship Cell posts them."
                     />
                   </TableCell>
                 </TableRow>
