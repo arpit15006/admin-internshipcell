@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "@/providers/providers";
 import { cn } from "@/lib/utils";
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
-const jetbrainsMono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap" });
+// Fonts are self-hosted (src/app/fonts, SIL OFL). next/font/google downloads
+// them from Google at BUILD time, so a server without working DNS — the college
+// VPS — could not build at all. These are the same variable files Google
+// serves, latin subset, wght axis only (what next/font/google loaded).
+const inter = localFont({ src: "./fonts/inter-latin-wght-normal.woff2", variable: "--font-sans", weight: "100 900", display: "swap" });
+const jetbrainsMono = localFont({ src: "./fonts/jetbrains-mono-latin-wght-normal.woff2", variable: "--font-mono", weight: "100 800", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
