@@ -16,6 +16,7 @@ import { created, ok } from '../utils/http';
 import { ACCESS_COOKIE, cookieOptions } from '../config/env';
 import { verifyAccessToken } from '../utils/auth';
 import { UnauthorizedError } from '../utils/errors';
+import { purgeUser } from '../services/userPurgeService';
 
 const IMPERSONATOR_COOKIE = 'admin_impersonator_access';
 const ACCESS_MAX_AGE = 15 * 60 * 1000;
@@ -43,6 +44,10 @@ export async function resetPassword(req: Request, res: Response) {
 export async function remove(req: Request, res: Response) {
   await svc.deleteUser(actorFrom(req), req.params.id);
   return ok(res, { deleted: true }, 'User deleted');
+}
+export async function purge(req: Request, res: Response) {
+  const summary = await purgeUser(actorFrom(req), req.params.id);
+  return ok(res, summary, 'User permanently deleted');
 }
 export async function impersonate(req: Request, res: Response) {
   const adminToken = req.cookies?.[ACCESS_COOKIE];

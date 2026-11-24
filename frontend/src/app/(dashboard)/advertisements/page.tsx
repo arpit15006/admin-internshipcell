@@ -6,9 +6,8 @@ import { useRouter } from "next/navigation";
 import { Archive, CircleSlash, Megaphone, MoreHorizontal, Search, Eye } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
-import { PaginationBar } from "@/components/pagination-bar";
+import { RecordCount } from "@/components/record-count";
 import { AdStatusBadge } from "@/components/badges";
-import { useClientPagination } from "@/lib/use-client-pagination";
 import { EmptyState } from "@/components/empty-state";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
@@ -55,7 +54,6 @@ export default function AdvertisementsPage() {
     );
   }, [data, search, status]);
 
-  const { pageItems, page, totalPages, total, setPage, showBar } = useClientPagination(items);
 
   const onConfirm = () => {
     if (!confirm) return;
@@ -103,7 +101,7 @@ export default function AdvertisementsPage() {
       </Card>
 
       <Card className="overflow-hidden p-0">
-        <div className="max-h-[calc(100vh-24rem)] overflow-auto">
+        <div className="max-h-[calc(100vh-24rem)] overflow-auto [&_[data-slot=table-container]]:overflow-visible">
           <Table>
             <TableHeader className="sticky top-0 z-10 bg-card">
               <TableRow>
@@ -122,7 +120,7 @@ export default function AdvertisementsPage() {
                 Array.from({ length: 8 }).map((_, i) => (
                   <TableRow key={i}><TableCell colSpan={8}><Skeleton className="h-6 w-full" /></TableCell></TableRow>
                 ))
-              ) : pageItems.length === 0 ? (
+              ) : items.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="p-0">
                     <EmptyState
@@ -133,7 +131,7 @@ export default function AdvertisementsPage() {
                   </TableCell>
                 </TableRow>
               ) : (
-                pageItems.map((a) => (
+                items.map((a) => (
                   <TableRow
                     key={a.id}
                     className={cn("cursor-pointer", a.isDeleted && "opacity-60")}
@@ -185,9 +183,7 @@ export default function AdvertisementsPage() {
         </div>
       </Card>
 
-      {showBar ? (
-        <PaginationBar page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
-      ) : null}
+      {items.length > 0 ? <RecordCount total={items.length} /> : null}
 
       <ConfirmDialog
         open={!!confirm}

@@ -51,6 +51,19 @@ export const APPLICATION_WORKFLOW_STATE = {
 export type ApplicationStatus =
   (typeof APPLICATION_WORKFLOW_STATE)[keyof typeof APPLICATION_WORKFLOW_STATE];
 
+/**
+ * What users see for a status, where it differs from the stored value. The
+ * stored value never changes — every portal matches on it — only the label.
+ * "Selected For Training" reads "Selected for Round 2": the interview is
+ * Round 1, department training is Round 2.
+ */
+export const APPLICATION_STATUS_LABELS: Partial<Record<string, string>> = {
+  [APPLICATION_WORKFLOW_STATE.SELECTED_FOR_TRAINING]: 'Selected for Round 2',
+};
+export function applicationStatusLabel(status: string): string {
+  return APPLICATION_STATUS_LABELS[status] ?? status;
+}
+
 /** Ordered array of canonical workflow states. Used for type-safe enum checks. */
 export const APPLICATION_STATUSES = Object.values(
   APPLICATION_WORKFLOW_STATE,
@@ -106,7 +119,7 @@ export const EMAIL_TEMPLATE_LABELS: Record<EmailTemplate, string> = {
   new_application: 'New Application Alert',
   interview_scheduled: 'Interview Scheduled Email',
   interview_reminder: 'Interview Reminder Email',
-  selected_for_training: 'Selected For Training Email',
+  selected_for_training: 'Selected for Round 2 Email',
   training_started: 'Training Started Email',
   training_updated: 'Training Updated Email',
   training_completed: 'Training Completed Email',
@@ -127,6 +140,7 @@ export const AUDIT_ACTIONS = [
   'USER_SUSPENDED',
   'USER_ACTIVATED',
   'USER_DELETED',
+  'USER_PURGED',
   'USER_PASSWORD_RESET',
   'USER_ROLE_CHANGED',
   'DEPARTMENT_CREATED',

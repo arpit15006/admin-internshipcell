@@ -1,8 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Paginated } from "@admin/shared";
-import { api, qs } from "@/lib/api";
+import { api, getAllPages } from "@/lib/api";
 
 const KEY = "advertisements";
 
@@ -72,12 +71,12 @@ export function useAdvertisement(id: string | undefined) {
  * `placeholderData` keeps the previous page on screen while the next one
  * loads, so the table does not collapse to a skeleton on every click.
  */
-export function useAdvertisementApplicants(id: string | undefined, page: number, limit = 10) {
+/** Every applicant of one advertisement, in one list (no pages). */
+export function useAdvertisementApplicants(id: string | undefined) {
   return useQuery({
-    queryKey: [KEY, "applicants", id, page, limit],
-    queryFn: () => api.get<Paginated<AdvertisementApplicantRow>>(`/advertisements/${id}/applicants${qs({ page, limit })}`),
+    queryKey: [KEY, "applicants", id],
+    queryFn: () => getAllPages<AdvertisementApplicantRow>(`/advertisements/${id}/applicants`),
     enabled: !!id,
-    placeholderData: (prev) => prev,
   });
 }
 

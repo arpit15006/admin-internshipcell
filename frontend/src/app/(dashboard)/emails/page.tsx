@@ -111,7 +111,7 @@ export default function EmailsPage() {
       </Card>
 
       <Card className="overflow-hidden p-0">
-        <div className="max-h-[calc(100vh-24rem)] overflow-auto">
+        <div className="max-h-[calc(100vh-24rem)] overflow-auto [&_[data-slot=table-container]]:overflow-visible">
           <Table>
             <TableHeader className="sticky top-0 z-10 bg-card">
               <TableRow>

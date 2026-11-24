@@ -3,8 +3,7 @@
 import { useMemo, useState } from "react";
 import { Search, GraduationCap, Activity, CheckCircle2, Layers } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { PaginationBar } from "@/components/pagination-bar";
-import { useClientPagination } from "@/lib/use-client-pagination";
+import { RecordCount } from "@/components/record-count";
 import { StatusBadge } from "@/components/badges";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/ui/input";
@@ -74,7 +73,6 @@ export default function TrainingsPage() {
     });
   }, [items, search, status, department, trainingDept]);
 
-  const { pageItems, page, totalPages, total, setPage, showBar } = useClientPagination(filtered);
 
   return (
     <>
@@ -120,12 +118,12 @@ export default function TrainingsPage() {
 
         {isLoading ? (
           <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
-        ) : pageItems.length === 0 ? (
+        ) : filtered.length === 0 ? (
           <EmptyState icon={GraduationCap} title="No trainings found" description="No training records match the current filters." />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="max-h-[calc(100vh-24rem)] overflow-auto [&_[data-slot=table-container]]:overflow-visible">
             <Table>
-              <TableHeader>
+              <TableHeader className="sticky top-0 z-10 bg-card">
                 <TableRow>
                   <TableHead>Student</TableHead>
                   <TableHead>Department</TableHead>
@@ -138,7 +136,7 @@ export default function TrainingsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {pageItems.map((t) => (
+                {filtered.map((t) => (
                   <TableRow key={t.id}>
                     <TableCell>
                       <div className="font-medium text-foreground">{t.studentName}</div>
@@ -159,9 +157,7 @@ export default function TrainingsPage() {
         )}
       </Card>
 
-      {showBar ? (
-        <PaginationBar page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
-      ) : null}
+      {filtered.length > 0 ? <RecordCount total={filtered.length} /> : null}
     </>
   );
 }

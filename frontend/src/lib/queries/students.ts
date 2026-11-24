@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Paginated, Student, UpdateStudentOriginInput } from "@admin/shared";
-import { api, qs } from "@/lib/api";
+import { api, getAllPages, qs } from "@/lib/api";
 
 const KEY = "students";
 
@@ -18,10 +18,12 @@ export interface StudentRosterQuery {
   search?: string;
 }
 
-export function useStudents(query: Partial<StudentRosterQuery>) {
+/** With `all`, every matching student in one list (no pages). */
+export function useStudents(query: Partial<StudentRosterQuery>, all = false) {
   return useQuery({
-    queryKey: [KEY, query],
-    queryFn: () => api.get<Paginated<Student>>(`/students${qs(query)}`),
+    queryKey: [KEY, query, all],
+    queryFn: () =>
+      all ? getAllPages<Student>("/students", query) : api.get<Paginated<Student>>(`/students${qs(query)}`),
   });
 }
 

@@ -1,7 +1,7 @@
 import ExcelJS from 'exceljs';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import type { ReportQuery, ReportType } from '@admin/shared';
-import { ROLE_LABELS } from '@admin/shared';
+import { ROLE_LABELS, applicationStatusLabel } from '@admin/shared';
 import { repos } from '../repositories';
 import { toSafeUser } from '../utils/auth';
 
@@ -59,7 +59,7 @@ async function buildTable(type: ReportType, q: ReportQuery): Promise<ReportTable
       return {
         title: 'Selection Report',
         columns: ['Student', 'Enrollment', 'Department', 'CGPA', 'Status', 'Advertisement'],
-        rows: sel.map((a) => [a.studentName, a.enrollmentNumber, a.department, a.cgpa, a.status, a.advertisementTitle]),
+        rows: sel.map((a) => [a.studentName, a.enrollmentNumber, a.department, a.cgpa, applicationStatusLabel(a.status), a.advertisementTitle]),
       };
     }
     case 'training': {
@@ -75,7 +75,7 @@ async function buildTable(type: ReportType, q: ReportQuery): Promise<ReportTable
           a.studentName,
           a.enrollmentNumber,
           a.department,
-          a.status,
+          applicationStatusLabel(a.status),
           a.trainingId ?? '—',
           a.assignedDepartment ?? a.assignedCellId ?? '—',
         ]),
@@ -92,7 +92,7 @@ async function buildTable(type: ReportType, q: ReportQuery): Promise<ReportTable
           a.studentName,
           a.enrollmentNumber,
           a.department,
-          a.status,
+          applicationStatusLabel(a.status),
           a.assignedDepartment ?? a.assignedCellId ?? '—',
         ]),
       };

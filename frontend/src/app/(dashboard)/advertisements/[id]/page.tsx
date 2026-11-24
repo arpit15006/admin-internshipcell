@@ -9,7 +9,6 @@ import {
 import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
-import { PaginationBar } from "@/components/pagination-bar";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { AdStatusBadge, ApplicationStatusBadge } from "@/components/badges";
 import { Badge } from "@/components/ui/badge";
@@ -52,8 +51,7 @@ export default function AdvertisementDetailPage({ params }: { params: Promise<{ 
   const { data: ad, isLoading } = useAdvertisement(id);
   const retire = useRetireAdvertisement();
   const [confirm, setConfirm] = useState<"close" | "archive" | null>(null);
-  const [applicantPage, setApplicantPage] = useState(1);
-  const { data: applicants, isLoading: applicantsLoading } = useAdvertisementApplicants(id, applicantPage);
+  const { data: applicants, isLoading: applicantsLoading } = useAdvertisementApplicants(id);
 
   if (isLoading) {
     return <div className="space-y-4"><Skeleton className="h-10 w-64" /><Skeleton className="h-64 w-full" /></div>;
@@ -179,9 +177,9 @@ export default function AdvertisementDetailPage({ params }: { params: Promise<{ 
           <EmptyState icon={Users} title="No applications yet" description="Students who apply to this advertisement will be listed here." />
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="max-h-[28rem] overflow-auto [&_[data-slot=table-container]]:overflow-visible">
               <Table>
-                <TableHeader className="bg-muted/40">
+                <TableHeader className="sticky top-0 z-10 bg-muted">
                   <TableRow>
                     <TableHead>Student</TableHead>
                     <TableHead>Enrollment Number</TableHead>
@@ -203,19 +201,6 @@ export default function AdvertisementDetailPage({ params }: { params: Promise<{ 
                 </TableBody>
               </Table>
             </div>
-            {applicants.totalPages > 1 ? (
-              <>
-                <Separator />
-                <div className="px-3">
-                  <PaginationBar
-                    page={applicants.page}
-                    totalPages={applicants.totalPages}
-                    total={applicants.total}
-                    onPageChange={setApplicantPage}
-                  />
-                </div>
-              </>
-            ) : null}
           </>
         )}
       </Card>

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { ROLE_LABELS, type Role, type SecuritySeverity } from "@admin/shared";
+import { ROLE_LABELS, applicationStatusLabel, type Role, type SecuritySeverity } from "@admin/shared";
 
 /**
  * Semantic, colour-coded badges built on the shadcn `Badge` primitive. The
@@ -86,5 +86,5 @@ const APPLICATION_STATUS_STYLES: Record<string, string> = {
 /** One application's workflow stage. Sibling portals write the label verbatim,
  *  so an unrecognised value still renders rather than disappearing. */
 export function ApplicationStatusBadge({ status }: { status: string }) {
-  return <ColorBadge className={APPLICATION_STATUS_STYLES[status] ?? "bg-slate-100 text-slate-700 ring-slate-200"}>{status || "—"}</ColorBadge>;
+  return <ColorBadge className={APPLICATION_STATUS_STYLES[status] ?? "bg-slate-100 text-slate-700 ring-slate-200"}>{status ? applicationStatusLabel(status) : "—"}</ColorBadge>;
 }

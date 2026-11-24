@@ -27,6 +27,18 @@ export const env = {
     student: (process.env.STUDENT_PORTAL_URL ?? 'http://localhost:5173').split(',')[0].trim(),
   } as Record<string, string>,
 
+  /**
+   * Where the sibling portals keep generated files, for permanent user delete.
+   * Defaults follow the deploy layout (the four repos side by side, backends
+   * started from their own folder), which holds on the server and locally.
+   */
+  siblingStorage: {
+    tec: path.resolve(process.env.TEC_STORAGE_DIR ?? path.resolve(process.cwd(), '../../internship_officer/backend/storage')),
+    coordinator: path.resolve(
+      process.env.COORDINATOR_STORAGE_DIR ?? path.resolve(process.cwd(), '../../Parul-respective-cell-portal/server/storage'),
+    ),
+  },
+
   jwt: {
     // REQUIRED — the server must never run with default authentication secrets
     // (parity with the Student, Coordinator & TEC portals). Fails fast if missing.
@@ -48,6 +60,8 @@ export const env = {
   mongoDbName: process.env.MONGODB_DB_NAME ?? 'parul_internship_system',
 
   email: {
+    // Outside production every mail goes here instead (see email/provider.ts).
+    devRedirect: (process.env.EMAIL_DEV_REDIRECT ?? '').trim(),
     host: process.env.SMTP_HOST ?? '',
     port: process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 0,
     // SMTP_SECURE overrides the port-based heuristic (true => 465/implicit TLS).

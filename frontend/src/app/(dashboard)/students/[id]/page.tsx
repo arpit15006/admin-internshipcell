@@ -9,8 +9,6 @@ import {
 import type { Student } from "@admin/shared";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
-import { PaginationBar } from "@/components/pagination-bar";
-import { useClientPagination } from "@/lib/use-client-pagination";
 import { ApplicationStatusBadge } from "@/components/badges";
 import { StudentOriginDialog } from "@/components/students/student-origin-dialog";
 import { StudentEnrollmentDialog } from "@/components/students/student-enrollment-dialog";
@@ -50,7 +48,6 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
   const { data, isLoading } = useStudentDetail(id);
   // Memoised so the slice is not recomputed from a fresh [] on every render.
   const applications = useMemo(() => data?.applications ?? [], [data]);
-  const apps = useClientPagination(applications);
   const [originOpen, setOriginOpen] = useState(false);
   const [enrollmentOpen, setEnrollmentOpen] = useState(false);
 
@@ -174,8 +171,9 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
             description="Every advertisement this student applies to will appear here, with its current stage."
           />
         ) : (
+          <div className="max-h-[28rem] overflow-auto [&_[data-slot=table-container]]:overflow-visible">
           <Table>
-            <TableHeader className="bg-muted/40">
+            <TableHeader className="sticky top-0 z-10 bg-muted">
               <TableRow>
                 <TableHead>Advertisement</TableHead>
                 <TableHead>Placement Department</TableHead>
@@ -184,7 +182,7 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
               </TableRow>
             </TableHeader>
             <TableBody>
-              {apps.pageItems.map((a) => (
+              {applications.map((a) => (
                 <TableRow key={a.key}>
                   <TableCell className="font-medium text-foreground">{a.advertisementTitle}</TableCell>
                   <TableCell className="text-muted-foreground">{a.assignedDepartment || a.department || "—"}</TableCell>
@@ -194,20 +192,8 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
               ))}
             </TableBody>
           </Table>
+          </div>
         )}
-        {apps.showBar ? (
-          <>
-            <Separator />
-            <div className="px-3">
-              <PaginationBar
-                page={apps.page}
-                totalPages={apps.totalPages}
-                total={apps.total}
-                onPageChange={apps.setPage}
-              />
-            </div>
-          </>
-        ) : null}
       </Card>
 
       {training ? (

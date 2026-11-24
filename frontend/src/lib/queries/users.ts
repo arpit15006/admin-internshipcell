@@ -8,14 +8,16 @@ import type {
   UpdateUserInput,
   UserQuery,
 } from "@admin/shared";
-import { api, qs } from "@/lib/api";
+import { api, getAllPages, qs } from "@/lib/api";
 
 const KEY = "users";
 
-export function useUsers(query: Partial<UserQuery>) {
+/** With `all`, every matching user in one list (no pages). */
+export function useUsers(query: Partial<UserQuery>, all = false) {
   return useQuery({
-    queryKey: [KEY, query],
-    queryFn: () => api.get<Paginated<SafeUser>>(`/users${qs(query)}`),
+    queryKey: [KEY, query, all],
+    queryFn: () =>
+      all ? getAllPages<SafeUser>("/users", query) : api.get<Paginated<SafeUser>>(`/users${qs(query)}`),
   });
 }
 export function useUser(id: string | undefined) {
@@ -66,6 +68,22 @@ export function useDeleteUser() {
   return useMutation({
     mutationFn: (id: string) => api.delete(`/users/${id}`),
     onSuccess: invalidate,
+  });
+}
+/** Permanently remove a user (never an admin) and everything only they own. */
+export function usePurgeUser() {
+  const qc = useQueryClient();
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (id: string) =>
+      api.delete<{ applications: number; trainings: number; notifications: number; files: number }>(`/users/${id}/permanent`),
+    onSuccess: () => {
+      invalidate();
+      // A purged student's profile, applications and trainings are gone too.
+      for (const key of ["students", "departments", "trainings", "advertisements", "analytics"]) {
+        qc.invalidateQueries({ queryKey: [key] });
+      }
+    },
   });
 }
 export function useImpersonate() {

@@ -4,7 +4,7 @@ import type {
   DashboardResponse,
   TrendPoint,
 } from '@admin/shared';
-import { APPLICATION_WORKFLOW_STATE } from '@admin/shared';
+import { APPLICATION_WORKFLOW_STATE, applicationStatusLabel } from '@admin/shared';
 import { repos } from '../repositories';
 
 function bucketKey(iso: string, granularity: 'daily' | 'weekly' | 'monthly'): string {
@@ -81,7 +81,7 @@ export async function getDashboard(): Promise<DashboardResponse> {
   // Status distribution
   const statusMap = new Map<string, number>();
   for (const a of apps) statusMap.set(a.status, (statusMap.get(a.status) ?? 0) + 1);
-  const statusDistribution: ChartDatum[] = [...statusMap.entries()].map(([label, value]) => ({ label, value }));
+  const statusDistribution: ChartDatum[] = [...statusMap.entries()].map(([status, value]) => ({ label: applicationStatusLabel(status), value }));
 
   // Email analytics
   const emailAnalytics: ChartDatum[] = [

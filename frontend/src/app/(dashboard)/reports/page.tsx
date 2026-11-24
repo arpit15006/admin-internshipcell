@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { REPORT_TYPES, type ReportType, type ExportFormat } from "@admin/shared";
 import { PageHeader } from "@/components/page-header";
 import { PaginationBar } from "@/components/pagination-bar";
+import { RecordCount } from "@/components/record-count";
 import { useClientPagination } from "@/lib/use-client-pagination";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
@@ -36,8 +37,10 @@ const REPORT_LABELS: Record<ReportType, string> = {
 };
 const REPORT_ITEMS: Record<string, string> = Object.fromEntries(REPORT_TYPES.map((t) => [t, REPORT_LABELS[t]]));
 const FORMAT_EXT: Record<ExportFormat, string> = { excel: "xlsx", csv: "csv", pdf: "pdf" };
-/** Preview page size. The export always carries the whole report. */
+/** Preview page size for the log reports. The export always carries the whole report. */
 const PAGE_SIZE = 25;
+/** Log reports can run to thousands of rows, so only these keep pages; the rest show every row. */
+const PAGED_REPORTS = new Set<ReportType>(["emails", "security", "audit"]);
 
 export default function ReportsPage() {
   const [type, setType] = useState<ReportType>("users");
@@ -73,7 +76,8 @@ export default function ReportsPage() {
   // The preview used to stop at the first 200 rows and tell you to export the
   // file to see the rest. It pages through all of them instead.
   const rows = useMemo<(string | number)[][]>(() => data?.rows ?? [], [data]);
-  const { pageItems, page, totalPages, total, setPage, showBar } = useClientPagination(rows, PAGE_SIZE);
+  const pageSize = PAGED_REPORTS.has(type) ? PAGE_SIZE : Math.max(rows.length, 1);
+  const { pageItems, page, totalPages, total, setPage, showBar } = useClientPagination(rows, pageSize);
 
   return (
     <>
@@ -111,7 +115,7 @@ export default function ReportsPage() {
         <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
           <h2 className="text-sm font-semibold text-foreground">{data?.title ?? REPORT_LABELS[type]}</h2>
         </div>
-        <div className="max-h-[calc(100vh-24rem)] overflow-auto">
+        <div className="max-h-[calc(100vh-24rem)] overflow-auto [&_[data-slot=table-container]]:overflow-visible">
           {isLoading ? (
             <div className="space-y-2 p-4">
               {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-6 w-full" />)}
@@ -127,7 +131,7 @@ export default function ReportsPage() {
               </TableHeader>
               <TableBody>
                 {pageItems.map((row, ri) => (
-                  <TableRow key={(page - 1) * PAGE_SIZE + ri}>
+                  <TableRow key={(page - 1) * pageSize + ri}>
                     {row.map((cell, ci) => (
                       <TableCell key={ci} className={ci === 0 ? "font-medium text-foreground" : "text-muted-foreground"}>{cell}</TableCell>
                     ))}
@@ -141,6 +145,8 @@ export default function ReportsPage() {
 
       {showBar ? (
         <PaginationBar page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
+      ) : total > 0 ? (
+        <RecordCount total={total} />
       ) : null}
     </>
   );

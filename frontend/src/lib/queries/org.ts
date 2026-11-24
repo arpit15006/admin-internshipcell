@@ -12,13 +12,17 @@ import type {
   UpdateCellInput,
   UpdateDepartmentInput,
 } from "@admin/shared";
-import { api, qs } from "@/lib/api";
+import { api, getAllPages, qs } from "@/lib/api";
 
 // --- Departments -------------------------------------------------------------
-export function useDepartments(query: Partial<DepartmentQuery>) {
+/** With `all`, every matching department in one list (no pages). */
+export function useDepartments(query: Partial<DepartmentQuery>, all = false) {
   return useQuery({
-    queryKey: ["departments", query],
-    queryFn: () => api.get<Paginated<Department_>>(`/departments${qs(query)}`),
+    queryKey: ["departments", query, all],
+    queryFn: () =>
+      all
+        ? getAllPages<Department_>("/departments", query)
+        : api.get<Paginated<Department_>>(`/departments${qs(query)}`),
   });
 }
 export function useDepartment(id: string | undefined) {

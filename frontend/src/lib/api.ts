@@ -1,4 +1,4 @@
-import type { ApiResponse } from "@admin/shared";
+import { PAGINATION, type ApiResponse, type Paginated } from "@admin/shared";
 
 export class ApiError extends Error {
   status: number;
@@ -58,6 +58,22 @@ export const api = {
   patch: <T>(path: string, body?: unknown, opts?: RequestOptions) => apiFetch<T>(path, { ...opts, method: "PATCH", body }),
   delete: <T>(path: string, opts?: RequestOptions) => apiFetch<T>(path, { ...opts, method: "DELETE" }),
 };
+
+/**
+ * Every row of a paged list endpoint, as one list. The API caps a page at
+ * PAGINATION.MAX_LIMIT, so this reads page 1, then the remaining pages in
+ * parallel. Used by the tables that show all records in one scroll.
+ */
+export async function getAllPages<T>(path: string, query: Record<string, unknown> = {}): Promise<Paginated<T>> {
+  const pageOf = (page: number) =>
+    api.get<Paginated<T>>(`${path}${qs({ ...query, page, limit: PAGINATION.MAX_LIMIT })}`);
+  const first = await pageOf(1);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, first.totalPages - 1) }, (_, i) => pageOf(i + 2)),
+  );
+  const items = [...first.items, ...rest.flatMap((r) => r.items)];
+  return { items, total: first.total, page: 1, limit: items.length, totalPages: 1 };
+}
 
 export function qs(params: Record<string, unknown>): string {
   const sp = new URLSearchParams();

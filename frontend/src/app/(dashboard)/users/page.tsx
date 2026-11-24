@@ -10,7 +10,7 @@ import { ROLES, ROLE_LABELS, type Role } from "@admin/shared";
 import { PageHeader } from "@/components/page-header";
 import { RoleBadge, StatusBadge } from "@/components/badges";
 import { EmptyState } from "@/components/empty-state";
-import { PaginationBar } from "@/components/pagination-bar";
+import { RecordCount } from "@/components/record-count";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { UserFormDialog } from "@/components/users/user-form-dialog";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  useUsers, useUserStatus, useResetPassword, useDeleteUser, useImpersonate, useBulkStatus,
+  useUsers, useUserStatus, useResetPassword, useDeleteUser, usePurgeUser, useImpersonate, useBulkStatus,
 } from "@/lib/queries/users";
 import { fmtDate, fmtRelative } from "@/lib/format";
 import type { SafeUser } from "@admin/shared";
@@ -37,7 +37,6 @@ const STATUS_ITEMS: Record<string, string> = { [ALL]: "All statuses", active: "A
 function UsersContent() {
   const router = useRouter();
   const sp = useSearchParams();
-  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [role, setRole] = useState<string>(ALL);
   const [status, setStatus] = useState<string>(ALL);
@@ -45,17 +44,19 @@ function UsersContent() {
   const [importOpen, setImportOpen] = useState(false);
   const [editUser, setEditUser] = useState<SafeUser | undefined>();
   const [confirmDelete, setConfirmDelete] = useState<SafeUser | null>(null);
+  const [confirmPurge, setConfirmPurge] = useState<SafeUser | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const sidebarOffset = useSidebarOffset();
 
   const { data, isLoading } = useUsers({
-    page, limit: 12, search: search || undefined,
+    search: search || undefined,
     role: role === ALL ? undefined : (role as Role),
     status: status === ALL ? undefined : (status as "active" | "suspended"),
-  });
+  }, true);
   const statusM = useUserStatus();
   const resetM = useResetPassword();
   const deleteM = useDeleteUser();
+  const purgeM = usePurgeUser();
   const impersonateM = useImpersonate();
   const bulkStatusM = useBulkStatus();
 
@@ -107,16 +108,16 @@ function UsersContent() {
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <div className="relative min-w-[180px] flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Search by name or email…" className="pl-9" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} aria-label="Search users" />
+            <Input placeholder="Search by name or email…" className="pl-9" value={search} onChange={(e) => { setSearch(e.target.value); }} aria-label="Search users" />
           </div>
-          <Select items={ROLE_ITEMS} value={role} onValueChange={(v) => { setRole(v ?? ALL); setPage(1); }}>
+          <Select items={ROLE_ITEMS} value={role} onValueChange={(v) => { setRole(v ?? ALL); }}>
             <SelectTrigger className="w-44 shrink-0" aria-label="Filter by role"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>All roles</SelectItem>
               {ROLES.map((r) => <SelectItem key={r} value={r}>{ROLE_LABELS[r]}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Select items={STATUS_ITEMS} value={status} onValueChange={(v) => { setStatus(v ?? ALL); setPage(1); }}>
+          <Select items={STATUS_ITEMS} value={status} onValueChange={(v) => { setStatus(v ?? ALL); }}>
             <SelectTrigger className="w-40 shrink-0" aria-label="Filter by status"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>All statuses</SelectItem>
@@ -128,7 +129,7 @@ function UsersContent() {
       </Card>
 
       <Card className="overflow-hidden p-0">
-        <div className="max-h-[calc(100vh-24rem)] overflow-auto">
+        <div className="max-h-[calc(100vh-24rem)] overflow-auto [&_[data-slot=table-container]]:overflow-visible">
           <Table>
             <TableHeader className="sticky top-0 z-10 bg-card">
               <TableRow>
@@ -230,6 +231,11 @@ function UsersContent() {
                           <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive" onClick={() => setConfirmDelete(u)}>
                             <Trash2 className="h-4 w-4" /> Delete
                           </DropdownMenuItem>
+                          {u.role !== "admin" ? (
+                            <DropdownMenuItem className="cursor-pointer text-destructive focus:text-destructive" onClick={() => setConfirmPurge(u)}>
+                              <Trash2 className="h-4 w-4" /> Delete permanently
+                            </DropdownMenuItem>
+                          ) : null}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -241,7 +247,7 @@ function UsersContent() {
         </div>
       </Card>
 
-      {data && data.totalPages > 1 ? <PaginationBar page={data.page} totalPages={data.totalPages} total={data.total} onPageChange={setPage} /> : null}
+      {data ? <RecordCount total={data.total} /> : null}
 
       {selectedIds.length > 0 && (
         <div
@@ -291,6 +297,35 @@ function UsersContent() {
             deleteM.mutate(confirmDelete.id, { onSuccess: () => toast.success("User deleted") });
             setConfirmDelete(null);
           }
+        }}
+      />
+      <ConfirmDialog
+        open={!!confirmPurge}
+        onOpenChange={(o) => !o && setConfirmPurge(null)}
+        title={`Permanently delete ${confirmPurge?.name ?? "this user"}?`}
+        description={
+          confirmPurge?.role === "student"
+            ? "The account, student profile, every application and training, notifications and generated PDFs are removed for good. Email and audit logs are kept. This cannot be undone."
+            : "The account and its notifications are removed for good, and a coordinator's department is freed. Email and audit logs are kept. This cannot be undone."
+        }
+        confirmLabel="Delete permanently"
+        destructive
+        loading={purgeM.isPending}
+        onConfirm={() => {
+          if (!confirmPurge) return;
+          const name = confirmPurge.name;
+          purgeM.mutate(confirmPurge.id, {
+            onSuccess: (r) => {
+              toast.success(`${name} permanently deleted`, {
+                description:
+                  r.applications || r.trainings
+                    ? `Removed ${r.applications} application(s) and ${r.trainings} training(s).`
+                    : undefined,
+              });
+              setConfirmPurge(null);
+            },
+            onError: (e) => toast.error(e instanceof Error ? e.message : "Could not delete"),
+          });
         }}
       />
     </>

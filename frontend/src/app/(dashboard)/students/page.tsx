@@ -6,7 +6,7 @@ import { MoreHorizontal, Search, Hash, Pencil, GraduationCap, Eye } from "lucide
 import type { Student } from "@admin/shared";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/empty-state";
-import { PaginationBar } from "@/components/pagination-bar";
+import { RecordCount } from "@/components/record-count";
 import { StudentOriginDialog } from "@/components/students/student-origin-dialog";
 import { StudentEnrollmentDialog } from "@/components/students/student-enrollment-dialog";
 import { Button } from "@/components/ui/button";
@@ -21,13 +21,12 @@ import { useStudents } from "@/lib/queries/students";
 
 export default function StudentsPage() {
   const router = useRouter();
-  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [editStudent, setEditStudent] = useState<Student | undefined>();
   const [originOpen, setOriginOpen] = useState(false);
   const [enrollmentOpen, setEnrollmentOpen] = useState(false);
 
-  const { data, isLoading } = useStudents({ page, limit: 12, search: search || undefined });
+  const { data, isLoading } = useStudents({ search: search || undefined }, true);
   const items = data?.items ?? [];
 
   return (
@@ -44,14 +43,14 @@ export default function StudentsPage() {
             placeholder="Search by name, enrollment number or email…"
             className="pl-9"
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            onChange={(e) => { setSearch(e.target.value); }}
             aria-label="Search students"
           />
         </div>
       </Card>
 
       <Card className="overflow-hidden p-0">
-        <div className="max-h-[calc(100vh-24rem)] overflow-auto">
+        <div className="max-h-[calc(100vh-24rem)] overflow-auto [&_[data-slot=table-container]]:overflow-visible">
           <Table>
             <TableHeader className="sticky top-0 z-10 bg-card">
               <TableRow>
@@ -116,7 +115,7 @@ export default function StudentsPage() {
         </div>
       </Card>
 
-      {data && data.totalPages > 1 ? <PaginationBar page={data.page} totalPages={data.totalPages} total={data.total} onPageChange={setPage} /> : null}
+      {data ? <RecordCount total={data.total} /> : null}
 
       <StudentOriginDialog open={originOpen} onOpenChange={setOriginOpen} student={editStudent} />
       <StudentEnrollmentDialog open={enrollmentOpen} onOpenChange={setEnrollmentOpen} student={editStudent} />

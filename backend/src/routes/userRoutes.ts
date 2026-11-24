@@ -22,6 +22,8 @@ router.post('/', validate(createUserSchema), asyncHandler(ctrl.create));
 router.get('/:id', validate(paramsWithId, 'params'), asyncHandler(ctrl.getOne));
 router.patch('/:id', validate(paramsWithId, 'params'), validate(updateUserSchema), asyncHandler(ctrl.update));
 router.delete('/:id', validate(paramsWithId, 'params'), asyncHandler(ctrl.remove));
+// Permanent delete (any role but admin): the user and everything only they own.
+router.delete('/:id/permanent', validate(paramsWithId, 'params'), asyncHandler(ctrl.purge));
 router.post('/:id/status', validate(paramsWithId, 'params'), validate(userStatusActionSchema), asyncHandler(ctrl.setStatus));
 router.post('/:id/reset-password', validate(paramsWithId, 'params'), validate(resetPasswordSchema), asyncHandler(ctrl.resetPassword));
 router.post('/:id/impersonate', validate(paramsWithId, 'params'), asyncHandler(ctrl.impersonate));

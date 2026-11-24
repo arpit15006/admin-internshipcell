@@ -7,7 +7,7 @@ import type { Department_ } from "@admin/shared";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/badges";
 import { EmptyState } from "@/components/empty-state";
-import { PaginationBar } from "@/components/pagination-bar";
+import { RecordCount } from "@/components/record-count";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DepartmentFormDialog } from "@/components/departments/department-form-dialog";
 import { Button } from "@/components/ui/button";
@@ -22,13 +22,12 @@ import { useDepartments, useDepartmentAction } from "@/lib/queries/org";
 import { fmtDate } from "@/lib/format";
 
 export default function DepartmentsPage() {
-  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [editDept, setEditDept] = useState<Department_ | undefined>();
   const [confirmDelete, setConfirmDelete] = useState<Department_ | null>(null);
 
-  const { data, isLoading } = useDepartments({ page, limit: 12, search: search || undefined });
+  const { data, isLoading } = useDepartments({ search: search || undefined }, true);
   const action = useDepartmentAction();
   const items = data?.items ?? [];
 
@@ -43,12 +42,12 @@ export default function DepartmentsPage() {
       <Card className="p-4">
         <div className="relative max-w-md">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Search by name or code…" className="pl-9" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} aria-label="Search departments" />
+          <Input placeholder="Search by name or code…" className="pl-9" value={search} onChange={(e) => { setSearch(e.target.value); }} aria-label="Search departments" />
         </div>
       </Card>
 
       <Card className="overflow-hidden p-0">
-        <div className="max-h-[calc(100vh-24rem)] overflow-auto">
+        <div className="max-h-[calc(100vh-24rem)] overflow-auto [&_[data-slot=table-container]]:overflow-visible">
           <Table>
             <TableHeader className="sticky top-0 z-10 bg-card">
               <TableRow>
@@ -94,7 +93,7 @@ export default function DepartmentsPage() {
         </div>
       </Card>
 
-      {data && data.totalPages > 1 ? <PaginationBar page={data.page} totalPages={data.totalPages} total={data.total} onPageChange={setPage} /> : null}
+      {data ? <RecordCount total={data.total} /> : null}
 
       <DepartmentFormDialog open={formOpen} onOpenChange={setFormOpen} initial={editDept} />
       <ConfirmDialog
