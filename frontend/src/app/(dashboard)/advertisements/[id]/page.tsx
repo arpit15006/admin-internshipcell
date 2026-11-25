@@ -3,7 +3,7 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import {
-  Archive, ArrowLeft, Building2, CalendarClock, CalendarDays, CircleSlash, Clock3,
+  Archive, ArrowLeft, CalendarClock, CalendarDays, CircleSlash, Clock3,
   GraduationCap, Info, MapPin, Megaphone, Users, Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -119,7 +119,6 @@ export default function AdvertisementDetailPage({ params }: { params: Promise<{ 
         </div>
         <Separator className="my-4" />
         <div className="grid grid-cols-1 gap-x-8 divide-y divide-border/60 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
-          <Fact icon={<Building2 className="h-4 w-4" />} label="Placement Department" value={ad.placementDepartments.length ? ad.placementDepartments.join(", ") : ad.department} />
           <Fact icon={<Users className="h-4 w-4" />} label="Vacancies" value={ad.vacancy || "—"} />
           <Fact icon={<Users className="h-4 w-4" />} label="Applications Received" value={<span className="tabular-nums">{ad.applicationsCount}</span>} />
           <Fact icon={<Wallet className="h-4 w-4" />} label="Stipend" value={ad.stipend} />

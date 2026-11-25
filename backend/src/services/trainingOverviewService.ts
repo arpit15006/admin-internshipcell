@@ -36,7 +36,8 @@ const s = (v: unknown): string => (v == null ? '' : String(v));
 
 export async function getTrainingsOverview(): Promise<TrainingsOverview> {
   const [trainings, apps, students, cells] = await Promise.all([
-    TrainingModel.find({}).lean(),
+    // Trainings detached by an "undo rejection" in TEC are history, not live trainings.
+    TrainingModel.find({ supersededAt: { $exists: false } }).lean(),
     ApplicationModel.find({}).lean(),
     StudentModel.find({}).lean(),
     CellModel.find({}).lean(),

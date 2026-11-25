@@ -49,7 +49,6 @@ export default function AdvertisementsPage() {
         (status === "all" || a.status === status) &&
         (!q ||
           a.title.toLowerCase().includes(q) ||
-          a.department.toLowerCase().includes(q) ||
           a.createdByName.toLowerCase().includes(q)),
     );
   }, [data, search, status]);
@@ -83,7 +82,7 @@ export default function AdvertisementsPage() {
         <div className="relative min-w-[180px] flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search by title, department or author…"
+            placeholder="Search by title or author…"
             className="pl-9"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -106,7 +105,6 @@ export default function AdvertisementsPage() {
             <TableHeader className="sticky top-0 z-10 bg-card">
               <TableRow>
                 <TableHead>Title</TableHead>
-                <TableHead>Placement Department</TableHead>
                 <TableHead className="w-24">Vacancies</TableHead>
                 <TableHead className="w-28">Applications</TableHead>
                 <TableHead className="w-24">Min CGPA</TableHead>
@@ -118,11 +116,11 @@ export default function AdvertisementsPage() {
             <TableBody>
               {isLoading ? (
                 Array.from({ length: 8 }).map((_, i) => (
-                  <TableRow key={i}><TableCell colSpan={8}><Skeleton className="h-6 w-full" /></TableCell></TableRow>
+                  <TableRow key={i}><TableCell colSpan={7}><Skeleton className="h-6 w-full" /></TableCell></TableRow>
                 ))
               ) : items.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="p-0">
+                  <TableCell colSpan={7} className="p-0">
                     <EmptyState
                       icon={Megaphone}
                       title="No advertisements found"
@@ -140,9 +138,6 @@ export default function AdvertisementsPage() {
                     <TableCell className="font-medium text-foreground">
                       {a.title}
                       {a.isDeleted ? <span className="ml-2 text-xs text-muted-foreground">(deleted)</span> : null}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {a.placementDepartments.length ? a.placementDepartments.join(", ") : a.department || "—"}
                     </TableCell>
                     <TableCell className="tabular-nums text-muted-foreground">{a.vacancy || "—"}</TableCell>
                     <TableCell className="tabular-nums text-muted-foreground">{a.applicationsCount}</TableCell>
