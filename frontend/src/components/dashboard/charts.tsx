@@ -94,7 +94,11 @@ export function DepartmentChart({ data }: { data: ChartDatum[] }) {
 }
 
 function shortLabel(s: string) {
-  return s === "Round1Completed" ? "Round 1" : s;
+  if (s === "Round1Completed") return "Round 1";
+  // Cut to 11 characters this read "Selected fo…", which looked like the old
+  // "Selected For Training" name.
+  if (s === "Selected for Round 2") return "Round 2";
+  return s;
 }
 
 // Truncate long status names on the x-axis so they don't overlap; the full name

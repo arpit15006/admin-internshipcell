@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Search, GraduationCap, Activity, CheckCircle2, Layers } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { RecordCount } from "@/components/record-count";
-import { StatusBadge } from "@/components/badges";
+import { ApplicationStatusBadge, StatusBadge } from "@/components/badges";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -147,7 +147,7 @@ export default function TrainingsPage() {
                     <TableCell className="text-sm">{t.trainingModule}</TableCell>
                     <TableCell className="text-sm">{t.mentorName}</TableCell>
                     <TableCell><StatusBadge status={t.status} /></TableCell>
-                    <TableCell><StatusBadge status={t.applicationStatus} /></TableCell>
+                    <TableCell><ApplicationStatusBadge status={t.applicationStatus} /></TableCell>
                     <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{fmtDate(t.startDate)}</TableCell>
                   </TableRow>
                 ))}
