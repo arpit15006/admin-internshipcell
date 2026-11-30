@@ -178,8 +178,35 @@ export const AUDIT_ACTIONS = [
   // Advertisements are owned by the TEC portal; Admin may only retire one.
   'ADVERTISEMENT_CLOSED',
   'ADVERTISEMENT_ARCHIVED',
+  // Problem Log → Incident history entries.
+  'INCIDENT_CREATED',
+  'INCIDENT_UPDATED',
+  'INCIDENT_DELETED',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
+/**
+ * Where a problem-log row came from: PM2 app names of the four backends, plus
+ * the server scripts in the deploy repo (deploy/backup.sh, deploy/boot.sh).
+ */
+export const PROBLEM_SOURCES = [
+  'tec-backend',
+  'admin-backend',
+  'student-backend',
+  'coordinator-backend',
+  'backup',
+  'boot',
+] as const;
+export const PROBLEM_SOURCE_LABELS: Record<string, string> = {
+  'tec-backend': 'Internship Cell',
+  'admin-backend': 'Admin',
+  'student-backend': 'Student',
+  'coordinator-backend': 'Coordinator',
+  backup: 'Nightly backup',
+  boot: 'Server reboot',
+};
+export const PROBLEM_LEVELS = ['error', 'warn'] as const;
+export const INCIDENT_STATUSES = ['open', 'resolved'] as const;
 
 // ---------------------------------------------------------------------------
 // Security events + severity

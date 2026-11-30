@@ -1,7 +1,9 @@
 import path from 'path';
 import fs from 'fs';
+import { Writable } from 'stream';
 import winston from 'winston';
 import { env } from './env';
+import { recordProblem } from '../utils/problemLog';
 
 const logDir = path.resolve(process.cwd(), 'logs');
 if (!fs.existsSync(logDir)) fs.mkdirSync(logDir, { recursive: true });
@@ -36,6 +38,22 @@ logger.add(
     format: env.isProd
       ? baseFormat // structured JSON for log aggregation
       : winston.format.combine(winston.format.colorize(), winston.format.simple()),
+  }),
+);
+
+// Every warning and error also goes to the shared problem log (Admin →
+// Problem Log), with the likely cause when it is a known one.
+logger.add(
+  new winston.transports.Stream({
+    level: 'warn',
+    stream: new Writable({
+      objectMode: true,
+      write(info: Record<string, unknown>, _enc, done) {
+        const { level, message, timestamp: _t, ...meta } = info;
+        recordProblem(String(level), String(message), meta);
+        done();
+      },
+    }),
   }),
 );
 

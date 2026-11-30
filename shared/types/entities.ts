@@ -293,6 +293,54 @@ export interface SecurityEvent {
 }
 
 // ---------------------------------------------------------------------------
+// Problem log (written by every backend and the server scripts) and the
+// incident history kept with it in Admin → Problem Log.
+// ---------------------------------------------------------------------------
+export interface ProblemLog {
+  id: string;
+  /** PM2 app name (tec-backend, …) or a script (backup, boot). */
+  source: string;
+  host: string;
+  level: 'warn' | 'error';
+  message: string;
+  detail: string;
+  /** Detail of the latest repeat, when count > 1. */
+  lastDetail?: string;
+  /** Key of the matched known cause, or null when it is not a known error. */
+  causeKey: string | null;
+  cause: string | null;
+  fix: string | null;
+  /** Times it happened; repeats within 10 minutes raise this instead of adding rows. */
+  count: number;
+  firstAt: string;
+  lastAt: string;
+}
+
+export interface ProblemSummary {
+  last24h: { errors: number; warnings: number };
+  bySource7d: { source: string; count: number }[];
+  topCauses7d: { causeKey: string | null; cause: string | null; count: number; lastAt: string }[];
+}
+
+export interface Incident {
+  id: string;
+  title: string;
+  status: 'open' | 'resolved';
+  startedAt: string;
+  endedAt: string | null;
+  /** Portals or parts affected, free text list (e.g. "Student", "Email"). */
+  affected: string[];
+  impact: string;
+  cause: string;
+  fix: string;
+  prevention: string;
+  /** Known-cause key from the problem log, to link the two. */
+  causeKey: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ---------------------------------------------------------------------------
 // Session (active sessions for session-management)
 // ---------------------------------------------------------------------------
 export interface Session {

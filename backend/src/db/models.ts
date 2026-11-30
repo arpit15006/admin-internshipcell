@@ -37,6 +37,8 @@ import {
   type EmailLog,
   type Notification,
   type SecurityEvent,
+  type ProblemLog,
+  type Incident,
   type Session,
   type Settings,
   type Student,
@@ -417,6 +419,58 @@ securitySchema.index({ timestamp: -1 });
 securitySchema.index({ type: 1, severity: 1 });
 securitySchema.index({ userId: 1, timestamp: -1 });
 export const SecurityEventModel = makeModel<SecurityEvent>('SecurityEvent', securitySchema, 'securityEvents');
+
+// ---------------------------------------------------------------------------
+// Problem log — shared: every backend and the deploy scripts append rows
+// (utils/problemLog.ts and its copies); Admin reads them on Problem Log.
+// strict:false because writers add fields such as lastDetail.
+// ---------------------------------------------------------------------------
+const problemSchema = new Schema(
+  {
+    id: idField,
+    source: { type: String, default: '' },
+    host: { type: String, default: '' },
+    level: { type: String, default: 'error' },
+    message: { type: String, default: '' },
+    detail: { type: String, default: '' },
+    causeKey: { type: String, default: null },
+    cause: { type: String, default: null },
+    fix: { type: String, default: null },
+    count: { type: Number, default: 1 },
+    firstAt: { type: String, required: true },
+    lastAt: { type: String, required: true },
+    expireAt: { type: Date, default: null },
+  },
+  { ...baseOptions, strict: false },
+);
+// Rows expire after PROBLEM_LOG_RETENTION_DAYS (default 180), stamped by the writer.
+problemSchema.index({ expireAt: 1 }, { expireAfterSeconds: 0 });
+problemSchema.index({ lastAt: -1 });
+problemSchema.index({ source: 1, lastAt: -1 });
+problemSchema.index({ causeKey: 1, lastAt: -1 });
+export const ProblemLogModel = makeModel<ProblemLog>('ProblemLog', problemSchema, 'problemLogs');
+
+// Incident history (Problem Log → Incident history), owned by Admin.
+const incidentSchema = new Schema(
+  {
+    id: idField,
+    title: { type: String, required: true },
+    status: { type: String, enum: ['open', 'resolved'], default: 'open' },
+    startedAt: { type: String, required: true },
+    endedAt: { type: String, default: null },
+    affected: { type: [String], default: [] },
+    impact: { type: String, default: '' },
+    cause: { type: String, default: '' },
+    fix: { type: String, default: '' },
+    prevention: { type: String, default: '' },
+    causeKey: { type: String, default: null },
+    createdAt: { type: String, required: true },
+    updatedAt: { type: String, required: true },
+  },
+  baseOptions,
+);
+incidentSchema.index({ startedAt: -1 });
+export const IncidentModel = makeModel<Incident>('Incident', incidentSchema, 'incidents');
 
 // ---------------------------------------------------------------------------
 // Session

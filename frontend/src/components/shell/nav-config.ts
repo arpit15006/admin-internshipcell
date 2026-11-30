@@ -12,6 +12,7 @@ import {
   GraduationCap,
   Landmark,
   Megaphone,
+  Bug,
   type LucideIcon,
 } from "lucide-react";
 
@@ -34,6 +35,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Audit Logs", href: "/audit-logs", icon: ScrollText },
   { label: "Email Monitoring", href: "/emails", icon: Mail },
   { label: "Security Center", href: "/security", icon: ShieldAlert },
+  { label: "Problem Log", href: "/problems", icon: Bug },
   { label: "Notifications", href: "/notifications", icon: Bell },
   { label: "System Settings", href: "/settings", icon: Settings },
 ];

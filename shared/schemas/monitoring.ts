@@ -11,6 +11,36 @@ import {
   TREND_GRANULARITIES,
 } from '../constants';
 import { idSchema, isoDate, paginationQuery } from './common';
+import { INCIDENT_STATUSES, PROBLEM_LEVELS, PROBLEM_SOURCES } from '../constants';
+
+// --- Problem log ---------------------------------------------------------------
+export const problemQuerySchema = paginationQuery.extend({
+  source: z.enum(PROBLEM_SOURCES).optional(),
+  level: z.enum(PROBLEM_LEVELS).optional(),
+  /** A known-cause key, or "unknown" for rows no known cause matched. */
+  causeKey: z.string().trim().max(60).optional(),
+  dateFrom: isoDate.optional(),
+  dateTo: isoDate.optional(),
+  search: z.string().trim().max(120).optional(),
+});
+export type ProblemQuery = z.infer<typeof problemQuerySchema>;
+
+const text = (max: number) => z.string().trim().max(max);
+export const incidentInputSchema = z.object({
+  title: text(160).min(3, 'Title is required'),
+  status: z.enum(INCIDENT_STATUSES),
+  startedAt: isoDate,
+  endedAt: isoDate.nullable().optional(),
+  affected: z.array(text(40)).max(10).default([]),
+  impact: text(2000).default(''),
+  cause: text(2000).default(''),
+  fix: text(2000).default(''),
+  prevention: text(2000).default(''),
+  causeKey: text(60).nullable().optional(),
+});
+export type IncidentInput = z.infer<typeof incidentInputSchema>;
+export const incidentUpdateSchema = incidentInputSchema.partial();
+export type IncidentUpdate = z.infer<typeof incidentUpdateSchema>;
 
 // --- Audit logs --------------------------------------------------------------
 export const auditQuerySchema = paginationQuery.extend({

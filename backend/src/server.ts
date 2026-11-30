@@ -7,10 +7,13 @@ import { connectMongo } from './db/mongoose';
 import { initSocket, getIo } from './realtime/io';
 import { startChangeStream, stopChangeStream } from './realtime/changeStream';
 import { verifyEmailTransport } from './email/mailer';
+import { seedIncidents } from './services/problemService';
 
 async function bootstrap() {
   if (env.db === 'mongo') {
     await connectMongo();
+    // Problem Log → Incident history: add the built-in entries once (insert-only).
+    await seedIncidents().catch((err) => logger.warn('Could not seed the incident history', { err }));
   }
 
   // Verify the email transport at startup. Non-fatal: on failure the server keeps

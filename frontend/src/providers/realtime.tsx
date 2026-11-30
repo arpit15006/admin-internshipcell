@@ -23,6 +23,8 @@ const RESOURCE_KEYS: Record<string, string[]> = {
   security: ["security", "dashboard"],
   notifications: ["notifications"],
   audit: ["audit-logs"],
+  problems: ["problems", "problem-summary"],
+  incidents: ["incidents"],
   dashboard: ["dashboard"],
 };
 

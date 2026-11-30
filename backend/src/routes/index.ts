@@ -19,6 +19,7 @@ import {
   settingsRouter,
   trainingRouter,
 } from './monitoringRoutes';
+import { incidentRouter, problemRouter } from './problemRoutes';
 
 const router = Router();
 
@@ -46,6 +47,8 @@ protectedRouter.use('/reports', reportRouter);
 protectedRouter.use('/audit-logs', auditRouter);
 protectedRouter.use('/emails', emailRouter);
 protectedRouter.use('/security', securityRouter);
+protectedRouter.use('/problems', problemRouter);
+protectedRouter.use('/incidents', incidentRouter);
 protectedRouter.use('/settings', settingsRouter);
 protectedRouter.use('/notifications', notificationRouter);
 

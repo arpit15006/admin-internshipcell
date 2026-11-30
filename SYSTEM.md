@@ -113,6 +113,8 @@ change streams. The sanctioned exceptions are listed in the table.
 | `auditLogs` | shared, append-only | all | Admin |
 | `emailLogs` | shared, append-only | all | Admin (Email Monitoring) |
 | `emailTemplates` | TEC (Emails → Templates edits) | — | TEC mailer |
+| `problemLogs` | shared, append-only (every backend via `utils/problemLog`; `deploy/backup.sh` / `boot.sh` via mongosh) | writers bump `count`/`lastAt` on repeats | Admin (Problem Log); TTL 180 d |
+| `incidents` | Admin (Problem Log → Incident history; built-in entries seeded at startup, insert-only) | — | Admin |
 | `securityEvents`, `sessions` | Admin | — | Admin |
 | `rateLimits` | Student, Coordinator (cluster-shared rate-limit counters, TTL) | — | — |
 | `cells`, `internships` and alias collections | **legacy** — `cells` became `departments` and `internships` was merged into `applications` | — | compatibility read layers only |
@@ -266,6 +268,22 @@ Notes:
 * **Admin lockout guard** (Nov 2026). An admin cannot delete, suspend or
   demote their own account, and no change (single or bulk) may leave zero
   active admins; the hidden break-glass account does not count.
+* **Problem Log** (Admin sidebar, Nov 2026). One place for everything that
+  goes wrong, no files:
+  * **Problems:** every `logger.warn`/`logger.error` in all four backends goes
+    to `problemLogs` through `utils/problemLog` (TS in TEC/Admin, JS in
+    Student/Coordinator; keep the `KNOWN_CAUSES` lists in step). A matched
+    known error carries a plain-language **likely cause** and **check / fix**
+    (DNS, Gmail login, Gmail limit, MongoDB down, mail blocked outside
+    production, disk, memory, …). Repeats within 10 min raise `count`.
+    While MongoDB is down entries wait in memory (200) and are written on
+    reconnect. On in production; elsewhere set `PROBLEMS_LOG=on`.
+  * **Scripts:** `backup.sh` failures (error) and every server reboot
+    (`boot.sh`, warn) are written with `mongosh`. If MongoDB is down they can
+    only be read in `~/backups/backup.log` / `~/boot.log`.
+  * **Incident history:** what went wrong in production, why, how it was fixed.
+    Admins add/edit/delete entries (audited `INCIDENT_*`); the history up to
+    30 Nov 2026 is seeded by `services/problemService.ts`.
 * **Break-glass admin.** `npm run seed:breakglass` creates an admin hidden from
   User Management. Its credentials are handed to the university directly.
 
@@ -697,6 +715,10 @@ cd Parul-respective-cell-portal          && npm run dev   # :5174
     backends (§5). Never use "TEC Cell" or "T&P" in user-facing text (§8).
 11. Keep this file true: if you change something listed here, update all five
     copies.
+12. **After fixing a production problem, add it to Admin → Problem Log →
+    Incident history** (what happened, why, the fix). When a new kind of
+    error keeps appearing, add it to `KNOWN_CAUSES` in all four
+    `utils/problemLog` copies.
 
 ---
 

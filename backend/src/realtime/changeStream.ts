@@ -19,9 +19,12 @@ const WATCHED = new Set([
   'sessions',
   'notifications', 'alerts', 'messages',
   'auditLogs', 'activityLogs',
+  'problemLogs', 'incidents',
 ]);
 
 const RESOURCE: Record<string, string> = {
+  problemLogs: 'problems',
+  incidents: 'incidents',
   users: 'users',
   admins: 'users',
   coordinators: 'users',
