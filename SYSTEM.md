@@ -192,7 +192,14 @@ Notes:
       (`/verify-email` with no token).
     * Once the link has expired, the abandoned account is hard-deleted and the
       new signup replaces it.
-  * **Resend** issues a fresh 24 h link.
+  * **Resend** issues a fresh 24 h link, and the older links stop working.
+    * At most **one resend per account every 2 minutes**. The check and the
+      new token are one atomic update, so simultaneous clicks send one mail.
+      This protects the Gmail daily quota, which stops all mail when used up.
+    * Inside the window nothing is sent, but the reply is the same as always,
+      so it never reveals whether an address is registered.
+    * Deleted rows are skipped, so a student who signs up again after an
+      Admin delete gets the link.
   * **Forgot password** emails a 30-minute single-use reset link.
 * **Admin user management:**
   * Admin creates admin, Internship Cell and coordinator users. Students are

@@ -80,7 +80,9 @@ export function DepartmentChart({ data }: { data: ChartDatum[] }) {
           </PieChart>
         </ResponsiveContainer>
       </div>
-      <ul className="flex flex-1 flex-col justify-center gap-1.5 sm:w-1/2">
+      {/* Many departments: the legend scrolls inside the card instead of
+          stretching it (same as the Internship Cell dashboard). */}
+      <ul className="flex max-h-52 flex-1 flex-col gap-1.5 overflow-y-auto pr-2 sm:w-1/2">
         {rows.map((d, i) => (
           <li key={d.label} className="flex items-center gap-2 text-xs">
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: COLORS[i % COLORS.length] }} />
