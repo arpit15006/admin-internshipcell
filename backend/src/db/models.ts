@@ -384,9 +384,15 @@ const emailSchema = new Schema(
     provider: { type: String, default: 'smtp' },
     messageId: { type: String, default: null },
     retryCount: { type: Number, default: 0 },
+    expireAt: { type: Date, default: null },
   },
   { ...baseOptions, strict: false },
 );
+// Server-side expiry, like auditLogs: every portal stamps new rows with
+// expireAt = sent + EMAIL_LOG_RETENTION_DAYS (default 730). Email logs were
+// never deleted and only grow. Rows written before this have no expireAt and
+// are kept (see SYSTEM.md for the one-off backfill).
+emailSchema.index({ expireAt: 1 }, { expireAfterSeconds: 0 });
 emailSchema.index({ sentAt: -1 });
 emailSchema.index({ deliveryStatus: 1 });
 export const EmailLogModel = makeModel<EmailLog>('EmailLog', emailSchema, 'emailLogs');

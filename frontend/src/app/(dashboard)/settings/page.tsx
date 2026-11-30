@@ -157,7 +157,11 @@ export default function SettingsPage() {
               <Label htmlFor="fromAddress">From Address</Label>
               <Input id="fromAddress" placeholder="Internship Portal <mailbox@paruluniversity.ac.in>" value={email.fromAddress} onChange={(e) => setEmail({ ...email, fromAddress: e.target.value })} />
             </div>
-            <Button className="cursor-pointer" disabled={saving} onClick={() => save("email", email)}>
+            <Button className="cursor-pointer" disabled={saving} onClick={() => {
+              // Blank password = keep the stored one (the server ignores it too).
+              const { smtpPassword, ...rest } = email;
+              save("email", smtpPassword.trim() ? email : rest);
+            }}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
             </Button>
             <p className="text-xs text-muted-foreground">

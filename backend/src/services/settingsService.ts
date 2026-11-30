@@ -14,9 +14,16 @@ export async function updateSettings(actor: ActorContext, input: UpdateSettingsI
   const previous = await repos.settings.get();
 
   const patch: UpdateSettingsInput = { ...input };
-  // Ignore a masked password ('********') so we don't overwrite the real one.
-  if (patch.email?.smtpPassword === '********') {
-    delete patch.email.smtpPassword;
+  // A blank or masked password means "keep the stored one". The form shows the
+  // field empty with "(unchanged)", so saving the card to change only the From
+  // address or the port used to send "" and wipe the Gmail App Password: every
+  // portal then fell back to the env SMTP, or stopped sending, without a word.
+  if (patch.email) {
+    const pw = patch.email.smtpPassword;
+    if (pw === undefined || pw.trim() === '' || pw === '********') {
+      patch.email = { ...patch.email };
+      delete patch.email.smtpPassword;
+    }
   }
 
   const updated = await repos.settings.update(patch as Partial<Settings>);

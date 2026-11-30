@@ -7,6 +7,7 @@ import { globalLimiter } from './middleware/rateLimit';
 import { csrfGuard } from './middleware/csrf';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import apiRoutes from './routes';
+import { invalidateApplications } from './repositories/mongo/systemRepos';
 
 export function createApp() {
   const app = express();
@@ -16,6 +17,17 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true }));
   app.use(cookieParser());
+
+  // The dashboard's shared applications copy (repositories/mongo/systemRepos)
+  // must not outlive a write made here: drop it when a write request starts
+  // and again when it ends.
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
+      invalidateApplications();
+      res.on('finish', invalidateApplications);
+    }
+    next();
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ success: true, data: { status: 'ok' } });

@@ -50,11 +50,14 @@ export async function recordSecurityEvent(params: RecordSecurityParams): Promise
 /** PRD: automatic alerts at 20 failed logins / 10 rate-limit hits (last hour). */
 async function checkAlertThresholds(): Promise<void> {
   try {
-    const all = await repos.security.all();
-    const hourAgo = Date.now() - 60 * 60 * 1000;
-    const recent = all.filter((e) => new Date(e.timestamp).getTime() >= hourAgo);
-    const failedLogins = recent.filter((e) => e.type === 'LOGIN_FAILED').length;
-    const rateLimitHits = recent.filter((e) => e.type === 'RATE_LIMIT_HIT').length;
+    // Runs on every security event (every failed login), so it must not read
+    // the whole log: during a brute-force attempt that made each failed login
+    // cost a full scan. Count the last hour in the database (ISO timestamps
+    // compare correctly as strings).
+    const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const recent = await repos.security.countBy('type', { timestamp: { $gte: hourAgo } });
+    const failedLogins = recent.find((r) => r.key === 'LOGIN_FAILED')?.count ?? 0;
+    const rateLimitHits = recent.find((r) => r.key === 'RATE_LIMIT_HIT')?.count ?? 0;
 
     if (failedLogins === SECURITY_THRESHOLDS.FAILED_LOGINS) {
       await notify({
@@ -78,30 +81,23 @@ async function checkAlertThresholds(): Promise<void> {
 }
 
 export async function getSecurityDashboard(): Promise<SecurityDashboard> {
-  const [events, sessions, users] = await Promise.all([
-    repos.security.all(),
+  // Totals only: grouped counts in the database rather than every event row.
+  const [bySeverity, byType, sessions, users] = await Promise.all([
+    repos.security.countBy('severity'),
+    repos.security.countBy('type'),
     repos.sessions.active(),
     repos.users.all(),
   ]);
-
-  const bySeverityMap = new Map<string, number>();
-  const byTypeMap = new Map<string, number>();
-  for (const e of events) {
-    bySeverityMap.set(e.severity, (bySeverityMap.get(e.severity) ?? 0) + 1);
-    byTypeMap.set(e.type, (byTypeMap.get(e.type) ?? 0) + 1);
-  }
+  const ofType = (...types: string[]) =>
+    byType.filter((r) => types.includes(r.key)).reduce((n, r) => n + r.count, 0);
 
   return {
-    failedLogins: events.filter((e) => e.type === 'LOGIN_FAILED').length,
-    rateLimitedRequests: events.filter((e) => e.type === 'RATE_LIMIT_HIT').length,
-    suspiciousActivity: events.filter(
-      (e) => e.type === 'SUSPICIOUS_ACTIVITY' || e.type === 'MASS_DELETION_ATTEMPT',
-    ).length,
-    lockedAccounts:
-      events.filter((e) => e.type === 'ACCOUNT_LOCKED').length +
-      users.filter((u) => u.status === 'suspended').length,
+    failedLogins: ofType('LOGIN_FAILED'),
+    rateLimitedRequests: ofType('RATE_LIMIT_HIT'),
+    suspiciousActivity: ofType('SUSPICIOUS_ACTIVITY', 'MASS_DELETION_ATTEMPT'),
+    lockedAccounts: ofType('ACCOUNT_LOCKED') + users.filter((u) => u.status === 'suspended').length,
     activeSessions: sessions.length,
-    bySeverity: [...bySeverityMap.entries()].map(([label, value]) => ({ label, value })),
-    byType: [...byTypeMap.entries()].map(([label, value]) => ({ label, value })),
+    bySeverity: bySeverity.map((r) => ({ label: r.key, value: r.count })),
+    byType: byType.map((r) => ({ label: r.key, value: r.count })),
   };
 }

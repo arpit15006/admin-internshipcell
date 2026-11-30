@@ -21,17 +21,22 @@ function bucketKey(iso: string, granularity: 'daily' | 'weekly' | 'monthly'): st
 }
 
 export async function getDashboard(): Promise<DashboardResponse> {
-  const [users, departments, cells, ads, apps, emails, security, studentCount, activeSessions] = await Promise.all([
+  // Email and security logs only feed totals here: count them in the database
+  // instead of loading every row (both logs only ever grow).
+  const [users, departments, cells, ads, apps, emailByStatus, securityBySeverity, securityByType, studentCount, activeSessions] = await Promise.all([
     repos.users.all(),
     repos.departments.all(),
     repos.cells.all(),
     repos.advertisements.all(),
     repos.applications.all(),
-    repos.emails.all(),
-    repos.security.all(),
+    repos.emails.countBy('deliveryStatus'),
+    repos.security.countBy('severity'),
+    repos.security.countBy('type'),
     repos.students.count(),
     repos.sessions.active(),
   ]);
+  const tally = (rows: { key: string; count: number }[], ...keys: string[]) =>
+    rows.filter((r) => keys.includes(r.key)).reduce((n, r) => n + r.count, 0);
 
   const liveUsers = users.filter((u) => !u.isDeleted);
 
@@ -55,8 +60,8 @@ export async function getDashboard(): Promise<DashboardResponse> {
     joined: apps.filter((a) => a.status === APPLICATION_WORKFLOW_STATE.JOINED).length,
     rejectedStudents: apps.filter((a) => a.status === APPLICATION_WORKFLOW_STATE.REJECTED).length,
 
-    emailsSent: emails.filter((e) => e.deliveryStatus === 'sent').length,
-    securityAlerts: security.filter((e) => e.severity === 'high' || e.severity === 'critical').length,
+    emailsSent: tally(emailByStatus, 'sent'),
+    securityAlerts: tally(securityBySeverity, 'high', 'critical'),
     activeSessions: activeSessions.length,
   };
 
@@ -85,16 +90,16 @@ export async function getDashboard(): Promise<DashboardResponse> {
 
   // Email analytics
   const emailAnalytics: ChartDatum[] = [
-    { label: 'Sent', value: emails.filter((e) => e.deliveryStatus === 'sent').length },
-    { label: 'Failed', value: emails.filter((e) => e.deliveryStatus === 'failed').length },
-    { label: 'Pending', value: emails.filter((e) => e.deliveryStatus === 'pending').length },
+    { label: 'Sent', value: tally(emailByStatus, 'sent') },
+    { label: 'Failed', value: tally(emailByStatus, 'failed') },
+    { label: 'Pending', value: tally(emailByStatus, 'pending') },
   ];
 
   // Security analytics
   const securityAnalytics: ChartDatum[] = [
-    { label: 'Failed Logins', value: security.filter((e) => e.type === 'LOGIN_FAILED').length },
-    { label: 'Blocked Requests', value: security.filter((e) => e.type === 'RATE_LIMIT_HIT').length },
-    { label: 'Rate Limit Hits', value: security.filter((e) => e.type === 'RATE_LIMIT_HIT').length },
+    { label: 'Failed Logins', value: tally(securityByType, 'LOGIN_FAILED') },
+    { label: 'Blocked Requests', value: tally(securityByType, 'RATE_LIMIT_HIT') },
+    { label: 'Rate Limit Hits', value: tally(securityByType, 'RATE_LIMIT_HIT') },
   ];
 
   return {
@@ -131,10 +136,11 @@ export async function getDepartmentAnalytics(): Promise<ChartDatum[]> {
 }
 
 export async function getEmailAnalytics(): Promise<ChartDatum[]> {
-  const emails = await repos.emails.all();
+  const byStatus = await repos.emails.countBy('deliveryStatus');
+  const n = (s: string) => byStatus.find((r) => r.key === s)?.count ?? 0;
   return [
-    { label: 'Sent', value: emails.filter((e) => e.deliveryStatus === 'sent').length },
-    { label: 'Failed', value: emails.filter((e) => e.deliveryStatus === 'failed').length },
-    { label: 'Pending', value: emails.filter((e) => e.deliveryStatus === 'pending').length },
+    { label: 'Sent', value: n('sent') },
+    { label: 'Failed', value: n('failed') },
+    { label: 'Pending', value: n('pending') },
   ];
 }

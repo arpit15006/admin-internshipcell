@@ -137,6 +137,18 @@ Notes:
   * The old "keep last 500 rows" cap was **removed** because public endpoints
     could have used it to evict Admin audit rows.
   * **Successful student logins are deliberately not audited.**
+* **Email log retention** (Nov 2026). `emailLogs` rows used to be kept
+  forever.
+  * **New rows:** every backend now stamps `expireAt` (sent +
+    `EMAIL_LOG_RETENTION_DAYS`, default 730). The TTL index on
+    `emailLogs.expireAt` is created by the TEC and Admin models at startup.
+  * **Older rows:** they have no `expireAt` and are kept. To give them the
+    same 730 days, run this once against the database (after a backup):
+
+    ```
+    db.emailLogs.updateMany({ expireAt: { $exists: false } },
+      [{ $set: { expireAt: { $dateAdd: { startDate: { $dateFromString: { dateString: "$sentAt" } }, unit: "day", amount: 730 } } } }])
+    ```
 * **Indexes worth knowing:**
   * `applications`: partial unique index on `{advertisementId, studentId}`
     (prevents double-apply).
@@ -251,6 +263,9 @@ Notes:
   Background refreshes keep the page on screen, with no spinner. Pages with
   forms (apply, start training, evaluation, and Profile while it is being
   edited) pause the background refreshes.
+* **Admin lockout guard** (Nov 2026). An admin cannot delete, suspend or
+  demote their own account, and no change (single or bulk) may leave zero
+  active admins; the hidden break-glass account does not count.
 * **Break-glass admin.** `npm run seed:breakglass` creates an admin hidden from
   User Management. Its credentials are handed to the university directly.
 
@@ -577,10 +592,14 @@ cd Parul-respective-cell-portal          && npm run dev   # :5174
   * Builds must need **no network**, hence the self-hosted fonts.
   * **Adding or upgrading an npm dependency will fail on the server** until
     DNS is fixed (`npm ci` cannot reach the registry).
-* **`pm2 startup` needs sudo, so it is not configured.** After a reboot run
-  `pm2 resurrect`, and run `pm2 save` after changing processes.
-* **Backups:** only manual `mongodump` archives to `~/backups/`. There is no
-  scheduled backup yet. Take one before any destructive step.
+* **Reboots:** `pm2 startup` needs sudo, so `deploy/boot.sh` runs from the
+  devops crontab (`@reboot`): it starts `mongod` if needed, then
+  `pm2 resurrect`. Run `pm2 save` after changing processes (redeploy.sh does).
+  See DEPLOYMENT.md, "Backups and reboots".
+* **Backups:** `deploy/backup.sh` runs nightly from the devops crontab:
+  `~/backups/auto-YYYY-MM-DD.gz`, 14 daily + 8 weekly copies, log in
+  `~/backups/backup.log`. They live on the same disk; IT should copy them
+  elsewhere. Still take a manual dump before any destructive step.
 * **SMTP and the broken DNS** (Nov 2026). With DNS down, nodemailer cannot
   resolve `smtp.gmail.com` (`getaddrinfo EAI_AGAIN`). Old processes kept
   sending on a cached address; the 27 Nov restart lost it and mail stopped.
@@ -685,16 +704,16 @@ cd Parul-respective-cell-portal          && npm run dev   # :5174
 
 | # | Where | Issue |
 |---|---|---|
-| 1 | Student `server/utils/mappers.js` | `STATUS_MAP` has no `Rejected by Department` or `Terminated`, so it falls back to **`Applied`**. The student sees the wrong status after a department rejection or termination. |
-| 2 | Admin settings page | Saving the Email card without retyping the password sends `smtpPassword:""`, which clears the stored password. Mail then silently falls back to env `SMTP_PASS`. The backend ignores only `********`. |
+| 1 | Student portal statuses and rejection reasons | **Fixed Nov 2026:** `Rejected by Department` and `Terminated` map to themselves (they used to fall back to `Applied`, with a Withdraw button). **Decision: the portal never shows a student a rejection reason.** `server/utils/mappers.js` (`STUDENT_NOTES`) replaces the staff-written timeline text of Rejected / Rejected by Department / Terminated with a fixed message. **Still open:** the Coordinator's `department_rejected` and `terminated` mails to the student include the reason. |
+| 2 | Admin settings page | **Fixed Nov 2026:** a blank, whitespace or `********` SMTP password now keeps the stored one (frontend omits it, backend ignores it). It used to wipe the Gmail App Password whenever the Email card was saved. |
 | 3 | TEC `/auth/refresh` | Doesn't re-check `status` / `isDeleted`, so a suspended or deleted officer keeps a session for up to 7 days. Admin is safe because it is session-backed; Student and Coordinator were fixed in Nov 2026 (§4). |
 | 4 | Student, Coordinator APIs | Data routes check only the JWT, so a suspended account keeps reading for up to 15 minutes, until its access token expires or the tab re-checks `/auth/me`. |
 | 5 | Student `/me/profile` | Lets students edit institute, department and semester, contradicting "locked after signup". `degree` and `passingYear` are accepted but dropped by validation. |
 | 6 | TEC projector | Writes `status` but not `applicationStatus`; reads rely on `applicationStatus ?? status` plus the read-time training overlay |
-| 7 | TEC data layer | Compatibility reads do full collection scans with in-memory filter and pagination |
+| 7 | TEC / Admin data layer | **Mostly fixed Nov 2026.** TEC applications: one shared enriched copy in `applicationRepo` (dropped on every non-GET request, on change-stream events for applications/students/trainings/ads, and after 15 s); id lookups and the application audit history use DB filters; `enrich` runs its three lookups in parallel; notifications are pre-filtered in the DB; Email Logs page in the DB (skip/limit) when there is no legacy `mailLogs`. Both backends remember the collection list for 60 s. Admin: the same applications copy for dashboard/analytics/reports; email and security totals are DB counts (`countBy`), including the per-event alert-threshold check. **Still full reads (small collections):** ads, users, departments. |
 | 8 | Email | `emailLogs.provider` reflects env only. Coordinator ignores `settings.fromAddress`. |
-| 9 | Socket.IO (TEC, Admin) | No socket auth. Payloads are only `{resource, action, id}`. |
+| 9 | Socket.IO (TEC, Admin) | **Fixed Nov 2026:** the handshake requires the portal's access cookie and role (Admin: also a live session row); sockets are dropped within a minute when the token expires or the session is revoked, and the client reconnects. Note: in local dev the Next app does not proxy `/socket.io`, so live updates only work in production (Nginx). |
 | 10 | TEC notifications | `audience` is not in the strict schema and is dropped; officer feed works through a shape fallback |
 | 11 | Admin root `npm run seed` | Broken: there is no backend `seed` script |
 | 12 | Student and Coordinator notifications | Training notifications to students carry `assignedDepartment`, so they also show in the coordinator feed |
-| 13 | Ops | No scheduled backups, no `pm2 startup`, server DNS broken (SMTP works around it, §10), auto-deploy cron off (§10) |
+| 13 | Ops | Server DNS broken (SMTP works around it, §10); auto-deploy cron off; backups only on the same disk. Nightly backups and reboot recovery exist as scripts (§10) but must be installed in the crontab once. |

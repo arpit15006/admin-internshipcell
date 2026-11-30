@@ -111,8 +111,34 @@ function truncTick(v: unknown): string {
   return s.length > 12 ? `${s.slice(0, 11)}…` : s;
 }
 
+/** Category labels on the left of a horizontal chart: long names are cut, the tooltip has them whole. */
+function sideTick(v: unknown): string {
+  const s = String(v ?? "");
+  return s.length > 22 ? `${s.slice(0, 21)}…` : s;
+}
+
 export function BarDistributionChart({ title, data }: { title: string; data: ChartDatum[] }) {
   const shaped = (data ?? []).map((d) => ({ ...d, short: shortLabel(d.label) }));
+  // Many categories (Status Distribution has ten): the names under a vertical
+  // chart ran into each other, so lay the bars on their side with the names
+  // listed down the left. Short charts (Email, Security) keep upright bars.
+  if (shaped.length > 5) {
+    return (
+      <ChartCard title={title}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={shaped} layout="vertical" margin={{ left: 0, right: 12, top: 0, bottom: 0 }} barCategoryGap={3}>
+            <CartesianGrid horizontal={false} stroke="var(--border)" />
+            <XAxis type="number" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} allowDecimals={false} />
+            <YAxis type="category" dataKey="label" width={196} tickFormatter={sideTick} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} interval={0} tickLine={false} axisLine={{ stroke: "var(--border)" }} />
+            <Tooltip cursor={{ fill: "var(--muted)" }} contentStyle={tooltipStyle} />
+            <Bar dataKey="value" radius={[0, 4, 4, 0]} maxBarSize={18}>
+              {shaped.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartCard>
+    );
+  }
   return (
     <ChartCard title={title}>
       <ResponsiveContainer width="100%" height="100%">

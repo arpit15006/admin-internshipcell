@@ -183,9 +183,52 @@ export async function createUser(
   return { user: toSafeUser(saved), tempPassword: input.password ? undefined : tempPassword };
 }
 
+/**
+ * Admin accounts that can sign in here, not counting the hidden break-glass
+ * account (which is for emergencies and handed to the university).
+ */
+async function activeAdminIds(): Promise<string[]> {
+  const all = await repos.users.all();
+  return all
+    .filter(
+      (u) =>
+        u.role === 'admin' &&
+        !u.isDeleted &&
+        u.status === 'active' &&
+        (u as { isBreakGlass?: boolean }).isBreakGlass !== true,
+    )
+    .map((u) => u.id);
+}
+
+/**
+ * Refuse a change that would take an admin out of the portal when it is the
+ * caller's own account, or when it would leave no other active admin. Before
+ * this an admin could delete or suspend themselves, or the last admin, and
+ * lock everyone out until the break-glass account was used.
+ * `ids` are the accounts losing admin access (delete, suspend, role change).
+ */
+async function guardAdminAccess(actor: ActorContext, ids: string[], verb: string): Promise<void> {
+  if (ids.length === 0) return;
+  const users = await Promise.all(ids.map((id) => repos.users.findById(id)));
+  const admins = users.filter((u) => u && !u.isDeleted && u.role === 'admin');
+  if (admins.length === 0) return;
+  if (admins.some((u) => u!.id === actor.userId)) {
+    throw new ValidationError(`You cannot ${verb} your own account. Ask another administrator.`);
+  }
+  const losing = new Set(admins.map((u) => u!.id));
+  const remaining = (await activeAdminIds()).filter((id) => !losing.has(id));
+  if (remaining.length === 0) {
+    throw new ValidationError(`Cannot ${verb} the last active administrator. Create or activate another admin first.`);
+  }
+}
+
 export async function updateUser(actor: ActorContext, id: string, input: UpdateUserInput): Promise<SafeUser> {
   const existing = await repos.users.findById(id);
   if (!existing || existing.isDeleted) throw new NotFoundError('User');
+  if (existing.role === 'admin') {
+    if (input.role && input.role !== 'admin') await guardAdminAccess(actor, [id], 'change the role of');
+    if (input.status === 'suspended') await guardAdminAccess(actor, [id], 'suspend');
+  }
 
   // A student's phone and department belong to their `students` profile; the
   // list and detail views only borrow them for display. Accepting them here
@@ -252,6 +295,7 @@ export async function updateUser(actor: ActorContext, id: string, input: UpdateU
 export async function setUserStatus(actor: ActorContext, id: string, status: 'active' | 'suspended'): Promise<SafeUser> {
   const existing = await repos.users.findById(id);
   if (!existing || existing.isDeleted) throw new NotFoundError('User');
+  if (status === 'suspended') await guardAdminAccess(actor, [id], 'suspend');
   const updated = await repos.users.update(id, { status });
   if (!updated) throw new NotFoundError('User');
 
@@ -331,6 +375,7 @@ export async function resetUserPassword(
 export async function deleteUser(actor: ActorContext, id: string): Promise<void> {
   const existing = await repos.users.findById(id);
   if (!existing || existing.isDeleted) throw new NotFoundError('User');
+  await guardAdminAccess(actor, [id], 'delete');
   await repos.users.update(id, { isDeleted: true, deletedAt: nowIso(), status: 'suspended' });
   await repos.sessions.revokeForUser(id);
 
@@ -535,6 +580,7 @@ export async function bulkUpdateUserStatus(
   if (userIds.length === 0) {
     return { modifiedCount: 0 };
   }
+  if (input.status === 'suspended') await guardAdminAccess(actor, userIds, 'suspend');
 
   let modifiedCount = 0;
   for (const id of userIds) {

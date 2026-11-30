@@ -75,12 +75,16 @@ export interface EmailLogRepository {
   list(query: EmailQuery): Promise<Paginated<EmailLog>>;
   findById(id: string): Promise<EmailLog | null>;
   all(): Promise<EmailLog[]>;
+  /** Rows per value of `field` (in order of first appearance), optionally filtered. */
+  countBy(field: keyof EmailLog, match?: Record<string, unknown>): Promise<{ key: string; count: number }[]>;
 }
 
 export interface SecurityEventRepository {
   append(entry: SecurityEvent): Promise<void>;
   list(query: SecurityQuery): Promise<Paginated<SecurityEvent>>;
   all(): Promise<SecurityEvent[]>;
+  /** Rows per value of `field` (in order of first appearance), optionally filtered. */
+  countBy(field: keyof SecurityEvent, match?: Record<string, unknown>): Promise<{ key: string; count: number }[]>;
 }
 
 export interface SessionRepository {

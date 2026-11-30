@@ -112,13 +112,31 @@ export interface PipelineOptions {
  * Resolve which collection aliases are currently present in the database.
  * Returns the list of live aliases for a given logical collection name.
  */
+/**
+ * Collection names, remembered for a minute: every repository read used to ask
+ * the server for the list first, one extra round-trip per query. A collection
+ * missing from the list is still queried by its primary name (below).
+ */
+const COLLECTIONS_TTL_MS = 60_000;
+let collectionNames: { at: number; names: Promise<Set<string>> } | null = null;
+function existingCollectionNames(db: NonNullable<typeof mongoose.connection.db>): Promise<Set<string>> {
+  if (collectionNames && Date.now() - collectionNames.at < COLLECTIONS_TTL_MS) return collectionNames.names;
+  const entry = {
+    at: Date.now(),
+    names: db.listCollections({}, { nameOnly: true }).toArray().then((cs) => new Set(cs.map((c) => c.name))),
+  };
+  collectionNames = entry;
+  entry.names.catch(() => {
+    if (collectionNames === entry) collectionNames = null;
+  });
+  return entry.names;
+}
+
 export async function resolveActiveAliases(logicalName: string): Promise<string[]> {
   const db = mongoose.connection.db;
   if (!db) return [logicalName];
 
-  const existing = new Set(
-    (await db.listCollections().toArray()).map((c) => c.name),
-  );
+  const existing = await existingCollectionNames(db);
 
   const aliases = COLLECTION_ALIASES[logicalName] ?? [logicalName];
   const active = aliases.filter((n) => existing.has(n));
@@ -295,6 +313,32 @@ export async function runUnionQuery<T = Record<string, unknown>>(
  * Execute a count pipeline and return the total number of deduplicated
  * documents matching the given filter.
  */
+/**
+ * Count rows per value of `field`, de-duplicated across the alias union exactly
+ * like runCountQuery, in the order each value first appears. Used where a page
+ * only needs totals, instead of loading every row into memory.
+ */
+export async function runGroupCount(
+  Model: mongoose.Model<any>,
+  unionNames: string[],
+  field: string,
+  match: Record<string, unknown> = {},
+): Promise<{ key: string; count: number }[]> {
+  const pipeline = buildCountPipeline(Model.collection.name, unionNames, match);
+  pipeline.pop(); // drop the final $count
+  pipeline.push(
+    { $group: { _id: `$doc.${field}`, count: { $sum: 1 }, first: { $min: '$doc._id' } } },
+    { $sort: { first: 1 } },
+  );
+  try {
+    const rows = (await Model.aggregate(pipeline as never)) as { _id: unknown; count: number }[];
+    return rows.map((r) => ({ key: r._id == null ? '' : String(r._id), count: r.count }));
+  } catch (err) {
+    logger.error(`[GROUP_COUNT] Count failed on "${Model.collection.name}"`, { err });
+    return [];
+  }
+}
+
 export async function runCountQuery(
   Model: mongoose.Model<any>,
   unionNames: string[],

@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { logger } from '../config/logger';
 import { emitChange } from './io';
+import { invalidateApplications } from '../repositories/mongo/systemRepos';
 
 /**
  * Watch every shared collection the Admin dashboard/lists derive from and
@@ -100,6 +101,11 @@ export function startChangeStream(): void {
     };
     const coll = c.ns?.coll;
     if (!coll || !WATCHED.has(coll)) return;
+
+    // Before telling the browsers, so their refetch does not read the old copy.
+    if (coll === 'applications' || coll === 'studentApplications' || coll === 'internshipApplications') {
+      invalidateApplications();
+    }
 
     emitChange({
       resource: RESOURCE[coll] ?? coll,

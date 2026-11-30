@@ -36,7 +36,7 @@ import { paginate } from '../../utils/http';
 import { clean, cleanMany, searchRegex } from './helpers';
 import { toApplications } from './mappers';
 import { DEFAULT_SETTINGS } from '../json/systemRepos';
-import { resolveActiveAliases, runUnionQuery, runCountQuery } from '../../utils/compatibility';
+import { resolveActiveAliases, runUnionQuery, runCountQuery, runGroupCount } from '../../utils/compatibility';
 
 export { DEFAULT_SETTINGS } from '../json/systemRepos';
 
@@ -51,11 +51,38 @@ export const mongoAdvertisementRepo: AdvertisementRepository = {
 };
 
 // --- Applications (read-only, analytics) ------------------------------------
+/**
+ * One copy of every application, shared by the dashboard, analytics and
+ * reports. The dashboard refetches on every data:changed event from any
+ * portal, and each refetch read the whole collection again.
+ *
+ * Dropped when this backend handles a write request (app.ts), when the change
+ * stream reports an application change (realtime/changeStream.ts), and after
+ * SNAPSHOT_MS as a backstop. The backend runs as one PM2 process (fork x1).
+ * Callers get clones, so nothing they change leaks into the shared copy.
+ */
+const SNAPSHOT_MS = 15_000;
+let appSnapshot: { at: number; items: Promise<Application[]> } | null = null;
+
+export function invalidateApplications(): void {
+  appSnapshot = null;
+}
+
 export const mongoApplicationRepo: ApplicationRepository = {
   async all() {
-    const aliases = await resolveActiveAliases('applications');
-    const raws = await runUnionQuery<Record<string, unknown>>(ApplicationModel, aliases);
-    return toApplications(raws);
+    if (!appSnapshot || Date.now() - appSnapshot.at >= SNAPSHOT_MS) {
+      const entry = {
+        at: Date.now(),
+        items: resolveActiveAliases('applications')
+          .then((aliases) => runUnionQuery<Record<string, unknown>>(ApplicationModel, aliases))
+          .then(toApplications),
+      };
+      appSnapshot = entry;
+      entry.items.catch(() => {
+        if (appSnapshot === entry) appSnapshot = null;
+      });
+    }
+    return structuredClone(await appSnapshot.items);
   },
 };
 
@@ -150,9 +177,15 @@ export const mongoAuditRepo: AuditLogRepository = {
 };
 
 // --- Email logs --------------------------------------------------------------
+/** When a new email log row expires (EMAIL_LOG_RETENTION_DAYS, default 730). */
+function emailLogExpiry(): Date {
+  const days = parseInt(process.env.EMAIL_LOG_RETENTION_DAYS ?? '730', 10) || 730;
+  return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+}
+
 export const mongoEmailRepo: EmailLogRepository = {
   async append(entry) {
-    await EmailLogModel.create(entry);
+    await EmailLogModel.create({ ...entry, expireAt: emailLogExpiry() });
   },
   async list(query) {
     const aliases = await resolveActiveAliases('emailLogs');
@@ -177,6 +210,10 @@ export const mongoEmailRepo: EmailLogRepository = {
     });
 
     return paginate(items, total, query.page, query.limit);
+  },
+  async countBy(field, match = {}) {
+    const aliases = await resolveActiveAliases('emailLogs');
+    return runGroupCount(EmailLogModel, aliases, String(field), match);
   },
   async findById(id) {
     const aliases = await resolveActiveAliases('emailLogs');
@@ -220,6 +257,10 @@ export const mongoSecurityRepo: SecurityEventRepository = {
     });
 
     return paginate(items, total, query.page, query.limit);
+  },
+  async countBy(field, match = {}) {
+    const aliases = await resolveActiveAliases('securityEvents');
+    return runGroupCount(SecurityEventModel, aliases, String(field), match);
   },
   async all() {
     const aliases = await resolveActiveAliases('securityEvents');

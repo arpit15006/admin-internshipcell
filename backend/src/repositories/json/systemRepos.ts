@@ -91,6 +91,34 @@ export const jsonAuditRepo: AuditLogRepository = {
   },
 };
 
+/**
+ * The few Mongo filter forms countBy is called with: equality, $in and $gte /
+ * $lte on strings (ISO timestamps compare correctly as strings).
+ */
+function matches(row: Record<string, unknown>, match: Record<string, unknown>): boolean {
+  return Object.entries(match).every(([k, cond]) => {
+    const v = row[k];
+    if (cond && typeof cond === 'object' && !Array.isArray(cond)) {
+      const c = cond as { $in?: unknown[]; $gte?: string; $lte?: string };
+      if (c.$in && !c.$in.includes(v)) return false;
+      if (c.$gte !== undefined && !(String(v ?? '') >= c.$gte)) return false;
+      if (c.$lte !== undefined && !(String(v ?? '') <= c.$lte)) return false;
+      return true;
+    }
+    return v === cond;
+  });
+}
+
+function countRows<T>(rows: T[], field: keyof T, match: Record<string, unknown>) {
+  const counts = new Map<string, number>();
+  for (const r of rows) {
+    if (!matches(r as unknown as Record<string, unknown>, match)) continue;
+    const key = r[field] == null ? '' : String(r[field]);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts.entries()].map(([key, count]) => ({ key, count }));
+}
+
 // --- Email logs --------------------------------------------------------------
 export const jsonEmailRepo: EmailLogRepository = {
   async append(entry) {
@@ -121,6 +149,9 @@ export const jsonEmailRepo: EmailLogRepository = {
   async all() {
     return readCollection<EmailLog>('emailLogs');
   },
+  async countBy(field, match = {}) {
+    return countRows(await readCollection<EmailLog>('emailLogs'), field, match);
+  },
 };
 
 // --- Security events ---------------------------------------------------------
@@ -145,6 +176,9 @@ export const jsonSecurityRepo: SecurityEventRepository = {
   },
   async all() {
     return readCollection<SecurityEvent>('securityEvents');
+  },
+  async countBy(field, match = {}) {
+    return countRows(await readCollection<SecurityEvent>('securityEvents'), field, match);
   },
 };
 
