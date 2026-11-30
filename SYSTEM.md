@@ -574,7 +574,23 @@ cd Parul-respective-cell-portal          && npm run dev   # :5174
   `pm2 resurrect`, and run `pm2 save` after changing processes.
 * **Backups:** only manual `mongodump` archives to `~/backups/`. There is no
   scheduled backup yet. Take one before any destructive step.
-* **SMTP:** port 587 to Gmail works; the server sends mail.
+* **SMTP and the broken DNS** (Nov 2026). With DNS down, nodemailer cannot
+  resolve `smtp.gmail.com` (`getaddrinfo EAI_AGAIN`). Old processes kept
+  sending on a cached address; the 27 Nov restart lost it and mail stopped.
+  * Every backend now picks the SMTP address in `email/smtpAddress` (TS:
+    `backend/src/email/smtpAddress.ts`; JS: `server/services/email/smtpAddress.js`).
+  * **Order:**
+    1. `SMTP_HOST_IP` in the `.env`, a manual pin.
+    2. The system resolver; if it answers, nothing changes.
+    3. DNS-over-HTTPS to `https://1.1.1.1` and then `https://8.8.8.8` (by IP,
+       so no DNS is needed), cached for 10 min.
+  * **TLS:** in cases 1 and 3 it connects to the IP with `servername` set to
+    the real host, so the certificate is still checked against
+    `smtp.gmail.com`.
+  * **Recovery:** a network or DNS error drops the transport, so the next
+    send looks the address up again.
+  * **Logs:** look for `via: "dns-over-https"` in the "Email transport:
+    configured SMTP" line.
 
 ### Data maintenance scripts (Admin backend, `cd ~/app/admin-internshipcell/backend`)
 
@@ -674,4 +690,4 @@ cd Parul-respective-cell-portal          && npm run dev   # :5174
 | 10 | TEC notifications | `audience` is not in the strict schema and is dropped; officer feed works through a shape fallback |
 | 11 | Admin root `npm run seed` | Broken: there is no backend `seed` script |
 | 12 | Student and Coordinator notifications | Training notifications to students carry `assignedDepartment`, so they also show in the coordinator feed |
-| 13 | Ops | No scheduled backups, no `pm2 startup`, server DNS broken, auto-deploy cron off (§10) |
+| 13 | Ops | No scheduled backups, no `pm2 startup`, server DNS broken (SMTP works around it, §10), auto-deploy cron off (§10) |
