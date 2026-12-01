@@ -399,6 +399,7 @@ export const mongoSettingsRepo: SettingsRepository = {
         smtpUsername: e.smtpUsername ?? '',
         smtpPassword: e.smtpPassword ?? '',
         fromAddress: e.fromAddress ?? '',
+        internshipCellInbox: e.internshipCellInbox ?? '',
       },
       security: {
         accountLockThreshold:

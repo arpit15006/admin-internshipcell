@@ -9,7 +9,8 @@
     "smtpPort": 587,
     "smtpUsername": "",
     "smtpPassword": "",
-    "fromAddress": ""
+    "fromAddress": "",
+    "internshipCellInbox": ""
   },
   "security": {
     "accountLockThreshold": 5

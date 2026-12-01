@@ -41,6 +41,7 @@ export default function SettingsPage() {
     smtpUsername: "",
     smtpPassword: "",
     fromAddress: "",
+    internshipCellInbox: "",
   });
   const [security, setSecurity] = useState<Settings["security"]>({ accountLockThreshold: 5 });
 
@@ -51,7 +52,7 @@ export default function SettingsPage() {
       setAuth(data.auth);
       // The stored password comes back masked; start blank so an untouched
       // field never overwrites it.
-      setEmail({ ...data.email, smtpPassword: "" });
+      setEmail({ ...data.email, smtpPassword: "", internshipCellInbox: data.email.internshipCellInbox ?? "" });
       setSecurity(data.security);
     }
   }, [data]);
@@ -156,6 +157,14 @@ export default function SettingsPage() {
             <div className="space-y-1.5">
               <Label htmlFor="fromAddress">From Address</Label>
               <Input id="fromAddress" placeholder="Internship Portal <mailbox@paruluniversity.ac.in>" value={email.fromAddress} onChange={(e) => setEmail({ ...email, fromAddress: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="internshipCellInbox">Internship Cell Inbox</Label>
+              <Input id="internshipCellInbox" type="email" placeholder="internship.communication@paruluniversity.ac.in" value={email.internshipCellInbox} onChange={(e) => setEmail({ ...email, internshipCellInbox: e.target.value })} />
+              <p className="text-xs text-muted-foreground">
+                Receives the milestone mails: training completed, student joined, and department reject / terminate alerts.
+                Leave blank to use the address set on the server.
+              </p>
             </div>
             <Button className="cursor-pointer" disabled={saving} onClick={() => {
               // Blank password = keep the stored one (the server ignores it too).

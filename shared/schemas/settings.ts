@@ -45,6 +45,13 @@ export const updateSettingsSchema = z
         // Not noHtmlString: a password is opaque and may contain anything.
         smtpPassword: z.string().max(200).optional(),
         fromAddress: fromAddressSchema.optional(),
+        // A plain address (no display name), or blank to use the server's env value.
+        internshipCellInbox: z
+          .string()
+          .trim()
+          .max(160)
+          .refine((v) => v === '' || /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(v), { message: 'Enter one email address, e.g. internship.communication@paruluniversity.ac.in' })
+          .optional(),
       })
       .partial()
       .optional(),

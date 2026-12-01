@@ -280,6 +280,7 @@ export const DEFAULT_SETTINGS: Settings = {
     smtpUsername: '',
     smtpPassword: '',
     fromAddress: '',
+    internshipCellInbox: '',
   },
   security: {
     accountLockThreshold: 5,

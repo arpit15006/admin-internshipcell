@@ -398,6 +398,12 @@ export interface Settings {
     smtpUsername: string;
     smtpPassword: string;
     fromAddress: string;
+    /**
+     * The Internship Cell's own inbox for milestone mails (training completed,
+     * student joined, reject/terminate alerts). Read by the TEC and Coordinator
+     * backends; blank = their COORDINATOR_EMAIL / TEC_NOTIFY_EMAIL env value.
+     */
+    internshipCellInbox: string;
   };
   security: {
     accountLockThreshold: number;

@@ -523,10 +523,16 @@ training is **Round 2**:
   * The inbox (`COORDINATOR_EMAIL` in TEC, `TEC_NOTIFY_EMAIL` in Coordinator)
     receives **only** `training_completed`, `student_joined` and the
     reject/terminate alerts.
-  * **Address (Dec 2026): `internship.communication@paruluniversity.ac.in`**, set in both `.env` files on the
-    server. It used to be the sender Gmail itself
-    (`collegepurposeparul@gmail.com`), so these mails looked like the system
-    mailing itself. The sender stays that Gmail.
+  * **Address (Dec 2026): `internship.communication@paruluniversity.ac.in`.**
+    It used to be the sender Gmail itself (`collegepurposeparul@gmail.com`),
+    so these mails looked like the system mailing itself. The sender stays
+    that Gmail.
+  * **Set in Admin → System Settings → Email → "Internship Cell Inbox"**
+    (`settings.email.internshipCellInbox`). TEC (`backend/src/email/inbox.ts`)
+    and Coordinator (`server/services/email/inbox.js`) read it with a 60 s
+    cache, so a change applies within a minute without a restart. Blank =
+    the env value (`COORDINATOR_EMAIL` / `TEC_NOTIFY_EMAIL`), which stays as a
+    fallback only.
   * There is **no** mail to it for new applications.
 * **Advertisement email was REMOVED** (decision, 26 Sep 2026). The college
   mails ads by hand. There is no audience targeting, no `sendEmail` toggle, no
@@ -829,4 +835,5 @@ cd Parul-respective-cell-portal          && npm run dev   # :5174
 | 10 | TEC notifications | `audience` is not in the strict schema and is dropped; officer feed works through a shape fallback |
 | 11 | Admin root `npm run seed` | Broken: there is no backend `seed` script |
 | 12 | Student and Coordinator notifications | Training notifications to students carry `assignedDepartment`, so they also show in the coordinator feed |
+| 14 | Coordinator notifications | **Fixed Dec 2026:** the Coordinator's `Notification` model (empty `strict:false` schema) let Mongoose's built-in `id` virtual swallow the `id` it set, so rows were stored without an id. The unique `notifications.id` index allows one such row; every later insert failed with E11000. Department reject / terminate then answered 500 after the status change and **before their emails**; training notifications to students never arrived. Fixed with `id: false` on the schema. The Coordinator's reject / terminate / complete mails now also log their `applicationId`. |
 | 13 | Ops | Server DNS broken (SMTP works around it, §10); no cron jobs: no automatic deploys, no automatic backups, no reboot recovery (§10). Manual dumps only. |
