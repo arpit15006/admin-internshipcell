@@ -338,7 +338,7 @@ Canonical statuses (TEC `shared/constants.ts`): `Applied`,
 | Shortlist | `Applied` → `Interview Scheduled` | TEC officer | Stores interview details; optional `interview_scheduled` email. Bulk shortlist uses today + 7 days, 10:00, "Internship Cell Office". |
 | Reject | → `Rejected` | TEC officer | Reason required (enum); optional email |
 | Interview complete (**Round 1**) | `Interview Scheduled` → `Selected For Training` | TEC officer | **Sets `assignedDepartment`**: picked from **all** active administrative departments in a searchable dropdown (since Nov 2026 ads carry no placement department) and validated against `departments`. This is the student's **post department** from then on. Emails `selected_for_training`. The student now appears in that department's Coordinator portal. |
-| Training starts | → `Training In Progress` | **Coordinator** writes `trainings` (ACTIVE) → **TEC change stream** projects the status | The projector only advances statuses and never clobbers later ones |
+| Training starts | → `Training In Progress` | **Coordinator** writes `trainings` (ACTIVE) → **TEC change stream** projects the status | The projector only advances statuses and never clobbers later ones. `trainings.duration` is in **days** (1–365), shown as "N days" everywhere; the training application PDF's end date is start + days − 1. |
 | Training completes | → `Training Completed` | Coordinator writes `trainings` (COMPLETED, plus evaluation) → TEC projects | `training_completed` email to the Internship Cell inbox (`COORDINATOR_EMAIL`) |
 | Ready to join | `Training Completed` → `Ready To Join` | TEC officer | Requires the training to be COMPLETED with feedback, attendance and a recommendation. Stores joining details. Emails the **offer letter PDF** (`offer_letter`). |
 | Mark joined | `Ready To Join` → `Joined` | TEC officer | `student_joined` email to the Internship Cell inbox |
@@ -416,6 +416,18 @@ After any closing status the student **may apply to other internships**.
   the submitted form (`backend/src/utils/liveProfile.ts`). The stored form is
   never rewritten.
 
+**Timeline step names (Dec 2026)**, the same in TEC and the Student portal
+(applied at display time, so old entries read the same): Application
+Submitted → Interview Scheduled → **Round 1 Complete** → **Round 2 — Training
+Started** → **Round 2 — Training Completed** → Ready to Join (Offer Letter
+Issued) → Joined → Internship Completed. The Student stepper shows only these
+steps ("Joining" covers Ready To Join and Joined); the unused Under Review,
+Interview Completed, Assigned to Respective Cell, Training Assigned and
+Returned to Internship Cell steps were removed. The TEC **Audit History**
+uses the same words and also lists the Coordinator's training audit entries
+(started, schedule updated, evaluation, completed). Students see a fixed
+message for Internship Completed (the stored text names the officer).
+
 **Display names (Nov 2026).** The interview is **Round 1** and department
 training is **Round 2**:
 
@@ -438,6 +450,15 @@ training is **Round 2**:
     (`projectTrainingStatus`). It sets `status` only, not `applicationStatus`;
     reads use `applicationStatus ?? status` and also overlay the training
     state at read time.
+  * **Round 2 timeline entries (Dec 2026).** The same projector also pushes
+    `training_in_progress` ("Round 2 — Training Started", at `startedAt`) and
+    `training_completed` ("Round 2 — Training Completed", at `completedAt`)
+    to `applications.timeline`, once each (atomic `$nin` guard). Before this,
+    Round 2 never appeared on the officer's or the student's timeline.
+  * **Reconcile:** every time the stream starts (boot and each reconnect)
+    `reconcileTrainings()` re-runs this for all ACTIVE/COMPLETED trainings
+    that are not `supersededAt`, so events missed while the backend was down
+    are caught up. Logged as "Training reconcile".
 * **Admin backend** (`backend/src/realtime/changeStream.ts`): watches most
   collections and emits `data:changed` for React Query invalidation. It does
   not watch `institutes` or `settings`.
@@ -502,6 +523,10 @@ training is **Round 2**:
   * The inbox (`COORDINATOR_EMAIL` in TEC, `TEC_NOTIFY_EMAIL` in Coordinator)
     receives **only** `training_completed`, `student_joined` and the
     reject/terminate alerts.
+  * **Address (Dec 2026): `internship.communication@paruluniversity.ac.in`**, set in both `.env` files on the
+    server. It used to be the sender Gmail itself
+    (`collegepurposeparul@gmail.com`), so these mails looked like the system
+    mailing itself. The sender stays that Gmail.
   * There is **no** mail to it for new applications.
 * **Advertisement email was REMOVED** (decision, 26 Sep 2026). The college
   mails ads by hand. There is no audience targeting, no `sendEmail` toggle, no
