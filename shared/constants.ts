@@ -185,25 +185,18 @@ export const AUDIT_ACTIONS = [
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
-/**
- * Where a problem-log row came from: PM2 app names of the four backends, plus
- * the server scripts in the deploy repo (deploy/backup.sh, deploy/boot.sh).
- */
+/** Where a problem-log row came from: the PM2 app names of the four backends. */
 export const PROBLEM_SOURCES = [
   'tec-backend',
   'admin-backend',
   'student-backend',
   'coordinator-backend',
-  'backup',
-  'boot',
 ] as const;
 export const PROBLEM_SOURCE_LABELS: Record<string, string> = {
   'tec-backend': 'Internship Cell',
   'admin-backend': 'Admin',
   'student-backend': 'Student',
   'coordinator-backend': 'Coordinator',
-  backup: 'Nightly backup',
-  boot: 'Server reboot',
 };
 export const PROBLEM_LEVELS = ['error', 'warn'] as const;
 export const INCIDENT_STATUSES = ['open', 'resolved'] as const;

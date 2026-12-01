@@ -51,7 +51,7 @@ export const KNOWN_CAUSES: KnownCause[] = [
     key: 'mongodb-down',
     test: /MongoServerSelectionError|MongoNetworkError|MongoNotConnected|Topology is closed|ECONNREFUSED[^\n]*:2701\d/i,
     cause: 'MongoDB is not reachable: mongod is stopped, restarting or overloaded.',
-    fix: "On the server: mongosh --port 27018 --eval 'db.runCommand({ping:1})'. If it is down: mongod --config ~/mongo/mongod.conf (deploy/boot.sh does this after a reboot).",
+    fix: "On the server: mongosh --port 27018 --eval 'db.runCommand({ping:1})'. If it is down: mongod --config ~/mongo/mongod.conf.",
   },
   {
     key: 'mongodb-login-rejected',

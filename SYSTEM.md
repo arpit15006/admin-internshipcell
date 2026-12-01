@@ -113,7 +113,7 @@ change streams. The sanctioned exceptions are listed in the table.
 | `auditLogs` | shared, append-only | all | Admin |
 | `emailLogs` | shared, append-only | all | Admin (Email Monitoring) |
 | `emailTemplates` | TEC (Emails → Templates edits) | — | TEC mailer |
-| `problemLogs` | shared, append-only (every backend via `utils/problemLog`; `deploy/backup.sh` / `boot.sh` via mongosh) | writers bump `count`/`lastAt` on repeats | Admin (Problem Log); TTL 180 d |
+| `problemLogs` | shared, append-only (every backend via `utils/problemLog`) | writers bump `count`/`lastAt` on repeats | Admin (Problem Log); TTL 180 d |
 | `incidents` | Admin (Problem Log → Incident history; built-in entries seeded at startup, insert-only) | — | Admin |
 | `securityEvents`, `sessions` | Admin | — | Admin |
 | `rateLimits` | Student, Coordinator (cluster-shared rate-limit counters, TTL) | — | — |
@@ -223,16 +223,34 @@ Notes:
   * Deleting a student also releases the enrollment number (`null`) so the
     person can sign up again. Lookups everywhere prefer live rows over deleted
     ones.
-* **Permanent delete** (Nov 2026, Admin → User Management → "Delete
-  permanently"). It is available for any role except admin, and an admin
-  cannot purge their own account.
-  * **Student:** removes the user, the student profile, every application and
-    its training, their notifications, and the generated PDFs. TEC's files sit
-    under `TEC_STORAGE_DIR`, the Coordinator's under `COORDINATOR_STORAGE_DIR`;
-    both default to the sibling repos.
-  * **Coordinator:** also frees their department.
-  * **Kept:** emailLogs and auditLogs. The purge itself is audited as
-    `USER_PURGED`, with counts.
+* **Permanent delete** (Admin → User Management → "Delete permanently"). It is
+  available for any role except admin, and an admin cannot purge their own
+  account.
+  * **Student: removed from everywhere** (owner decision, Dec 2026):
+    * **Accounts and data:** this account, plus any older soft-deleted
+      accounts with the same email (or found through the enrollment number on
+      old applications). Also their profile, every application, and every
+      training, including ones detached by Undo rejection
+      (`formerApplicationId` / `formerStudentId`). Legacy alias collections
+      are included.
+    * **Logs:** notifications to them and about them; email logs to them or
+      about them, including the stored mail HTML; every audit entry and
+      security event that mentions any of their ids, email or enrollment
+      (bulk entries too); sessions and rate-limit rows.
+    * **Files:** the PDFs TEC (`TEC_STORAGE_DIR`) and the Coordinator portal
+      (`COORDINATOR_STORAGE_DIR`) generated, by stored path and by file name.
+    * **Problem Log rows stay**, with the mention replaced by
+      `[deleted student]`.
+    * **Matching is by ids, emails and enrollment number only, never by
+      name**, so another student with the same name is untouched.
+    * **What remains:** one anonymous `USER_PURGED` audit entry (entityId
+      `deleted-student`, which admin, when, counts) and an anonymous admin
+      notification.
+    * **Out of reach:** manual database dumps taken earlier, and mails already
+      delivered to inboxes.
+  * **Coordinator:** the user, notifications and sessions; their department is
+    freed. The audit entry keeps the name.
+  * **Internship Cell officer:** the user and sessions. Their ads stay.
   * **Ownership:** this is the one sanctioned cross-collection write by Admin
     (`backend/src/services/userPurgeService.ts`).
 * **Student and Coordinator SPA sessions** (Nov 2026). Before this, the
@@ -265,6 +283,26 @@ Notes:
   Background refreshes keep the page on screen, with no spinner. Pages with
   forms (apply, start training, evaluation, and Profile while it is being
   edited) pause the background refreshes.
+* **Public internship pages** (Dec 2026, Student portal). Visitors can browse
+  the openings and read an internship without an account.
+  * **Routes:** `/` sends a signed-out visitor to `/internships`.
+    `/internships` and `/internships/:id` are public, with a slim public
+    header (`layouts/PublicLayout.tsx`). Signed-in students get the usual
+    sidebar on the same pages (`OpenLayout` in `App.tsx`).
+  * **API:** Student `GET /api/advertisements[/:id]` use `optionalAuth`
+    instead of a student login. A visitor gets the same advert **without**
+    the Internship Cell contact person/email. A bad or expired token counts as
+    a visitor (no 401).
+  * **Apply as a visitor** goes to `/login?next=/internships/<id>/apply`. After
+    sign in the student lands on that application form.
+  * **New account:** the `next` travels through `/register` into the
+    verification email. The server adds `&next=` to the link, accepting only
+    `/internships/<id>[/apply]`. After verifying, "Go to sign in" carries it,
+    so it works even when the mail is opened on another device.
+  * **Same browser:** `src/lib/returnTo.ts` also keeps it for 24 h. It is
+    cleared on the next successful sign in.
+  * Any other protected page opened while signed out returns there after sign
+    in. Only in-app paths are accepted as `next`, so there is no open redirect.
 * **Admin lockout guard** (Nov 2026). An admin cannot delete, suspend or
   demote their own account, and no change (single or bulk) may leave zero
   active admins; the hidden break-glass account does not count.
@@ -278,9 +316,6 @@ Notes:
     production, disk, memory, …). Repeats within 10 min raise `count`.
     While MongoDB is down entries wait in memory (200) and are written on
     reconnect. On in production; elsewhere set `PROBLEMS_LOG=on`.
-  * **Scripts:** `backup.sh` failures (error) and every server reboot
-    (`boot.sh`, warn) are written with `mongosh`. If MongoDB is down they can
-    only be read in `~/backups/backup.log` / `~/boot.log`.
   * **Incident history:** what went wrong in production, why, how it was fixed.
     Admins add/edit/delete entries (audited `INCIDENT_*`); the history up to
     30 Nov 2026 is seeded by `services/problemService.ts`.
@@ -313,6 +348,33 @@ Canonical statuses (TEC `shared/constants.ts`): `Applied`,
 
 After any closing status the student **may apply to other internships**.
 
+**Student application form prefill** (Dec 2026, `src/pages/ApplicationForm.tsx`):
+
+* Same form and layout as before. Every field the student filled earlier
+  starts filled in: from the **profile** first, then from the student's
+  **latest application** for anything the profile lacks.
+* Fields stay editable as before; date, institute, department and position
+  stay read-only.
+* Tasks, additional statement, references, declaration and signature always
+  start empty.
+* On submit the personal and academic values are saved to the profile, as
+  before (degree and passing year included, now that the server keeps them).
+* **Free-text limits** (Dec 2026): "Tasks you can perform" max **500** and
+  "Additional statement" max **250** characters (`APPLICATION_TEXT_LIMITS` in
+  TEC `shared/constants.ts`; the Student form uses the same numbers, with a
+  live counter). TEC apply returns 422 above them.
+  * **English only:** emoji and non-Latin scripts (Hindi, …) are removed as
+    the student types, and again by TEC apply before saving: the PDFs use a
+    standard font (WinAnsi) that cannot print them.
+  * **One page:** both the TEC application PDF and the Student client PDF
+    measure the room above References → Signature and shrink the font
+    (down to 7.5 / 7 pt) to fit; only older, longer applications get cut,
+    with "…". The client PDF used to cut at 4 and 3 lines; the TEC PDF ran
+    over the signature or off the page.
+  * The TEC renderer passes every drawn string through `printable()`. One
+    emoji or Hindi letter anywhere used to throw, so the application mail went
+    without its PDF and the officer download failed.
+
 **Undo rejection** (Nov 2026, TEC → Rejection page, row menu or bulk):
 
 * **Statuses:** `Rejected`, `Rejected by Department` and `Terminated` all go
@@ -341,7 +403,8 @@ After any closing status the student **may apply to other internships**.
 |---|---|
 | Applications | **every** status; the current status shows under the applied post |
 | Shortlisted | `Interview Scheduled` |
-| Training | Selected for Round 2, Training In Progress, Training Completed, Ready To Join |
+| Training | Selected for Round 2, Training In Progress, Training Completed |
+| Ready to Join | Ready To Join (columns: joining date and reporting venue from the offer letter) |
 | Joined | Joined, Internship Completed |
 | Rejection | Rejected, Rejected by Department, Terminated |
 
@@ -598,8 +661,8 @@ cd Parul-respective-cell-portal          && npm run dev   # :5174
      `--rollback <portal>`. A `deploy/HOLD` file pauses runs.
    * Log: `LOG_FILE` in `redeploy.conf` (use `~/redeploy.log`; the default
      `/var/log/...` is not writable without sudo).
-3. The automatic 6-hourly cron is documented but **not enabled**. Deploys are
-   run by hand.
+3. **No cron jobs** run on the server for now (removed Dec 2026, to be added
+   later): deploys are run by hand.
 
 ### Known server limitations (Oct 2026)
 
@@ -610,14 +673,17 @@ cd Parul-respective-cell-portal          && npm run dev   # :5174
   * Builds must need **no network**, hence the self-hosted fonts.
   * **Adding or upgrading an npm dependency will fail on the server** until
     DNS is fixed (`npm ci` cannot reach the registry).
-* **Reboots:** `pm2 startup` needs sudo, so `deploy/boot.sh` runs from the
-  devops crontab (`@reboot`): it starts `mongod` if needed, then
-  `pm2 resurrect`. Run `pm2 save` after changing processes (redeploy.sh does).
-  See DEPLOYMENT.md, "Backups and reboots".
-* **Backups:** `deploy/backup.sh` runs nightly from the devops crontab:
-  `~/backups/auto-YYYY-MM-DD.gz`, 14 daily + 8 weekly copies, log in
-  `~/backups/backup.log`. They live on the same disk; IT should copy them
-  elsewhere. Still take a manual dump before any destructive step.
+* **Reboots:** `pm2 startup` needs sudo, so nothing comes back on its own
+  after a reboot. Start `mongod --config ~/mongo/mongod.conf` and run
+  `pm2 resurrect` by hand. Run `pm2 save` after changing processes
+  (redeploy.sh does).
+* **Backups:** not automated yet (planned). Take a manual `mongodump` before
+  every deploy and before any destructive step; see DEPLOYMENT.md, "Backups
+  and reboots".
+* **Cron (Dec 2026):** the nightly-backup and `@reboot` scripts
+  (`deploy/backup.sh`, `deploy/boot.sh`, commit `a2f102c` and earlier) were
+  removed until the owner decides to deploy them. Restore with
+  `git checkout a2f102c -- backup.sh boot.sh`.
 * **SMTP and the broken DNS** (Nov 2026). With DNS down, nodemailer cannot
   resolve `smtp.gmail.com` (`getaddrinfo EAI_AGAIN`). Old processes kept
   sending on a cached address; the 27 Nov restart lost it and mail stopped.
@@ -730,7 +796,7 @@ cd Parul-respective-cell-portal          && npm run dev   # :5174
 | 2 | Admin settings page | **Fixed Nov 2026:** a blank, whitespace or `********` SMTP password now keeps the stored one (frontend omits it, backend ignores it). It used to wipe the Gmail App Password whenever the Email card was saved. |
 | 3 | TEC `/auth/refresh` | Doesn't re-check `status` / `isDeleted`, so a suspended or deleted officer keeps a session for up to 7 days. Admin is safe because it is session-backed; Student and Coordinator were fixed in Nov 2026 (§4). |
 | 4 | Student, Coordinator APIs | Data routes check only the JWT, so a suspended account keeps reading for up to 15 minutes, until its access token expires or the tab re-checks `/auth/me`. |
-| 5 | Student `/me/profile` | Lets students edit institute, department and semester, contradicting "locked after signup". `degree` and `passingYear` are accepted but dropped by validation. |
+| 5 | Student `/me/profile` | Lets students edit institute, department and semester, contradicting "locked after signup". `degree` and `passingYear` are now validated and saved (Dec 2026; before that every save dropped them). |
 | 6 | TEC projector | Writes `status` but not `applicationStatus`; reads rely on `applicationStatus ?? status` plus the read-time training overlay |
 | 7 | TEC / Admin data layer | **Mostly fixed Nov 2026.** TEC applications: one shared enriched copy in `applicationRepo` (dropped on every non-GET request, on change-stream events for applications/students/trainings/ads, and after 15 s); id lookups and the application audit history use DB filters; `enrich` runs its three lookups in parallel; notifications are pre-filtered in the DB; Email Logs page in the DB (skip/limit) when there is no legacy `mailLogs`. Both backends remember the collection list for 60 s. Admin: the same applications copy for dashboard/analytics/reports; email and security totals are DB counts (`countBy`), including the per-event alert-threshold check. **Still full reads (small collections):** ads, users, departments. |
 | 8 | Email | `emailLogs.provider` reflects env only. Coordinator ignores `settings.fromAddress`. |
@@ -738,4 +804,4 @@ cd Parul-respective-cell-portal          && npm run dev   # :5174
 | 10 | TEC notifications | `audience` is not in the strict schema and is dropped; officer feed works through a shape fallback |
 | 11 | Admin root `npm run seed` | Broken: there is no backend `seed` script |
 | 12 | Student and Coordinator notifications | Training notifications to students carry `assignedDepartment`, so they also show in the coordinator feed |
-| 13 | Ops | Server DNS broken (SMTP works around it, §10); auto-deploy cron off; backups only on the same disk. Nightly backups and reboot recovery exist as scripts (§10) but must be installed in the crontab once. |
+| 13 | Ops | Server DNS broken (SMTP works around it, §10); no cron jobs: no automatic deploys, no automatic backups, no reboot recovery (§10). Manual dumps only. |

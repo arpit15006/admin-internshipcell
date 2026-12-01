@@ -76,11 +76,14 @@ export function usePurgeUser() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (id: string) =>
-      api.delete<{ applications: number; trainings: number; notifications: number; files: number }>(`/users/${id}/permanent`),
+      api.delete<{
+        applications: number; trainings: number; notifications: number; files: number;
+        emailLogs?: number; auditLogs?: number; securityEvents?: number; oldAccounts?: number;
+      }>(`/users/${id}/permanent`),
     onSuccess: () => {
       invalidate();
       // A purged student's profile, applications and trainings are gone too.
-      for (const key of ["students", "departments", "trainings", "advertisements", "analytics"]) {
+      for (const key of ["students", "departments", "trainings", "advertisements", "analytics", "audit", "emails", "security", "notifications", "problems"]) {
         qc.invalidateQueries({ queryKey: [key] });
       }
     },

@@ -259,8 +259,8 @@ const BUILT_IN_INCIDENTS: Omit<Incident, 'createdAt' | 'updatedAt'>[] = [
     affected: ['Admin', 'Internship Cell'],
     impact: 'None observed.',
     cause: 'Saving Admin → Settings → Email with a blank password wiped the Gmail App Password; an admin could delete or suspend themselves or the last admin; live-update sockets accepted anyone; pages read whole collections; no automatic backups; nothing restarted the system after a reboot.',
-    fix: 'Blank password keeps the stored one; admin lockout guard; socket login check; shared copies and database counts; nightly backup and @reboot recovery scripts (deploy repo).',
-    prevention: 'Install the backup and reboot cron entries (DEPLOYMENT.md) and ask IT to copy ~/backups off the server.',
+    fix: 'Blank password keeps the stored one; admin lockout guard; socket login check; shared copies and database counts. Automatic backups and reboot recovery are not set up yet (planned).',
+    prevention: 'Until automatic backups exist, take a manual mongodump before every deploy; after a server reboot start MongoDB and run pm2 resurrect by hand.',
     causeKey: null,
   },
 ];

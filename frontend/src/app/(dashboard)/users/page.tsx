@@ -305,7 +305,7 @@ function UsersContent() {
         title={`Permanently delete ${confirmPurge?.name ?? "this user"}?`}
         description={
           confirmPurge?.role === "student"
-            ? "The account, student profile, every application and training, notifications and generated PDFs are removed for good. Email and audit logs are kept. This cannot be undone."
+            ? "The student is removed from every portal: this account and any older deleted accounts with the same email, the profile, every application and training, notifications, email and activity logs, and generated PDFs. Only an anonymous record that a student was deleted is kept. This cannot be undone."
             : "The account and its notifications are removed for good, and a coordinator's department is freed. Email and audit logs are kept. This cannot be undone."
         }
         confirmLabel="Delete permanently"
@@ -316,11 +316,16 @@ function UsersContent() {
           const name = confirmPurge.name;
           purgeM.mutate(confirmPurge.id, {
             onSuccess: (r) => {
+              const parts = [
+                r.applications ? `${r.applications} application(s)` : "",
+                r.trainings ? `${r.trainings} training(s)` : "",
+                r.emailLogs ? `${r.emailLogs} email log(s)` : "",
+                r.auditLogs ? `${r.auditLogs} activity log(s)` : "",
+                r.files ? `${r.files} file(s)` : "",
+                r.oldAccounts ? `${r.oldAccounts} older account(s)` : "",
+              ].filter(Boolean);
               toast.success(`${name} permanently deleted`, {
-                description:
-                  r.applications || r.trainings
-                    ? `Removed ${r.applications} application(s) and ${r.trainings} training(s).`
-                    : undefined,
+                description: parts.length ? `Removed ${parts.join(", ")}.` : undefined,
               });
               setConfirmPurge(null);
             },
