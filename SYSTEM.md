@@ -409,6 +409,16 @@ After any closing status the student **may apply to other internships**.
 | Rejection | Rejected, Rejected by Department, Terminated |
 
 * Row menus and bulk buttons show only the actions valid for the selected rows.
+* **One student, several posts (Dec 2026):** when the student applied to more
+  than one post, the application page starts with an **Applications** card
+  (`components/applications/student-applications.tsx`). The open application
+  comes first and expanded, the others below, collapsed (shadcn Collapsible).
+  Each row shows the post, post department, status and the date that status
+  was set; ⋮ offers only **Reject** / **Undo rejection**; expanding shows
+  that application's stage cards (`application-detail-cards.tsx`). The API
+  (`GET /api/applications/:id`) returns `otherApplications`, matched on the
+  stored `studentId` / `userId` / `enrollmentNumber`. With one application the
+  page is unchanged.
 * Shortlisted has no Post Dept column or filter: the post department is picked
   at Round 1, so it is always empty there.
 * **Profile edits:** when a student edits their profile after applying, TEC

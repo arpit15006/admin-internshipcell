@@ -171,6 +171,8 @@ export interface StudentApplicationRow {
   department: string;
   status: string;
   appliedDate: string;
+  /** When the application reached its current status (latest timeline entry for it). */
+  statusDate: string;
   assignedDepartment: string;
 }
 
@@ -213,14 +215,21 @@ export async function getStudentDetail(id: string): Promise<StudentDetail> {
     .map((a) => {
       const d = a as Record<string, unknown>;
       const fd = (d.formData ?? {}) as Record<string, unknown>;
+      const status = text(d.status) || text(d.applicationStatus) || 'Applied';
+      const timeline = (Array.isArray(d.timeline) ? d.timeline : []) as Record<string, unknown>[];
+      const at = (e: Record<string, unknown>) => text(e.at) || text(e.timestamp);
+      const forStatus = timeline.filter((e) => text(e.currentStatus) === status).map(at).filter(Boolean).sort();
+      const latest = timeline.map(at).filter(Boolean).sort();
       return {
         key: String(d._id),
         id: text(d.id) || text(d.applicationId),
         advertisementTitle: text(d.advertisementTitle) || text(fd.position) || '(untitled)',
         department: text(d.department),
         // The shared collection carries both spellings depending on the writer.
-        status: text(d.status) || text(d.applicationStatus) || 'Applied',
+        status,
         appliedDate: text(d.appliedDate) || text(d.createdAt),
+        statusDate:
+          forStatus[forStatus.length - 1] || latest[latest.length - 1] || text(d.updatedAt) || text(d.appliedDate) || text(d.createdAt),
         assignedDepartment: text(d.assignedDepartment),
       };
     })

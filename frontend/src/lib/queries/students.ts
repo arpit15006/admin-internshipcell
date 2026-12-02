@@ -83,6 +83,8 @@ export interface StudentApplicationRow {
   department: string;
   status: string;
   appliedDate: string;
+  /** When the application reached its current status. */
+  statusDate?: string;
   assignedDepartment: string;
 }
 

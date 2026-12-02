@@ -158,7 +158,9 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
       </Card>
 
       {/* Applications — the whole point of this page. */}
-      <Card className="overflow-hidden p-0">
+      {/* gap-0: the Card spaces its children apart, which left an empty band
+          between the header and the table. */}
+      <Card className="gap-0 overflow-hidden p-0">
         <div className="flex items-center justify-between p-4">
           <h3 className="text-sm font-semibold">Applications</h3>
           <Badge variant="secondary" className="tabular-nums">{applications.length}</Badge>
@@ -176,18 +178,22 @@ export default function StudentDetailPage({ params }: { params: Promise<{ id: st
             <TableHeader className="sticky top-0 z-10 bg-muted">
               <TableRow>
                 <TableHead>Advertisement</TableHead>
-                <TableHead>Placement Department</TableHead>
+                <TableHead>Post Department</TableHead>
                 <TableHead className="w-48">Status</TableHead>
-                <TableHead className="w-40">Applied</TableHead>
+                <TableHead className="w-40">Date</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {applications.map((a) => (
                 <TableRow key={a.key}>
                   <TableCell className="font-medium text-foreground">{a.advertisementTitle}</TableCell>
-                  <TableCell className="text-muted-foreground">{a.assignedDepartment || a.department || "—"}</TableCell>
+                  {/* The department chosen at Round 1; the student's own academic
+                      department is not a post department. */}
+                  <TableCell className="text-muted-foreground">{a.assignedDepartment || "—"}</TableCell>
                   <TableCell><ApplicationStatusBadge status={a.status} /></TableCell>
-                  <TableCell className="text-muted-foreground">{fmtDate(a.appliedDate)}</TableCell>
+                  <TableCell className="text-muted-foreground" title={`Applied ${fmtDate(a.appliedDate)}`}>
+                    {fmtDate(a.statusDate || a.appliedDate)}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
