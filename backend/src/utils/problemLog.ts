@@ -72,6 +72,12 @@ export const KNOWN_CAUSES: KnownCause[] = [
     fix: 'Development only. If it persists, check the Atlas network access list and the internet connection.',
   },
   {
+    key: 'dns-bypass-active',
+    test: /DNS-over-HTTPS/i,
+    cause: 'Not a failure: mail is still being sent. The server’s own DNS (127.0.0.53) still cannot find smtp.gmail.com, so the portal looked the address up through DNS-over-HTTPS and connected by IP (the workaround added on 27 Nov 2026). It is logged once each time the mail connection is set up, e.g. after a deploy or a settings change.',
+    fix: "Nothing to do for mail. Ask IT to fix the server's DNS; once it works (getent hosts smtp.gmail.com answers) this stops appearing.",
+  },
+  {
     key: 'dns-failure',
     test: /EAI_AGAIN|ENOTFOUND|getaddrinfo/i,
     cause: 'The server could not turn a host name into an address (DNS). The production VM’s DNS (127.0.0.53) has failed before; on 27 Nov 2026 it stopped all mail.',
