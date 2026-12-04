@@ -192,8 +192,14 @@ Notes:
 * **Nginx adds** per-IP limits (`/api` 30 r/s; auth paths 10 r/min) and the
   security headers.
 * **Student signup and activation:**
-  * **Signup rules.** Only `@paruluniversity.ac.in` addresses are accepted. The
-    Institute → Department pair must exist in `institutes`.
+  * **Signup rules.** The email must be exactly
+    `<enrollment number>@paruluniversity.ac.in` (Dec 2026, owner decision):
+    the signup form fills it in from the enrollment number and the field is
+    read-only; the server (`authService.validateRegister`) refuses any other
+    address. The Institute → Department pair must exist in `institutes`.
+  * **The email cannot be changed afterwards.** Student `PATCH /me/profile`
+    refuses a different email (400) and ignores the same one. Accounts made
+    before this rule keep their old address.
   * **On signup.** `users` + `students` are created in one transaction with
     `emailVerified:false` and a **24 h** verification link, sent with the
     `welcome` template. The response is `202` and creates no session.
@@ -353,8 +359,8 @@ After any closing status the student **may apply to other internships**.
 * Same form and layout as before. Every field the student filled earlier
   starts filled in: from the **profile** first, then from the student's
   **latest application** for anything the profile lacks.
-* Fields stay editable as before; date, institute, department and position
-  stay read-only.
+* Fields stay editable as before; date, institute, department, position and
+  the Parul email (the account email, Dec 2026) stay read-only.
 * Tasks, additional statement, references, declaration and signature always
   start empty.
 * On submit the personal and academic values are saved to the profile, as
